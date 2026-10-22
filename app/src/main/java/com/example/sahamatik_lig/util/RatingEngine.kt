@@ -119,7 +119,6 @@ object RatingEngine {
                 .thenByDescending { detaylar[it.key]?.takimKazandiMi == true } // 2. Kazanan takım
                 .thenBy { (detaylar[it.key]?.kirmizi ?: 0) + (detaylar[it.key]?.sari ?: 0) } // 3. En az kart
                 .thenByDescending { (detaylar[it.key]?.gol ?: 0) + (detaylar[it.key]?.asist ?: 0) } // 4. G+A
-                .thenBy { it.key } // 5. Alfabetik
         )
 
         return sirali.firstOrNull()?.key
