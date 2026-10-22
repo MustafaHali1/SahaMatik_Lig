@@ -18,7 +18,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:letterSpacing="0.08"
-            android:text="⚽ SAHAMATİK"
+            android:text="SAHAMATİK"
             android:textColor="#C7A233"
             android:textSize="13sp"
             android:textStyle="bold" />
@@ -76,7 +76,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:gravity="center"
-                    android:text="⚽"
+                    android:text=""
                     android:textColor="#C7A233"
                     android:textSize="24sp"
                     android:textStyle="bold" />
@@ -91,12 +91,13 @@
                 app:cardCornerRadius="12dp"
                 app:cardElevation="4dp">
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:text="📷"
-                    android:textSize="12sp" />
+                <ImageView
+                    android:id="@+id/ivProfilKameraIkon"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_kamera"
+                    android:contentDescription="Fotoğraf Ekle" />
             </androidx.cardview.widget.CardView>
         </FrameLayout>
 
@@ -162,7 +163,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:text="⚠️ Bu kullanıcı adı zaten kullanılıyor!"
+        android:text="Bu kullanıcı adı zaten kullanılıyor!"
         android:textColor="#C0392B"
         android:textSize="11.5sp"
         android:visibility="gone" />
@@ -223,7 +224,7 @@
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
-            android:text="🧤 Kaleci"
+            android:text="Kaleci"
             android:textColor="#5B6660"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -238,7 +239,7 @@
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
-            android:text="🛡️ Defans"
+            android:text="Defans"
             android:textColor="#5B6660"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -253,7 +254,7 @@
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
-            android:text="⚡ Orta Saha"
+            android:text="Orta Saha"
             android:textColor="#5B6660"
             android:textSize="11.5sp"
             android:textStyle="bold" />
@@ -264,12 +265,12 @@
             android:layout_height="38dp"
             android:layout_marginStart="4dp"
             android:layout_weight="1"
-            android:background="@drawable/bg_format_secim_kart"
+            android:background="@drawable/bg_mevki_secili"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
-            android:text="⚽ Forvet"
-            android:textColor="#0F3D2E"
+            android:text="Forvet"
+            android:textColor="#FFFFFF"
             android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -308,7 +309,7 @@
         android:clickable="true"
         android:focusable="true"
         android:gravity="center"
-        android:text="Profili Oluştur &amp; Başla ⚽"
+        android:text="Profili Oluştur &amp; Başla"
         android:textColor="#FFFFFF"
         android:textSize="14.5sp"
         android:textStyle="bold" />

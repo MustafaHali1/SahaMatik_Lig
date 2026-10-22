@@ -54,7 +54,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="Mustafa Yılmaz • ⚽ Forvet • 14 Maç"
+            android:text="Mustafa Yılmaz • Forvet • 14 Maç"
             android:textColor="#5B6660"
             android:textSize="12sp" />
     </LinearLayout>

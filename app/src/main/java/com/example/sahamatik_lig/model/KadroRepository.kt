@@ -353,6 +353,7 @@ object KadroRepository {
         skor2: Int,
         olaylar: List<Map<String, Any>> = emptyList(),
         oyuncuIstatistikleri: Map<String, Map<String, Int>> = emptyMap(),
+        macinAdamiUsername: String = "",
         onSuccess: () -> Unit = {},
         onError: (Exception) -> Unit = {}
     ) {
@@ -365,7 +366,8 @@ object KadroRepository {
             "hafta" to hafta,
             "isOynandi" to true,
             "olaylar" to olaylar,
-            "oyuncuIstatistikleri" to oyuncuIstatistikleri
+            "oyuncuIstatistikleri" to oyuncuIstatistikleri,
+            "macinAdamiUsername" to macinAdamiUsername
         )
 
         db.collection("ligler")
@@ -400,6 +402,7 @@ object KadroRepository {
                         val skor2 = (doc.getLong("skor2") ?: 0L).toInt()
                         val hafta = (doc.getLong("hafta") ?: 0L).toInt()
                         val isOynandi = doc.getBoolean("isOynandi") ?: false
+                        val macinAdamiUsername = doc.getString("macinAdamiUsername") ?: ""
 
                         @Suppress("UNCHECKED_CAST")
                         val olaylar = (doc.get("olaylar") as? List<Map<String, Any>>) ?: emptyList()
@@ -416,7 +419,8 @@ object KadroRepository {
                             hafta = hafta,
                             isOynandi = isOynandi,
                             olaylar = olaylar,
-                            oyuncuIstatistikleri = oyuncuStatsRaw
+                            oyuncuIstatistikleri = oyuncuStatsRaw,
+                            macinAdamiUsername = macinAdamiUsername
                         )
                     } catch (e: Exception) {
                         null
@@ -481,8 +485,10 @@ object KadroRepository {
             "profilFotoUri" to oyuncu.profilFotoUri,
             "toplamMac" to oyuncu.toplamMac,
             "toplamGol" to oyuncu.toplamGol,
+            "toplamAsist" to oyuncu.toplamAsist,
             "toplamSari" to oyuncu.toplamSari,
             "toplamKirmizi" to oyuncu.toplamKirmizi,
+            "toplamYedigiGol" to oyuncu.toplamYedigiGol,
             "katildigiLigler" to oyuncu.katildigiLigler,
             "katildigiMaclar" to oyuncu.katildigiMaclar
         )
@@ -517,8 +523,11 @@ object KadroRepository {
                 profilFotoUri = doc.getString("profilFotoUri") ?: "",
                 toplamMac = (doc.getLong("toplamMac") ?: 0L).toInt(),
                 toplamGol = (doc.getLong("toplamGol") ?: doc.getLong("gol") ?: 0L).toInt(),
+                toplamAsist = (doc.getLong("toplamAsist") ?: doc.getLong("asist") ?: 0L).toInt(),
+                asist = (doc.getLong("toplamAsist") ?: doc.getLong("asist") ?: 0L).toInt(),
                 toplamSari = (doc.getLong("toplamSari") ?: 0L).toInt(),
                 toplamKirmizi = (doc.getLong("toplamKirmizi") ?: 0L).toInt(),
+                toplamYedigiGol = (doc.getLong("toplamYedigiGol") ?: doc.getLong("yedigiGol") ?: 0L).toInt(),
                 katildigiLigler = (doc.get("katildigiLigler") as? List<String>) ?: emptyList(),
                 katildigiMaclar = (doc.get("katildigiMaclar") as? List<String>) ?: emptyList()
             )
@@ -625,8 +634,10 @@ object KadroRepository {
         username: String,
         yeniMacMi: Boolean,
         golFarki: Int,
+        asistFarki: Int = 0,
         sariFarki: Int,
         kirmiziFarki: Int,
+        yedigiGolFarki: Int = 0,
         macBilgisi: String = "",
         organizasyonAdi: String = "",
         formatTipi: String = ""
@@ -634,64 +645,86 @@ object KadroRepository {
         val cleanUsername = safeDoc(username.removePrefix("@").lowercase().trim())
         if (cleanUsername.isEmpty()) return
 
+        val applyUpdatesToDoc = { targetRef: com.google.firebase.firestore.DocumentReference, targetDoc: com.google.firebase.firestore.DocumentSnapshot ->
+            val updates = mutableMapOf<String, Any>()
+            if (yeniMacMi) {
+                updates["toplamMac"] = com.google.firebase.firestore.FieldValue.increment(1)
+            }
+            if (golFarki != 0) {
+                updates["toplamGol"] = com.google.firebase.firestore.FieldValue.increment(golFarki.toLong())
+            }
+            if (asistFarki != 0) {
+                updates["toplamAsist"] = com.google.firebase.firestore.FieldValue.increment(asistFarki.toLong())
+            }
+            if (sariFarki != 0) {
+                updates["toplamSari"] = com.google.firebase.firestore.FieldValue.increment(sariFarki.toLong())
+            }
+            if (kirmiziFarki != 0) {
+                updates["toplamKirmizi"] = com.google.firebase.firestore.FieldValue.increment(kirmiziFarki.toLong())
+            }
+            if (yedigiGolFarki != 0) {
+                updates["toplamYedigiGol"] = com.google.firebase.firestore.FieldValue.increment(yedigiGolFarki.toLong())
+            }
+
+            // Lig vs Tekil Maç Ayrımı
+            if (formatTipi == "TEKIL_MAC") {
+                // TEKİL MAÇ: Asla katildigiLigler'e eklenmez!
+                if (organizasyonAdi.isNotEmpty()) {
+                    updates["katildigiLigler"] = com.google.firebase.firestore.FieldValue.arrayRemove(organizasyonAdi)
+                }
+
+                // Birleşik tek satır formatı: "Sınır (Bilgisayar 0 - 1 Endüstri)"
+                val birlesikFormat = if (organizasyonAdi.isNotEmpty() && macBilgisi.isNotEmpty()) {
+                    "$organizasyonAdi ($macBilgisi)"
+                } else if (macBilgisi.isNotEmpty()) {
+                    macBilgisi
+                } else {
+                    organizasyonAdi
+                }
+
+                @Suppress("UNCHECKED_CAST")
+                val mevcutMaclar = (targetDoc.get("katildigiMaclar") as? List<String>)?.toMutableList() ?: mutableListOf()
+
+                // Bu maça ait eski parçalı veya eski skorlu kayıtları temizle (örn: "Sınır", "0 - 0", vb.)
+                val temizListe = mevcutMaclar.filter { m ->
+                    val ayniMacMi = (organizasyonAdi.isNotEmpty() && (m == organizasyonAdi || m.startsWith("$organizasyonAdi ("))) ||
+                                    (macBilgisi.isNotEmpty() && (m == macBilgisi || (m.contains("-") && organizasyonAdi.isNotEmpty() && m.startsWith("$organizasyonAdi"))))
+                    !ayniMacMi
+                }.toMutableList()
+
+                if (birlesikFormat.isNotEmpty()) {
+                    temizListe.add(birlesikFormat)
+                }
+
+                updates["katildigiMaclar"] = temizListe.distinct()
+            } else {
+                // KLASİK LİG VEYA GRUP TURNUVASI: katildigiLigler'e eklenir
+                if (organizasyonAdi.isNotEmpty()) {
+                    updates["katildigiLigler"] = com.google.firebase.firestore.FieldValue.arrayUnion(organizasyonAdi)
+                }
+            }
+
+            if (updates.isNotEmpty()) {
+                targetRef.update(updates)
+            }
+        }
+
         val ref = db.collection("oyuncuProfilleri").document(cleanUsername)
         ref.get().addOnSuccessListener { doc ->
             if (doc.exists()) {
-                val updates = mutableMapOf<String, Any>()
-                if (yeniMacMi) {
-                    updates["toplamMac"] = com.google.firebase.firestore.FieldValue.increment(1)
-                }
-                if (golFarki != 0) {
-                    updates["toplamGol"] = com.google.firebase.firestore.FieldValue.increment(golFarki.toLong())
-                }
-                if (sariFarki != 0) {
-                    updates["toplamSari"] = com.google.firebase.firestore.FieldValue.increment(sariFarki.toLong())
-                }
-                if (kirmiziFarki != 0) {
-                    updates["toplamKirmizi"] = com.google.firebase.firestore.FieldValue.increment(kirmiziFarki.toLong())
-                }
-
-                // Lig vs Tekil Maç Ayrımı
-                if (formatTipi == "TEKIL_MAC") {
-                    // TEKİL MAÇ: Asla katildigiLigler'e eklenmez!
-                    if (organizasyonAdi.isNotEmpty()) {
-                        updates["katildigiLigler"] = com.google.firebase.firestore.FieldValue.arrayRemove(organizasyonAdi)
+                applyUpdatesToDoc(ref, doc)
+            } else {
+                // Doğrudan username ile bulunamadıysa oyuncu adı ile ara ve güncelle
+                db.collection("oyuncuProfilleri")
+                    .whereEqualTo("isim", username)
+                    .limit(1)
+                    .get()
+                    .addOnSuccessListener { querySnap ->
+                        val foundDoc = querySnap.documents.firstOrNull()
+                        if (foundDoc != null) {
+                            applyUpdatesToDoc(foundDoc.reference, foundDoc)
+                        }
                     }
-
-                    // Birleşik tek satır formatı: "Sınır (Bilgisayar 0 - 1 Endüstri)"
-                    val birlesikFormat = if (organizasyonAdi.isNotEmpty() && macBilgisi.isNotEmpty()) {
-                        "$organizasyonAdi ($macBilgisi)"
-                    } else if (macBilgisi.isNotEmpty()) {
-                        macBilgisi
-                    } else {
-                        organizasyonAdi
-                    }
-
-                    @Suppress("UNCHECKED_CAST")
-                    val mevcutMaclar = (doc.get("katildigiMaclar") as? List<String>)?.toMutableList() ?: mutableListOf()
-
-                    // Bu maça ait eski parçalı veya eski skorlu kayıtları temizle (örn: "Sınır", "0 - 0", vb.)
-                    val temizListe = mevcutMaclar.filter { m ->
-                        val ayniMacMi = (organizasyonAdi.isNotEmpty() && (m == organizasyonAdi || m.startsWith("$organizasyonAdi ("))) ||
-                                        (macBilgisi.isNotEmpty() && (m == macBilgisi || (m.contains("-") && organizasyonAdi.isNotEmpty() && m.startsWith("$organizasyonAdi"))))
-                        !ayniMacMi
-                    }.toMutableList()
-
-                    if (birlesikFormat.isNotEmpty()) {
-                        temizListe.add(birlesikFormat)
-                    }
-
-                    updates["katildigiMaclar"] = temizListe.distinct()
-                } else {
-                    // KLASİK LİG VEYA GRUP TURNUVASI: katildigiLigler'e eklenir
-                    if (organizasyonAdi.isNotEmpty()) {
-                        updates["katildigiLigler"] = com.google.firebase.firestore.FieldValue.arrayUnion(organizasyonAdi)
-                    }
-                }
-
-                if (updates.isNotEmpty()) {
-                    ref.update(updates)
-                }
             }
         }
     }
@@ -703,8 +736,10 @@ object KadroRepository {
         username: String,
         netMac: Int? = null,
         netGol: Int? = null,
+        netAsist: Int? = null,
         netSari: Int? = null,
         netKirmizi: Int? = null,
+        netYedigiGol: Int? = null,
         onSuccess: () -> Unit = {}
     ) {
         val cleanUsername = safeDoc(username.removePrefix("@").lowercase().trim())
@@ -712,8 +747,10 @@ object KadroRepository {
         val updates = mutableMapOf<String, Any>()
         netMac?.let { updates["toplamMac"] = it }
         netGol?.let { updates["toplamGol"] = it }
+        netAsist?.let { updates["toplamAsist"] = it }
         netSari?.let { updates["toplamSari"] = it }
         netKirmizi?.let { updates["toplamKirmizi"] = it }
+        netYedigiGol?.let { updates["toplamYedigiGol"] = it }
         if (updates.isNotEmpty()) {
             db.collection("oyuncuProfilleri").document(cleanUsername).update(updates).addOnSuccessListener {
                 onSuccess()
@@ -722,10 +759,10 @@ object KadroRepository {
     }
 
     // =========================================================================================
-    // 🚨 [TEK SEFERLİK VERİTABANI TEMİZLEME KODU - İSTEDİĞİNİZ ZAMAN SİLEBİLİRSİNİZ]
-    // ℹ️ Bu fonksiyon, önceki testlerden kalan tüm ligleri, maç sonuçlarını ve test kullanıcılarını siler.
-    // 🛡️ 20 adet sahte (mock) oyuncu KORUNUR ve sıfırdan yeniden yüklenir.
-    // 🗑️ DİLEDİĞİNİZ ZAMAN BU FONKSİYONU VE MAINACTIVITY'DEKİ ÇAĞRISINI TAMAMEN SİLEBİLİRSİNİZ.
+    // [TEK SEFERLİK VERİTABANI TEMİZLEME KODU - İSTEDİĞİNİZ ZAMAN SİLEBİLİRSİNİZ]
+    // ℹ Bu fonksiyon, önceki testlerden kalan tüm ligleri, maç sonuçlarını ve test kullanıcılarını siler.
+    //  20 adet sahte (mock) oyuncu KORUNUR ve sıfırdan yeniden yüklenir.
+    //  DİLEDİĞİNİZ ZAMAN BU FONKSİYONU VE MAINACTIVITY'DEKİ ÇAĞRISINI TAMAMEN SİLEBİLİRSİNİZ.
     fun veritabaniniTemizleVeSifirla(context: android.content.Context, onCompleted: () -> Unit = {}) {
 
         db.collection("ligler").get().addOnSuccessListener { ligSnapshot ->
@@ -929,6 +966,7 @@ object KadroRepository {
                             val profilFotoUri = doc.getString("profilFotoUri") ?: ""
                             val toplamMac = (doc.getLong("toplamMac") ?: 0L).toInt()
                             val gol = (doc.getLong("gol") ?: doc.getLong("toplamGol") ?: 0L).toInt()
+                            val toplamAsist = (doc.getLong("asist") ?: doc.getLong("toplamAsist") ?: 0L).toInt()
                             val toplamSari = (doc.getLong("toplamSari") ?: 0L).toInt()
                             val toplamKirmizi = (doc.getLong("toplamKirmizi") ?: 0L).toInt()
 
@@ -942,6 +980,8 @@ object KadroRepository {
                                 toplamMac = toplamMac,
                                 gol = gol,
                                 toplamGol = gol,
+                                asist = toplamAsist,
+                                toplamAsist = toplamAsist,
                                 toplamSari = toplamSari,
                                 toplamKirmizi = toplamKirmizi
                             )
@@ -1037,6 +1077,223 @@ object KadroRepository {
                 }
         }
 
+        fun oyuncununLigIstatistigi(
+            ligAdi: String,
+            username: String,
+            isim: String,
+            onResult: (gol: Int, asist: Int, yedigiGol: Int, ortRating: Double?) -> Unit
+        ) {
+            val cleanU = username.removePrefix("@").lowercase().trim()
+            ligdekiTumOyuncular(ligAdi) { map ->
+                var gol = 0
+                var asist = 0
+                var yedigiGol = 0
+                var oyuncuTakimi: String? = null
+                var oyuncuMevki = "Forvet"
+                var isKaleci = false
+
+                for ((tAdi, oyuncular) in map) {
+                    for (o in oyuncular) {
+                        val oUser = o.username.removePrefix("@").lowercase().trim()
+                        if ((cleanU.isNotEmpty() && oUser == cleanU) || (isim.isNotEmpty() && o.isim.equals(isim, ignoreCase = true))) {
+                            gol += o.gol
+                            asist += o.asist
+                            yedigiGol += o.yedigiGol
+                            oyuncuTakimi = tAdi
+                            oyuncuMevki = o.mevki
+                            if (o.mevki.trim().equals("Kaleci", ignoreCase = true)) {
+                                isKaleci = true
+                            }
+                        }
+                    }
+                }
+
+                val takimdakiKaleciSayisi = if (oyuncuTakimi != null) {
+                    map[oyuncuTakimi]?.count { it.mevki.trim().equals("Kaleci", ignoreCase = true) } ?: 1
+                } else 1
+
+                macSonuclariYukle(ligAdi, onResult = { maclar ->
+                    var gercekTakimYedigi = 0
+                    val ligPuanlari = mutableListOf<Double>()
+
+                    for (m in maclar) {
+                        if (!m.isOynandi) continue
+                        val t1Mi = oyuncuTakimi != null && m.takim1.trim().equals(oyuncuTakimi.trim(), ignoreCase = true)
+                        val t2Mi = oyuncuTakimi != null && m.takim2.trim().equals(oyuncuTakimi.trim(), ignoreCase = true)
+                        if (t1Mi) gercekTakimYedigi += m.skor2
+                        else if (t2Mi) gercekTakimYedigi += m.skor1
+
+                        for ((key, stats) in m.oyuncuIstatistikleri) {
+                            val cleanKey = key.removePrefix("@").lowercase().trim()
+                            val eslesiyor = cleanKey == cleanU ||
+                                            cleanKey.startsWith("${cleanU}_") ||
+                                            (isim.isNotEmpty() && cleanKey.startsWith("${isim.lowercase().trim()}_")) ||
+                                            (isim.isNotEmpty() && cleanKey == isim.lowercase().trim())
+                            if (eslesiyor) {
+                                val kayitliRating = (stats["rating"] ?: 0L).toInt()
+                                if (kayitliRating > 0) {
+                                    ligPuanlari.add(kayitliRating / 10.0)
+                                } else {
+                                    val mGol = (stats["gol"] ?: 0L).toInt()
+                                    val mAsist = (stats["asist"] ?: 0L).toInt()
+                                    val mSari = (stats["sari"] ?: 0L).toInt()
+                                    val mKirmizi = (stats["kirmizi"] ?: 0L).toInt()
+                                    val isYedekVal = (stats["isYedek"] ?: 0L).toInt()
+                                    val oyunaGirdiVal = (stats["oyunaGirdi"] ?: -1L).toInt()
+                                    val oyunaGirdiMi = if (oyunaGirdiVal != -1) oyunaGirdiVal == 1 else (isYedekVal == 0 || mGol > 0 || mAsist > 0 || mSari > 0 || mKirmizi > 0)
+                                    val tSkor = if (t1Mi) m.skor1 else if (t2Mi) m.skor2 else 0
+                                    val kSkor = if (t1Mi) m.skor2 else if (t2Mi) m.skor1 else 0
+                                    val hesaplanan = com.example.sahamatik_lig.util.RatingEngine.puanHesapla(
+                                        mevki = oyuncuMevki,
+                                        gol = mGol,
+                                        asist = mAsist,
+                                        sari = mSari,
+                                        kirmizi = mKirmizi,
+                                        takimYedigiGol = kSkor,
+                                        takimSkor = tSkor,
+                                        karsiSkor = kSkor,
+                                        oyunaGirdiMi = oyunaGirdiMi
+                                    )
+                                    if (hesaplanan != null) ligPuanlari.add(hesaplanan)
+                                }
+                                break
+                            }
+                        }
+                    }
+
+                    if (isKaleci && takimdakiKaleciSayisi <= 1 && gercekTakimYedigi > yedigiGol) {
+                        yedigiGol = gercekTakimYedigi
+                    }
+
+                    val ortRating = com.example.sahamatik_lig.util.RatingEngine.ligOrtalamasiHesapla(ligPuanlari)
+                    onResult(gol, asist, yedigiGol, ortRating)
+                }, onError = {
+                    onResult(gol, asist, yedigiGol, null)
+                })
+            }
+        }
+
+        fun oyuncununMacIstatistigi(
+            macKayitMetni: String,
+            username: String,
+            isim: String,
+            onResult: (gol: Int, asist: Int, yedigiGol: Int, macRating: Double?, isMotm: Boolean) -> Unit
+        ) {
+            val cleanU = username.removePrefix("@").lowercase().trim()
+            val orgAdi = if (macKayitMetni.contains("(")) macKayitMetni.substringBefore("(").trim() else macKayitMetni.trim()
+            val safeOrg = safeDoc(orgAdi)
+            if (safeOrg.isEmpty()) {
+                onResult(0, 0, 0, null, false)
+                return
+            }
+
+            ligdekiTumOyuncular(orgAdi) { takimMap ->
+                var oyuncuTakimi: String? = null
+                var oyuncuMevki = "Forvet"
+                var isKaleci = false
+                for ((tAdi, oyuncular) in takimMap) {
+                    for (o in oyuncular) {
+                        val oUser = o.username.removePrefix("@").lowercase().trim()
+                        if ((cleanU.isNotEmpty() && oUser == cleanU) || (isim.isNotEmpty() && o.isim.equals(isim, ignoreCase = true))) {
+                            oyuncuTakimi = tAdi
+                            oyuncuMevki = o.mevki
+                            if (o.mevki.trim().equals("Kaleci", ignoreCase = true)) {
+                                isKaleci = true
+                            }
+                        }
+                    }
+                }
+                val takimdakiKaleciSayisi = if (oyuncuTakimi != null) {
+                    takimMap[oyuncuTakimi]?.count { it.mevki.trim().equals("Kaleci", ignoreCase = true) } ?: 1
+                } else 1
+
+                db.collection("ligler").document(safeOrg).collection("macSonuclari").get()
+                    .addOnSuccessListener { snap ->
+                        var gol = 0
+                        var asist = 0
+                        var yedigiGol = 0
+                        var sonRating: Double? = null
+                        var isMotm = false
+
+                        for (doc in snap.documents) {
+                            val takim1 = doc.getString("takim1") ?: ""
+                            val takim2 = doc.getString("takim2") ?: ""
+                            val skor1 = (doc.getLong("skor1") ?: 0L).toInt()
+                            val skor2 = (doc.getLong("skor2") ?: 0L).toInt()
+                            val motmDoc = (doc.getString("macinAdamiUsername") ?: "").removePrefix("@").lowercase().trim()
+
+                            val t1Mi = oyuncuTakimi != null && takim1.trim().equals(oyuncuTakimi.trim(), ignoreCase = true)
+                            val t2Mi = oyuncuTakimi != null && takim2.trim().equals(oyuncuTakimi.trim(), ignoreCase = true)
+                            val tSkor = if (t1Mi) skor1 else if (t2Mi) skor2 else 0
+                            val kSkor = if (t1Mi) skor2 else if (t2Mi) skor1 else 0
+
+                            @Suppress("UNCHECKED_CAST")
+                            val istatistikler = doc.get("oyuncuIstatistikleri") as? Map<String, Map<String, Any>> ?: emptyMap()
+                            var docYedigi = 0
+                            for ((key, stats) in istatistikler) {
+                                val cleanKey = key.removePrefix("@").lowercase().trim()
+                                val eslesiyor = cleanKey == cleanU ||
+                                                cleanKey.startsWith("${cleanU}_") ||
+                                                (isim.isNotEmpty() && cleanKey.startsWith("${isim.lowercase().trim()}_")) ||
+                                                (isim.isNotEmpty() && cleanKey == isim.lowercase().trim())
+                                if (eslesiyor) {
+                                    val mGol = (stats["gol"] as? Long ?: (stats["gol"] as? Int)?.toLong() ?: 0L).toInt()
+                                    val mAsist = (stats["asist"] as? Long ?: (stats["asist"] as? Int)?.toLong() ?: 0L).toInt()
+                                    val mSari = (stats["sari"] as? Long ?: (stats["sari"] as? Int)?.toLong() ?: 0L).toInt()
+                                    val mKirmizi = (stats["kirmizi"] as? Long ?: (stats["kirmizi"] as? Int)?.toLong() ?: 0L).toInt()
+                                    docYedigi = (stats["yedigiGol"] as? Long ?: (stats["yedigiGol"] as? Int)?.toLong() ?: 0L).toInt()
+
+                                    gol += mGol
+                                    asist += mAsist
+
+                                    val kayitliRating = (stats["rating"] as? Long ?: (stats["rating"] as? Int)?.toLong() ?: 0L).toInt()
+                                    if (kayitliRating > 0) {
+                                        sonRating = kayitliRating / 10.0
+                                    } else {
+                                        val isYedekVal = (stats["isYedek"] as? Long ?: (stats["isYedek"] as? Int)?.toLong() ?: 0L).toInt()
+                                        val oyunaGirdiVal = (stats["oyunaGirdi"] as? Long ?: (stats["oyunaGirdi"] as? Int)?.toLong() ?: -1L).toInt()
+                                        val oyunaGirdiMi = if (oyunaGirdiVal != -1) oyunaGirdiVal == 1 else (isYedekVal == 0 || mGol > 0 || mAsist > 0 || mSari > 0 || mKirmizi > 0)
+                                        sonRating = com.example.sahamatik_lig.util.RatingEngine.puanHesapla(
+                                            mevki = oyuncuMevki,
+                                            gol = mGol,
+                                            asist = mAsist,
+                                            sari = mSari,
+                                            kirmizi = mKirmizi,
+                                            takimYedigiGol = kSkor,
+                                            takimSkor = tSkor,
+                                            karsiSkor = kSkor,
+                                            oyunaGirdiMi = oyunaGirdiMi
+                                        )
+                                    }
+
+                                    if (motmDoc.isNotEmpty() && (motmDoc == cleanKey || motmDoc == cleanU)) {
+                                        isMotm = true
+                                    }
+                                    break
+                                }
+                            }
+
+                            // Eğer oyuncu takımın tek kalecisiyse ve kayıtlı yediği gol maçtaki gerçek yenilen golden eksikse gerçek skoru baz al
+                            if (isKaleci && oyuncuTakimi != null && takimdakiKaleciSayisi <= 1) {
+                                val karsiSkor = when {
+                                    t1Mi -> skor2
+                                    t2Mi -> skor1
+                                    else -> docYedigi
+                                }
+                                if (karsiSkor > docYedigi) {
+                                    docYedigi = karsiSkor
+                                }
+                            }
+                            yedigiGol += docYedigi
+                        }
+                        onResult(gol, asist, yedigiGol, sonRating, isMotm)
+                    }
+                    .addOnFailureListener {
+                        onResult(0, 0, 0, null, false)
+                    }
+            }
+        }
+
         // ─── KONTENJAN VE LİG ÇAKIŞMA KONTROLLÜ TAKIMA OYUNCU EKLEME ──────────────
 
         fun takimaOyuncuEkleKontrollu(
@@ -1085,9 +1342,9 @@ object KadroRepository {
                                 if (kalanKontrol <= 0) {
                                     if (oyuncuBulunanTakim != null) {
                                         if (oyuncuBulunanTakim.equals(safeTakim, ignoreCase = true)) {
-                                            onError(Exception("⚠️ '${oyuncu.isim}' zaten $takimAdi kadrosunda mevcut!"))
+                                            onError(Exception("'${oyuncu.isim}' zaten $takimAdi kadrosunda mevcut!"))
                                         } else {
-                                            onError(Exception("⚠️ '${oyuncu.isim}' zaten bu ligdeki '$oyuncuBulunanTakim' takımında yer alıyor! Aynı ligde iki farklı takımda oynayamaz."))
+                                            onError(Exception("'${oyuncu.isim}' zaten bu ligdeki '$oyuncuBulunanTakim' takımında yer alıyor! Aynı ligde iki farklı takımda oynayamaz."))
                                         }
                                         return@addOnSuccessListener
                                     }
@@ -1100,7 +1357,7 @@ object KadroRepository {
                                 kalanKontrol--
                                 if (kalanKontrol <= 0) {
                                     if (oyuncuBulunanTakim != null) {
-                                        onError(Exception("⚠️ '${oyuncu.isim}' zaten bu ligdeki '$oyuncuBulunanTakim' takımında yer alıyor! Aynı ligde iki farklı takımda oynayamaz."))
+                                        onError(Exception("'${oyuncu.isim}' zaten bu ligdeki '$oyuncuBulunanTakim' takımında yer alıyor! Aynı ligde iki farklı takımda oynayamaz."))
                                         return@addOnFailureListener
                                     }
                                     hedefTakimaEkle(safeLig, safeTakim, ligAdi, takimAdi, oyuncu, maxKontenjan, onSuccess, onLimitDolu, onError)
@@ -1145,7 +1402,7 @@ object KadroRepository {
                     u.isNotEmpty() && u == cleanTargetUsername
                 }
                 if (zatenVar) {
-                    onError(Exception("⚠️ '${oyuncu.isim}' zaten $takimAdi kadrosunda mevcut!"))
+                    onError(Exception("'${oyuncu.isim}' zaten $takimAdi kadrosunda mevcut!"))
                     return@addOnSuccessListener
                 }
 
@@ -1155,6 +1412,7 @@ object KadroRepository {
                     ligAdi = ligAdi,
                     takimAdi = takimAdi,
                     gol = 0,
+                    asist = 0,
                     sari = 0,
                     kirmizi = 0
                 )
@@ -1174,14 +1432,14 @@ object KadroRepository {
         // ─── DAVET LİNKİ PAYLAŞMA YARDIMCISI ─────────────────────────────────────
 
         fun davetLinkiPaylas(context: android.content.Context, ligAdi: String, takimAdi: String) {
-            val link = "https://sahamatik.app/katil?lig=${
+            val link = "https://sahamatik-196ac.web.app/katil?lig=${
                 java.net.URLEncoder.encode(
                     ligAdi,
                     "UTF-8"
                 )
             }&takim=${java.net.URLEncoder.encode(takimAdi, "UTF-8")}"
             val shareMetin =
-                "⚽ SahaMatik Halı Saha Daveti!\n'$takimAdi' takımında yerin hazır. Kadroya katılmak için hemen tıkla:\n$link"
+                " SahaMatik Halı Saha Daveti!\n'$takimAdi' takımında yerin hazır. Kadroya katılmak için hemen tıkla:\n$link"
 
             val sendIntent = android.content.Intent().apply {
                 action = android.content.Intent.ACTION_SEND

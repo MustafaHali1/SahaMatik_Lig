@@ -53,6 +53,8 @@ class MacDetailActivity : AppCompatActivity() {
     private var ligOlusturanId: String = ""
     private var macDahaOnceKaydedildiMi: Boolean = false
     private val oncekiOyuncuStats = mutableMapOf<String, Map<String, Int>>()
+    private val oyunaGirenAnahtarlar = mutableSetOf<String>()
+    private var macinAdamiKey: String = ""
 
     // Skorlar
     private var evSkor: Int = 0
@@ -88,8 +90,8 @@ class MacDetailActivity : AppCompatActivity() {
         binding.tvEvAdi.text = evTakim
         binding.tvDepAdi.text = depTakim
         binding.tvHaftaLabel.text = if (hafta > 1) "$hafta. Hafta • Maç Detayı" else "Maç Detayı"
-        binding.btnTabEv.text = "🏠 $evTakim"
-        binding.btnTabDep.text = "⚽ $depTakim"
+        binding.btnTabEv.text = "$evTakim"
+        binding.btnTabDep.text = "$depTakim"
 
         ImagePickerHelper.uriGetir(this, "logo_${ligAdi}_$evTakim")?.let { binding.ivEvLogo.setImageURI(it) }
         ImagePickerHelper.uriGetir(this, "logo_${ligAdi}_$depTakim")?.let { binding.ivDepLogo.setImageURI(it) }
@@ -127,19 +129,32 @@ class MacDetailActivity : AppCompatActivity() {
                 val kayitli = sonuclar.find { it.macId == macId }
                 if (kayitli != null && kayitli.isOynandi) {
                     macDahaOnceKaydedildiMi = true
+                    macinAdamiKey = kayitli.macinAdamiUsername.removePrefix("@").lowercase().trim()
                     oncekiOyuncuStats.clear()
                     kayitli.oyuncuIstatistikleri.forEach { (u, stats) ->
                         val clean = u.removePrefix("@").lowercase().trim()
+                        val oyunaGirdiVal = (stats["oyunaGirdi"] ?: -1L).toInt()
+                        if (oyunaGirdiVal == 1) {
+                            oyunaGirenAnahtarlar.add(clean)
+                        }
                         oncekiOyuncuStats[clean] = mapOf(
                             "gol" to (stats["gol"] ?: 0L).toInt(),
+                            "asist" to (stats["asist"] ?: 0L).toInt(),
                             "sari" to (stats["sari"] ?: 0L).toInt(),
-                            "kirmizi" to (stats["kirmizi"] ?: 0L).toInt()
+                            "kirmizi" to (stats["kirmizi"] ?: 0L).toInt(),
+                            "yedigiGol" to (stats["yedigiGol"] ?: 0L).toInt(),
+                            "isYedek" to (stats["isYedek"] ?: -1L).toInt(),
+                            "oyunaGirdi" to oyunaGirdiVal,
+                            "rating" to (stats["rating"] ?: 0L).toInt()
                         )
                     }
                     runOnUiThread {
                         evSkor = kayitli.skor1
                         depSkor = kayitli.skor2
                         skorGuncelle()
+                        // Kaydedilmiş kadro dizilişi ve istatistikleri hemen sahaya yansıt
+                        ilkKadroYuklendiMi = false
+                        kadrolariYukle()
                     }
                 }
             })
@@ -187,11 +202,11 @@ class MacDetailActivity : AppCompatActivity() {
                         oyuncu = secilenOyuncu,
                         maxKontenjan = 10,
                         onSuccess = {
-                            Toast.makeText(this, "${secilenOyuncu.isim} kadroya eklendi! ⚽", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this, "${secilenOyuncu.isim} kadroya eklendi!", Toast.LENGTH_SHORT).show()
                             kadrolariYukle()
                         },
                         onLimitDolu = {
-                            Toast.makeText(this, "⚠️ Takım kontenjanı dolu (Maksimum 10 oyuncu)!", Toast.LENGTH_LONG).show()
+                            Toast.makeText(this, "Takım kontenjanı dolu (Maksimum 10 oyuncu)!", Toast.LENGTH_LONG).show()
                         },
                         onError = { e ->
                             Toast.makeText(this, e.message ?: "Ekleme başarısız", Toast.LENGTH_LONG).show()
@@ -265,6 +280,8 @@ class MacDetailActivity : AppCompatActivity() {
                     kadroyuKoruVeGuncelle(depTum, depSahadakiler, depYedekler)
                 }
 
+                skorlariOyuncularaGoreSenkronizeEt()
+
                 runOnUiThread {
                     takimSekmesiGuncelle()
                 }
@@ -272,12 +289,130 @@ class MacDetailActivity : AppCompatActivity() {
         }
     }
 
+    private fun kaleciYedigiGolleriSenkronizeEt(): Boolean {
+        var degisti = false
+
+        // Ev sahibi kalecileri -> Deplasman skoru (depSkor) kadar gol yemiş olmalı
+        val evTum = evSahadakiler + evYedekler
+        val evKaleciler = evTum.filter { it.mevki.trim().equals("Kaleci", ignoreCase = true) }
+        val evYedigiToplam = evTum.sumOf { it.yedigiGol }
+        if (depSkor > evYedigiToplam && evKaleciler.isNotEmpty()) {
+            val fark = depSkor - evYedigiToplam
+            val hedefKaleci = evSahadakiler.find { it.mevki.trim().equals("Kaleci", ignoreCase = true) && it.kirmizi == 0 }
+                ?: evSahadakiler.find { it.mevki.trim().equals("Kaleci", ignoreCase = true) }
+                ?: evKaleciler.first()
+            hedefKaleci.yedigiGol += fark
+            val hedefLig = if (hedefKaleci.ligAdi.isNotBlank()) hedefKaleci.ligAdi else ligAdi
+            if (hedefKaleci.id.isNotBlank()) {
+                KadroRepository.oyuncuGuncelle(
+                    ligAdi = hedefLig,
+                    takimAdi = evTakim,
+                    oyuncuId = hedefKaleci.id,
+                    guncellenenVeri = mapOf("yedigiGol" to hedefKaleci.yedigiGol)
+                )
+            }
+            degisti = true
+        }
+
+        // Deplasman kalecileri -> Ev sahibi skoru (evSkor) kadar gol yemiş olmalı
+        val depTum = depSahadakiler + depYedekler
+        val depKaleciler = depTum.filter { it.mevki.trim().equals("Kaleci", ignoreCase = true) }
+        val depYedigiToplam = depTum.sumOf { it.yedigiGol }
+        if (evSkor > depYedigiToplam && depKaleciler.isNotEmpty()) {
+            val fark = evSkor - depYedigiToplam
+            val hedefKaleci = depSahadakiler.find { it.mevki.trim().equals("Kaleci", ignoreCase = true) && it.kirmizi == 0 }
+                ?: depSahadakiler.find { it.mevki.trim().equals("Kaleci", ignoreCase = true) }
+                ?: depKaleciler.first()
+            hedefKaleci.yedigiGol += fark
+            val hedefLig = if (hedefKaleci.ligAdi.isNotBlank()) hedefKaleci.ligAdi else ligAdi
+            if (hedefKaleci.id.isNotBlank()) {
+                KadroRepository.oyuncuGuncelle(
+                    ligAdi = hedefLig,
+                    takimAdi = depTakim,
+                    oyuncuId = hedefKaleci.id,
+                    guncellenenVeri = mapOf("yedigiGol" to hedefKaleci.yedigiGol)
+                )
+            }
+            degisti = true
+        }
+
+        return degisti
+    }
+
+    private fun skorlariOyuncularaGoreSenkronizeEt() {
+        val evOyuncuGol = (evSahadakiler + evYedekler).sumOf { it.gol }
+        val depOyuncuGol = (depSahadakiler + depYedekler).sumOf { it.gol }
+        var degisti = false
+        if (evOyuncuGol > evSkor) {
+            evSkor = evOyuncuGol
+            degisti = true
+        }
+        if (depOyuncuGol > depSkor) {
+            depSkor = depOyuncuGol
+            degisti = true
+        }
+        if (kaleciYedigiGolleriSenkronizeEt()) {
+            degisti = true
+        }
+        if (degisti) {
+            runOnUiThread {
+                skorGuncelle()
+            }
+            araKaydetMacDurumu()
+        }
+    }
+
     private fun oyuncuEslesiyorMu(o1: Oyuncu, o2: Oyuncu): Boolean {
-        val u1 = (if (o1.username.isNotEmpty()) o1.username else o1.isim).removePrefix("@").lowercase().trim()
-        val u2 = (if (o2.username.isNotEmpty()) o2.username else o2.isim).removePrefix("@").lowercase().trim()
-        if (u1.isNotEmpty() && u1 == u2) return true
-        if (o1.id.isNotEmpty() && o1.id == o2.id) return true
-        return o1.isim.trim().equals(o2.isim.trim(), ignoreCase = true)
+        // 1. Önce Firestore benzersiz id kontrolü
+        if (o1.id.isNotEmpty() && o2.id.isNotEmpty()) {
+            return o1.id == o2.id
+        }
+        // 2. Kullanıcı adı (@username) kontrolü
+        val u1 = o1.username.removePrefix("@").lowercase().trim()
+        val u2 = o2.username.removePrefix("@").lowercase().trim()
+        if (u1.isNotEmpty() && u2.isNotEmpty()) {
+            return u1 == u2
+        }
+        // 3. İsim eşleşiyorsa; kadroda aynı isimli farklı oyuncuları (örn: iki Burak) ayırt etmek için forma no veya mevki kontrolü
+        if (o1.isim.trim().equals(o2.isim.trim(), ignoreCase = true)) {
+            if (o1.formaNo > 0 && o2.formaNo > 0) {
+                return o1.formaNo == o2.formaNo
+            }
+            if (o1.mevki.isNotBlank() && o2.mevki.isNotBlank()) {
+                return o1.mevki.trim().equals(o2.mevki.trim(), ignoreCase = true)
+            }
+            return true
+        }
+        return false
+    }
+
+    private fun oyuncuAnahtar(oyuncu: Oyuncu): String {
+        val u = oyuncu.username.removePrefix("@").lowercase().trim()
+        if (u.isNotEmpty() && !u.startsWith("null")) return u
+        if (oyuncu.id.isNotEmpty()) return oyuncu.id
+        val cleanName = oyuncu.isim.lowercase().replace(" ", "_").trim()
+        return if (oyuncu.formaNo > 0) "${cleanName}_${oyuncu.formaNo}" else "${cleanName}_${oyuncu.mevki.lowercase().trim()}"
+    }
+
+    private fun oyuncuIstatistikBul(oyuncu: Oyuncu): Map<String, Int>? {
+        val k1 = oyuncuAnahtar(oyuncu)
+        if (oncekiOyuncuStats.containsKey(k1)) return oncekiOyuncuStats[k1]
+
+        val u = oyuncu.username.removePrefix("@").lowercase().trim()
+        if (u.isNotEmpty() && oncekiOyuncuStats.containsKey(u)) return oncekiOyuncuStats[u]
+
+        if (oyuncu.id.isNotEmpty() && oncekiOyuncuStats.containsKey(oyuncu.id)) return oncekiOyuncuStats[oyuncu.id]
+
+        val nameNo = "${oyuncu.isim.lowercase().replace(" ", "_").trim()}_${oyuncu.formaNo}"
+        if (oncekiOyuncuStats.containsKey(nameNo)) return oncekiOyuncuStats[nameNo]
+
+        val nameMevki = "${oyuncu.isim.lowercase().replace(" ", "_").trim()}_${oyuncu.mevki.lowercase().trim()}"
+        if (oncekiOyuncuStats.containsKey(nameMevki)) return oncekiOyuncuStats[nameMevki]
+
+        val justName = oyuncu.isim.lowercase().trim()
+        if (oncekiOyuncuStats.containsKey(justName)) return oncekiOyuncuStats[justName]
+
+        return null
     }
 
     private fun kadroyuKoruVeGuncelle(
@@ -338,13 +473,24 @@ class MacDetailActivity : AppCompatActivity() {
                         foto = yerel.profilFotoUri
                     }
                 }
-                val yeni = fs.copy(profilFotoUri = foto, gol = 0, sari = 0, kirmizi = 0)
-                if (sahadakiler.size < 7) {
+                val yeni = fs.copy(profilFotoUri = foto, gol = 0, asist = 0, sari = 0, kirmizi = 0)
+                val isKaleci = yeni.mevki.trim().equals("Kaleci", ignoreCase = true)
+                val sahadaKaleciVarMi = sahadakiler.any { it.kirmizi == 0 && it.mevki.trim().equals("Kaleci", ignoreCase = true) }
+
+                // Eğer yeni oyuncu Kaleciyse ve sahada zaten aktif bir kaleci varsa veya saha 7 kişiyse doğrudan yedeğe at
+                if (isKaleci && sahadaKaleciVarMi) {
+                    yedekler.add(yeni)
+                } else if (sahadakiler.size < 7) {
                     sahadakiler.add(yeni)
+                    oyuncuyuOyunaGirdiIsaretle(yeni)
                 } else {
                     yedekler.add(yeni)
                 }
             }
+        }
+
+        for (s in sahadakiler) {
+            oyuncuyuOyunaGirdiIsaretle(s)
         }
 
         // 4. Firestore'dan tamamen silinen oyuncu varsa temizle
@@ -374,6 +520,24 @@ class MacDetailActivity : AppCompatActivity() {
         }
     }
 
+    private fun oyuncuyuOyunaGirdiIsaretle(oyuncu: Oyuncu) {
+        oyunaGirenAnahtarlar.add(oyuncuAnahtar(oyuncu))
+        val u = oyuncu.username.removePrefix("@").lowercase().trim()
+        if (u.isNotEmpty()) oyunaGirenAnahtarlar.add(u)
+    }
+
+    private fun oyuncuOyunaGirdiMi(oyuncu: Oyuncu, sahadaMi: Boolean): Boolean {
+        if (sahadaMi) return true
+        val k = oyuncuAnahtar(oyuncu)
+        if (oyunaGirenAnahtarlar.contains(k)) return true
+        val u = oyuncu.username.removePrefix("@").lowercase().trim()
+        if (u.isNotEmpty() && oyunaGirenAnahtarlar.contains(u)) return true
+        val stat = oyuncuIstatistikBul(oyuncu)
+        if (stat?.get("oyunaGirdi") == 1) return true
+        if (oyuncu.gol > 0 || oyuncu.asist > 0 || oyuncu.sari > 0 || oyuncu.kirmizi > 0 || oyuncu.yedigiGol > 0) return true
+        return false
+    }
+
     private fun ayristirKadro(
         tumOyuncular: List<Oyuncu>,
         sahadakiler: MutableList<Oyuncu>,
@@ -388,14 +552,14 @@ class MacDetailActivity : AppCompatActivity() {
 
         // Maç içi istatistikleri ve profil fotoğraflarını ayarla
         val hazirlananOyuncular = tumOyuncular.map { oyuncu ->
-            val clean = (if (oyuncu.username.isNotEmpty()) oyuncu.username else oyuncu.isim).removePrefix("@").lowercase().trim()
-            val macStat = oncekiOyuncuStats[clean]
+            val macStat = oyuncuIstatistikBul(oyuncu)
 
             // Eğer fotoğrafı boşsa ve yerel kullanıcı ile eşleşiyorsa yerel profilin fotoğrafını eşle
             var guncelFoto = oyuncu.profilFotoUri
             if (guncelFoto.isBlank() && yerel != null && yerel.profilFotoUri.isNotBlank()) {
+                val cleanMevcut = (if (oyuncu.username.isNotEmpty()) oyuncu.username else oyuncu.isim).removePrefix("@").lowercase().trim()
                 val cleanYerel = yerel.username.removePrefix("@").lowercase().trim()
-                if (clean == cleanYerel || oyuncu.isim.equals(yerel.isim, ignoreCase = true)) {
+                if (cleanMevcut == cleanYerel || oyuncu.isim.equals(yerel.isim, ignoreCase = true)) {
                     guncelFoto = yerel.profilFotoUri
                 }
             }
@@ -404,33 +568,59 @@ class MacDetailActivity : AppCompatActivity() {
 
             if (macStat != null) {
                 bazOyuncu.copy(
-                    gol = macStat["gol"] ?: 0,
-                    sari = macStat["sari"] ?: 0,
-                    kirmizi = macStat["kirmizi"] ?: 0
+                    gol = macStat["gol"] ?: bazOyuncu.gol,
+                    asist = macStat["asist"] ?: bazOyuncu.asist,
+                    sari = macStat["sari"] ?: bazOyuncu.sari,
+                    kirmizi = macStat["kirmizi"] ?: bazOyuncu.kirmizi,
+                    yedigiGol = macStat["yedigiGol"] ?: bazOyuncu.yedigiGol
                 )
-            } else if (!macDahaOnceKaydedildiMi) {
-                bazOyuncu.copy(gol = 0, sari = 0, kirmizi = 0)
             } else {
                 bazOyuncu
             }
         }
 
-        // 1 Kaleci (varsa ilk kaleciyi sahaya al)
-        val kaleciler = hazirlananOyuncular.filter { it.mevki.trim().equals("Kaleci", ignoreCase = true) }.toMutableList()
-        val digerOyuncular = hazirlananOyuncular.filter { !it.mevki.trim().equals("Kaleci", ignoreCase = true) }.toMutableList()
-
-        if (kaleciler.isNotEmpty()) {
-            sahadakiler.add(kaleciler.removeAt(0))
+        val kayitliKonumVar = hazirlananOyuncular.any { oyuncu ->
+            val stat = oyuncuIstatistikBul(oyuncu)
+            stat != null && stat["isYedek"] != null && stat["isYedek"] != -1
         }
 
-        // Kalan oyuncuları (mevkileri korunarak) ilk 7 kişi sahada olacak şekilde ekle (sabit 2-2-2 yok, neyse o)
-        val havuz = (digerOyuncular + kaleciler).toMutableList()
-        while (sahadakiler.size < 7 && havuz.isNotEmpty()) {
-            sahadakiler.add(havuz.removeAt(0))
-        }
+        if (kayitliKonumVar) {
+            for (oyuncu in hazirlananOyuncular) {
+                val stat = oyuncuIstatistikBul(oyuncu)
+                val isYedekVal = stat?.get("isYedek") ?: 0
+                if (isYedekVal == 1) {
+                    yedekler.add(oyuncu)
+                    if (stat?.get("oyunaGirdi") == 1) {
+                        oyuncuyuOyunaGirdiIsaretle(oyuncu)
+                    }
+                } else {
+                    sahadakiler.add(oyuncu)
+                    oyuncuyuOyunaGirdiIsaretle(oyuncu)
+                }
+            }
+        } else {
+            // 1 Kaleci (varsa ilk kaleciyi sahaya al)
+            val kaleciler = hazirlananOyuncular.filter { it.mevki.trim().equals("Kaleci", ignoreCase = true) }.toMutableList()
+            val digerOyuncular = hazirlananOyuncular.filter { !it.mevki.trim().equals("Kaleci", ignoreCase = true) }.toMutableList()
 
-        // 7'den sonrakiler kulübeye
-        yedekler.addAll(havuz)
+            if (kaleciler.isNotEmpty()) {
+                val ilkKaleci = kaleciler.removeAt(0)
+                sahadakiler.add(ilkKaleci)
+                oyuncuyuOyunaGirdiIsaretle(ilkKaleci)
+            }
+
+            // Kalan saha içi oyuncularını ilk 7 kişi sahada olacak şekilde ekle (sabit 2-2-2 yok, neyse o)
+            val havuz = digerOyuncular.toMutableList()
+            while (sahadakiler.size < 7 && havuz.isNotEmpty()) {
+                val sOyuncu = havuz.removeAt(0)
+                sahadakiler.add(sOyuncu)
+                oyuncuyuOyunaGirdiIsaretle(sOyuncu)
+            }
+
+            // Kalan tüm oyuncular (ve varsa 2. veya diğer kaleciler) doğrudan kulübeye
+            yedekler.addAll(havuz)
+            yedekler.addAll(kaleciler)
+        }
 
         // Fotoğrafı eksik olan kayıtlı oyuncular için Firestore'daki ana profil koleksiyonundan fotoğrafı sorgula
         for (oyuncu in (sahadakiler + yedekler)) {
@@ -581,34 +771,103 @@ class MacDetailActivity : AppCompatActivity() {
         itemBinding.tvOyuncuAdi.text = "$formaNo. $ilkIsim"
         itemBinding.tvOyuncuMevki.text = oyuncu.mevki.take(3).uppercase()
 
-        // Gol rozeti (Gol sayısına göre top sayısı artar: ⚽, ⚽⚽, ⚽⚽⚽)
+        // 1. Gol rozeti (Sağ Alt: ⚽ veya ⚽ 2)
         if (oyuncu.gol > 0) {
             itemBinding.tvRozetGol.visibility = View.VISIBLE
-            itemBinding.tvRozetGol.text = if (oyuncu.gol in 1..3) {
-                "⚽".repeat(oyuncu.gol)
-            } else {
-                "⚽ x${oyuncu.gol}"
-            }
+            itemBinding.tvRozetGol.text = if (oyuncu.gol == 1) "⚽" else "⚽ ${oyuncu.gol}"
         } else {
             itemBinding.tvRozetGol.visibility = View.GONE
         }
 
-        // Kart rozeti
-        if (oyuncu.kirmizi > 0) {
-            itemBinding.tvRozetKart.visibility = View.VISIBLE
-            itemBinding.tvRozetKart.text = "🟥"
-        } else if (oyuncu.sari > 0) {
-            itemBinding.tvRozetKart.visibility = View.VISIBLE
-            itemBinding.tvRozetKart.text = "🟨"
+        // 2. Asist rozeti (Sol Alt: A veya A 2)
+        if (oyuncu.asist > 0) {
+            itemBinding.tvRozetAsist.visibility = View.VISIBLE
+            itemBinding.tvRozetAsist.text = if (oyuncu.asist == 1) "A" else "A ${oyuncu.asist}"
         } else {
-            itemBinding.tvRozetKart.visibility = View.GONE
+            itemBinding.tvRozetAsist.visibility = View.GONE
         }
+
+        // 3. Kart rozetleri (Sol Üst: Tek Sarı, 2. Sarıdan Kırmızı veya Doğrudan Kırmızı)
+        if (oyuncu.kirmizi > 0 && oyuncu.sari > 0) {
+            // 2. Sarıdan Kırmızı (Çift Kart Katmanlı)
+            itemBinding.layoutRozetKart.visibility = View.VISIBLE
+            itemBinding.viewKartSari.visibility = View.VISIBLE
+            itemBinding.viewKartKirmizi.visibility = View.VISIBLE
+        } else if (oyuncu.kirmizi > 0) {
+            // Doğrudan Tek Kırmızı Kart
+            itemBinding.layoutRozetKart.visibility = View.VISIBLE
+            itemBinding.viewKartSari.visibility = View.GONE
+            itemBinding.viewKartKirmizi.visibility = View.VISIBLE
+        } else if (oyuncu.sari > 0) {
+            // Tek Sarı Kart
+            itemBinding.layoutRozetKart.visibility = View.VISIBLE
+            itemBinding.viewKartSari.visibility = View.VISIBLE
+            itemBinding.viewKartKirmizi.visibility = View.GONE
+        } else {
+            itemBinding.layoutRozetKart.visibility = View.GONE
+        }
+
+        // 4. Reyting rozeti (Sağ Üst: Maç kaydedilmişse gösterilir)
+        ratingRozetiBagla(itemBinding.tvRozetRating, oyuncu, isEvSahibi, isSahada = true)
 
         itemBinding.root.setOnClickListener {
             showOyuncuBulutDialog(oyuncu, isEvSahibi, isSahada = isSahada)
         }
 
         parentRow.addView(itemBinding.root)
+    }
+
+    private fun ratingRozetiBagla(
+        tvRating: TextView,
+        oyuncu: Oyuncu,
+        isEvSahibi: Boolean,
+        isSahada: Boolean
+    ) {
+        if (!macDahaOnceKaydedildiMi) {
+            tvRating.visibility = View.GONE
+            return
+        }
+
+        val stat = oyuncuIstatistikBul(oyuncu)
+        val kayitliRatingInt = stat?.get("rating") ?: 0
+        val oyunaGirdiMi = oyuncuOyunaGirdiMi(oyuncu, isSahada)
+
+        val puan: Double? = if (kayitliRatingInt > 0) {
+            kayitliRatingInt / 10.0
+        } else {
+            val tSkor = if (isEvSahibi) evSkor else depSkor
+            val kSkor = if (isEvSahibi) depSkor else evSkor
+            com.example.sahamatik_lig.util.RatingEngine.puanHesapla(
+                mevki = oyuncu.mevki,
+                gol = oyuncu.gol,
+                asist = oyuncu.asist,
+                sari = oyuncu.sari,
+                kirmizi = oyuncu.kirmizi,
+                takimYedigiGol = kSkor,
+                takimSkor = tSkor,
+                karsiSkor = kSkor,
+                oyunaGirdiMi = oyunaGirdiMi
+            )
+        }
+
+        if (puan == null) {
+            tvRating.visibility = View.GONE
+            return
+        }
+
+        val key = oyuncuAnahtar(oyuncu)
+        val u = oyuncu.username.removePrefix("@").lowercase().trim()
+        val isMotm = macinAdamiKey.isNotEmpty() && (macinAdamiKey == key || (u.isNotEmpty() && macinAdamiKey == u))
+
+        val puanText = com.example.sahamatik_lig.util.RatingEngine.formatPuan(puan)
+        tvRating.text = if (isMotm) "★$puanText" else puanText
+        tvRating.visibility = View.VISIBLE
+
+        val bg = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.bg_rozet_rating)?.mutate() as? android.graphics.drawable.GradientDrawable
+        if (bg != null) {
+            bg.setColor(com.example.sahamatik_lig.util.RatingEngine.getRenk(puan))
+            tvRating.background = bg
+        }
     }
 
     private fun kulubeyiCiz(yedekler: List<Oyuncu>, isEvSahibi: Boolean) {
@@ -642,12 +901,41 @@ class MacDetailActivity : AppCompatActivity() {
             itemBinding.tvYedekIsim.text = "$no. $ilkIsim"
             itemBinding.tvYedekMevki.text = oyuncu.mevki.take(3).uppercase()
 
+            // Yedek Gol Rozeti (Sağ Alt: ⚽ veya ⚽ 2)
             if (oyuncu.gol > 0) {
                 itemBinding.tvYedekRozetGol.visibility = View.VISIBLE
-                itemBinding.tvYedekRozetGol.text = if (oyuncu.gol in 1..3) "⚽".repeat(oyuncu.gol) else "⚽ x${oyuncu.gol}"
+                itemBinding.tvYedekRozetGol.text = if (oyuncu.gol == 1) "⚽" else "⚽ ${oyuncu.gol}"
             } else {
                 itemBinding.tvYedekRozetGol.visibility = View.GONE
             }
+
+            // Yedek Asist Rozeti (Sol Alt)
+            if (oyuncu.asist > 0) {
+                itemBinding.tvYedekRozetAsist.visibility = View.VISIBLE
+                itemBinding.tvYedekRozetAsist.text = if (oyuncu.asist == 1) "A" else "A ${oyuncu.asist}"
+            } else {
+                itemBinding.tvYedekRozetAsist.visibility = View.GONE
+            }
+
+            // Yedek Kart Rozetleri (Sol Üst)
+            if (oyuncu.kirmizi > 0 && oyuncu.sari > 0) {
+                itemBinding.layoutYedekRozetKart.visibility = View.VISIBLE
+                itemBinding.viewYedekKartSari.visibility = View.VISIBLE
+                itemBinding.viewYedekKartKirmizi.visibility = View.VISIBLE
+            } else if (oyuncu.kirmizi > 0) {
+                itemBinding.layoutYedekRozetKart.visibility = View.VISIBLE
+                itemBinding.viewYedekKartSari.visibility = View.GONE
+                itemBinding.viewYedekKartKirmizi.visibility = View.VISIBLE
+            } else if (oyuncu.sari > 0) {
+                itemBinding.layoutYedekRozetKart.visibility = View.VISIBLE
+                itemBinding.viewYedekKartSari.visibility = View.VISIBLE
+                itemBinding.viewYedekKartKirmizi.visibility = View.GONE
+            } else {
+                itemBinding.layoutYedekRozetKart.visibility = View.GONE
+            }
+
+            // Yedek Reyting Rozeti (Sağ Üst: Oyuna girip çıkmışsa gösterilir)
+            ratingRozetiBagla(itemBinding.tvYedekRozetRating, oyuncu, isEvSahibi, isSahada = false)
 
             itemBinding.root.setOnClickListener {
                 showOyuncuBulutDialog(oyuncu, isEvSahibi, isSahada = false)
@@ -667,10 +955,10 @@ class MacDetailActivity : AppCompatActivity() {
 
         // Mevki rozeti
         val mevkiIcon = when (oyuncu.mevki.trim()) {
-            "Kaleci" -> "🧤 Kaleci"
-            "Defans" -> "🛡️ Defans"
-            "Orta Saha" -> "⚡ Orta Saha"
-            "Forvet" -> "⚽ Forvet"
+            "Kaleci" -> "Kaleci"
+            "Defans" -> "Defans"
+            "Orta Saha" -> "Orta Saha"
+            "Forvet" -> "Forvet"
             else -> oyuncu.mevki
         }
         dialogBinding.tvBulutMevki.text = mevkiIcon
@@ -701,17 +989,18 @@ class MacDetailActivity : AppCompatActivity() {
 
         // Maç içi istatistikler
         dialogBinding.tvBulutMacGol.text = oyuncu.gol.toString()
+        dialogBinding.tvBulutMacAsist.text = oyuncu.asist.toString()
         dialogBinding.tvBulutMacSari.text = oyuncu.sari.toString()
         dialogBinding.tvBulutMacKirmizi.text = oyuncu.kirmizi.toString()
 
         // Kariyer istatistiklerini getir
-        dialogBinding.tvBulutKariyerOzet.text = "⭐ Kariyer yükleniyor..."
+        dialogBinding.tvBulutKariyerOzet.text = " Kariyer yükleniyor..."
         KadroRepository.oyuncuProfiliGetir(formattedUsername) { profil ->
             runOnUiThread {
                 if (profil != null) {
-                    dialogBinding.tvBulutKariyerOzet.text = "⭐ Kariyer: ${profil.toplamMac} Maç • ${profil.toplamGol} Gol • ${profil.toplamSari} Sarı • ${profil.toplamKirmizi} Kırmızı"
+                    dialogBinding.tvBulutKariyerOzet.text = "Kariyer: ${profil.toplamMac} Maç • ${profil.toplamGol} Gol • ${profil.toplamAsist} Asist • ${profil.toplamSari} Sarı • ${profil.toplamKirmizi} Kırmızı"
                 } else {
-                    dialogBinding.tvBulutKariyerOzet.text = "⭐ Kariyer: 0 Maç • 0 Gol"
+                    dialogBinding.tvBulutKariyerOzet.text = "Kariyer: 0 Maç • 0 Gol • 0 Asist"
                 }
             }
         }
@@ -733,14 +1022,29 @@ class MacDetailActivity : AppCompatActivity() {
         } else {
             if (isSahada) {
                 dialogBinding.btnBulutGolEkle.visibility = View.VISIBLE
-                dialogBinding.btnBulutDegistir.text = "🔄 Değiştir"
+                dialogBinding.btnBulutDegistir.text = " Değiştir"
             } else {
                 dialogBinding.btnBulutGolEkle.visibility = View.GONE
-                dialogBinding.btnBulutDegistir.text = "🔄 Oyuna Gir"
+                dialogBinding.btnBulutDegistir.text = " Oyuna Gir"
             }
 
-            // Buton Aksiyonları (Anında uygulanır, dakika sormaz!)
+            val yeterliOyuncuVar = sahadaYeterliOyuncuVarMi()
+            if (!yeterliOyuncuVar) {
+                dialogBinding.btnBulutGolEkle.alpha = 0.5f
+                dialogBinding.btnBulutSariKart.alpha = 0.5f
+                dialogBinding.btnBulutKirmiziKart.alpha = 0.5f
+            }
+
+            // Buton Aksiyonları (Sahada en az 7'şer oyuncu kuralı)
             dialogBinding.btnBulutGolEkle.setOnClickListener {
+                if (!sahadaYeterliOyuncuVarMi()) {
+                    Toast.makeText(
+                        this,
+                        "Sahada her iki takımın da en az 7 oyuncusu olmadan hiçbir eylem yapılamaz!\n($evTakim: ${evSahadakiler.size}, $depTakim: ${depSahadakiler.size})",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    return@setOnClickListener
+                }
                 val anlikSkor = if (isEvSahibi) evSkor else depSkor
                 if (anlikSkor >= MAX_SKOR_LIMIT) {
                     Toast.makeText(this, "Maksimum skor sınırına ($MAX_SKOR_LIMIT) ulaşıldı!", Toast.LENGTH_SHORT).show()
@@ -752,11 +1056,27 @@ class MacDetailActivity : AppCompatActivity() {
             }
 
             dialogBinding.btnBulutSariKart.setOnClickListener {
+                if (!sahadaYeterliOyuncuVarMi()) {
+                    Toast.makeText(
+                        this,
+                        "Sahada her iki takımın da en az 7 oyuncusu olmadan kart verilemez!\n($evTakim: ${evSahadakiler.size}, $depTakim: ${depSahadakiler.size})",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    return@setOnClickListener
+                }
                 dialog.dismiss()
                 sariKartEkle(oyuncu, isEvSahibi)
             }
 
             dialogBinding.btnBulutKirmiziKart.setOnClickListener {
+                if (!sahadaYeterliOyuncuVarMi()) {
+                    Toast.makeText(
+                        this,
+                        "Sahada her iki takımın da en az 7 oyuncusu olmadan kart verilemez!\n($evTakim: ${evSahadakiler.size}, $depTakim: ${depSahadakiler.size})",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    return@setOnClickListener
+                }
                 dialog.dismiss()
                 kirmiziKartEkle(oyuncu, isEvSahibi)
             }
@@ -781,17 +1101,110 @@ class MacDetailActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
+        // X işareti açılırken dönsün
+        dialogBinding.btnBulutKapat.rotation = 0f
+        dialogBinding.btnBulutKapat.animate()
+            .rotation(360f)
+            .setDuration(450)
+            .setInterpolator(android.view.animation.DecelerateInterpolator())
+            .start()
+
         dialogBinding.btnBulutKapat.setOnClickListener {
-            dialog.dismiss()
+            dialogBinding.btnBulutKapat.animate()
+                .rotationBy(180f)
+                .setDuration(180)
+                .withEndAction { dialog.dismiss() }
+                .start()
+        }
+
+        // ─── 7 OYUNCU KONTROLÜ ────────────────────────────────────────────────────
+        // Sahada 7 oyuncu yokken (kadro henüz kurulmamışken) gol/kart işlemi yapılamaz
+        val sahadakilerBu = if (isEvSahibi) evSahadakiler else depSahadakiler
+        val toplamSahada = sahadakilerBu.size
+        if (toplamSahada < 7) {
+            dialogBinding.btnBulutGolEkle.visibility = View.GONE
+            dialogBinding.btnBulutSariKart.isEnabled = false
+            dialogBinding.btnBulutSariKart.alpha = 0.4f
+            dialogBinding.btnBulutKirmiziKart.isEnabled = false
+            dialogBinding.btnBulutKirmiziKart.alpha = 0.4f
+            dialogBinding.tvBulutKariyerOzet.text =
+                "Gol/kart eklemek için önce 7 oyuncuyu sahaya alın! (Şu an: $toplamSahada/7)"
         }
 
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
         dialog.show()
     }
 
+    // ─── ARA KAYIT: Her gol/kart/asist/değişiklikten sonra maç durumu Firestore'a yazılır ───
+    // Böylece APK güncellenip uygulama kapansa bile maç sıfırlanmaz!
+    private fun araKaydetMacDurumu() {
+        if (macId == -1 || ligAdi.isEmpty()) return
+
+        val evOyuncuGol = (evSahadakiler + evYedekler).sumOf { it.gol }
+        val depOyuncuGol = (depSahadakiler + depYedekler).sumOf { it.gol }
+        if (evOyuncuGol > evSkor) evSkor = evOyuncuGol
+        if (depOyuncuGol > depSkor) depSkor = depOyuncuGol
+        kaleciYedigiGolleriSenkronizeEt()
+        skorGuncelle()
+
+        val tumOyuncular = evSahadakiler + evYedekler + depSahadakiler + depYedekler
+
+        val guncelOyuncuStats = mutableMapOf<String, Map<String, Int>>()
+        for (oyuncu in tumOyuncular) {
+            val key = oyuncuAnahtar(oyuncu)
+            val isYedek = if (evYedekler.any { oyuncuEslesiyorMu(it, oyuncu) } ||
+                depYedekler.any { oyuncuEslesiyorMu(it, oyuncu) }) 1 else 0
+            val sahadaMi = isYedek == 0
+            val oyunaGirdi = if (oyuncuOyunaGirdiMi(oyuncu, sahadaMi)) 1 else 0
+            val mevcutRating = oyuncuIstatistikBul(oyuncu)?.get("rating") ?: 0
+            val statsMap = mapOf(
+                "gol"        to oyuncu.gol,
+                "asist"      to oyuncu.asist,
+                "sari"       to oyuncu.sari,
+                "kirmizi"    to oyuncu.kirmizi,
+                "yedigiGol"  to oyuncu.yedigiGol,
+                "isYedek"    to isYedek,
+                "oyunaGirdi" to oyunaGirdi,
+                "rating"     to mevcutRating
+            )
+            guncelOyuncuStats[key] = statsMap
+            val u = oyuncu.username.removePrefix("@").lowercase().trim()
+            if (u.isNotEmpty() && u != key) {
+                guncelOyuncuStats[u] = statsMap
+            }
+        }
+
+        // Maç durumunu kaydet (isOynandi = true → skor tablosunda görünsün)
+        KadroRepository.macKaydet(
+            ligAdi  = ligAdi,
+            macId   = macId,
+            takim1  = evTakim,
+            takim2  = depTakim,
+            hafta   = hafta,
+            skor1   = evSkor,
+            skor2   = depSkor,
+            olaylar = emptyList(),
+            oyuncuIstatistikleri = guncelOyuncuStats,
+            macinAdamiUsername = macinAdamiKey
+        )
+    }
+
     // ─── DOĞRUDAN OLAY UYGULAMALARI (DAKİKASIZ, ANINDA) ────────────────────────
+    
+    private fun sahadaYeterliOyuncuVarMi(): Boolean {
+        return evSahadakiler.size >= 7 && depSahadakiler.size >= 7
+    }
 
     private fun golEkle(oyuncu: Oyuncu, isEvSahibi: Boolean) {
+        if (!sahadaYeterliOyuncuVarMi()) {
+            Toast.makeText(
+                this,
+                "Sahada her iki takımın da en az 7 oyuncusu olmadan eylem yapılamaz!\n($evTakim: ${evSahadakiler.size}, $depTakim: ${depSahadakiler.size})",
+                Toast.LENGTH_LONG
+            ).show()
+            return
+        }
+
         val takimAdi = if (isEvSahibi) evTakim else depTakim
 
         if (isEvSahibi) evSkor++ else depSkor++
@@ -805,16 +1218,118 @@ class MacDetailActivity : AppCompatActivity() {
             guncellenenVeri = mapOf("gol" to oyuncu.gol)
         )
 
-        Toast.makeText(this, "⚽ GOL! ${oyuncu.isim}", Toast.LENGTH_SHORT).show()
         takimSekmesiGuncelle()
+
+        // Karşı takımın kalesindeki aktif kalecinin yediği gol sayısını artır
+        val karsiSahadakiler = if (isEvSahibi) depSahadakiler else evSahadakiler
+        val karsiTakimAdi = if (isEvSahibi) depTakim else evTakim
+        val karsiKaleci = karsiSahadakiler.find { it.mevki.trim().equals("Kaleci", ignoreCase = true) && it.kirmizi == 0 }
+        if (karsiKaleci != null) {
+            karsiKaleci.yedigiGol++
+            val hedefLig = if (karsiKaleci.ligAdi.isNotBlank()) karsiKaleci.ligAdi else ligAdi
+            KadroRepository.oyuncuGuncelle(
+                ligAdi = hedefLig,
+                takimAdi = karsiTakimAdi,
+                oyuncuId = karsiKaleci.id,
+                guncellenenVeri = mapOf("yedigiGol" to karsiKaleci.yedigiGol)
+            )
+        }
+
+        araKaydetMacDurumu()
+
+        // Gol atıldığında dönen top kutlaması göster, ardından asist sor
+        showGolKutlamaAnimasyonu(golAtanOyuncu = oyuncu, isEvSahibi = isEvSahibi)
+    }
+
+    private fun showGolKutlamaAnimasyonu(golAtanOyuncu: Oyuncu, isEvSahibi: Boolean) {
+        val dialogBinding = com.example.sahamatik_lig.databinding.DialogGolKutlamaBinding.inflate(layoutInflater)
+        val dialog = AlertDialog.Builder(this)
+            .setView(dialogBinding.root)
+            .setCancelable(false)
+            .create()
+
+        dialogBinding.tvGolAtanIsim.text = golAtanOyuncu.isim
+        dialogBinding.tvKutlamaSkor.text = "$evTakim $evSkor - $depSkor $depTakim"
+
+        // ⚽ Gol topu 720 derece dönsün
+        val rotateAnim = android.view.animation.RotateAnimation(
+            0f, 720f,
+            android.view.animation.Animation.RELATIVE_TO_SELF, 0.5f,
+            android.view.animation.Animation.RELATIVE_TO_SELF, 0.5f
+        ).apply {
+            duration = 1100
+            interpolator = android.view.animation.DecelerateInterpolator()
+        }
+        dialogBinding.ivKutlamaTop.startAnimation(rotateAnim)
+
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.show()
+
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            if (!isFinishing && !isDestroyed) {
+                dialog.dismiss()
+                showAsistSecimDialog(golAtanOyuncu = golAtanOyuncu, isEvSahibi = isEvSahibi)
+            }
+        }, 1200)
+    }
+
+    private fun showAsistSecimDialog(golAtanOyuncu: Oyuncu, isEvSahibi: Boolean) {
+        val takimAdi = if (isEvSahibi) evTakim else depTakim
+        val sahadakiler = if (isEvSahibi) evSahadakiler else depSahadakiler
+
+        // Sadece o an SAHADA olan, kırmızı kart görmemiş ve gol atan hariç takım arkadaşları asist yapabilir!
+        val takimArkadaslari = sahadakiler.filter {
+            !oyuncuEslesiyorMu(it, golAtanOyuncu) && it.kirmizi == 0
+        }
+
+        val secenekler = mutableListOf(" Asist Yok (Bireysel Gol)")
+        for (arkadas in takimArkadaslari) {
+            secenekler.add(" ${arkadas.isim} (${arkadas.mevki})")
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle("Asisti Kim Yaptı?")
+            .setItems(secenekler.toTypedArray()) { _, index ->
+                if (index == 0) {
+                    Toast.makeText(this, " GOL! ${golAtanOyuncu.isim}", Toast.LENGTH_SHORT).show()
+                } else {
+                    val asistYapan = takimArkadaslari[index - 1]
+                    asistYapan.asist++
+                    KadroRepository.oyuncuGuncelle(
+                        ligAdi = asistYapan.ligAdi,
+                        takimAdi = takimAdi,
+                        oyuncuId = asistYapan.id,
+                        guncellenenVeri = mapOf("asist" to asistYapan.asist)
+                    )
+
+                    Toast.makeText(
+                        this,
+                        " GOL: ${golAtanOyuncu.isim}\n ASİST: ${asistYapan.isim}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    takimSekmesiGuncelle()
+                    araKaydetMacDurumu()
+                }
+            }
+            .setCancelable(false)
+            .show()
     }
 
     private fun sariKartEkle(oyuncu: Oyuncu, isEvSahibi: Boolean) {
+        if (!sahadaYeterliOyuncuVarMi()) {
+            Toast.makeText(
+                this,
+                "Sahada her iki takımın da en az 7 oyuncusu olmadan kart verilemez!\n($evTakim: ${evSahadakiler.size}, $depTakim: ${depSahadakiler.size})",
+                Toast.LENGTH_LONG
+            ).show()
+            return
+        }
+
         val takimAdi = if (isEvSahibi) evTakim else depTakim
 
         // Zaten 2 sarı veya 1 kırmızı kartı varsa tekrar verilemez!
         if (oyuncu.kirmizi >= 1 || oyuncu.sari >= 2) {
-            Toast.makeText(this, "⚠️ ${oyuncu.isim} zaten ihraç edilmiş durumda!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "${oyuncu.isim} zaten ihraç edilmiş durumda!", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -830,7 +1345,7 @@ class MacDetailActivity : AppCompatActivity() {
                 guncellenenVeri = mapOf("sari" to oyuncu.sari, "kirmizi" to oyuncu.kirmizi)
             )
 
-            Toast.makeText(this, "🟨🟥 İkinci sarı kart! ${oyuncu.isim} ihraç edildi!", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, " İkinci sarı kart! ${oyuncu.isim} ihraç edildi!", Toast.LENGTH_LONG).show()
         } else {
             oyuncu.sari = 1
             KadroRepository.oyuncuGuncelle(
@@ -839,17 +1354,28 @@ class MacDetailActivity : AppCompatActivity() {
                 oyuncuId = oyuncu.id,
                 guncellenenVeri = mapOf("sari" to oyuncu.sari)
             )
-            Toast.makeText(this, "🟨 Sarı kart: ${oyuncu.isim}", Toast.LENGTH_SHORT).show()
+
+            Toast.makeText(this, "Sarı kart: ${oyuncu.isim}", Toast.LENGTH_SHORT).show()
         }
 
         takimSekmesiGuncelle()
+        araKaydetMacDurumu()
     }
 
     private fun kirmiziKartEkle(oyuncu: Oyuncu, isEvSahibi: Boolean) {
+        if (!sahadaYeterliOyuncuVarMi()) {
+            Toast.makeText(
+                this,
+                "Sahada her iki takımın da en az 7 oyuncusu olmadan kart verilemez!\n($evTakim: ${evSahadakiler.size}, $depTakim: ${depSahadakiler.size})",
+                Toast.LENGTH_LONG
+            ).show()
+            return
+        }
+
         val takimAdi = if (isEvSahibi) evTakim else depTakim
 
         if (oyuncu.kirmizi >= 1) {
-            Toast.makeText(this, "⚠️ ${oyuncu.isim} zaten kırmızı kart görmüş!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "${oyuncu.isim} zaten kırmızı kart görmüş!", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -861,34 +1387,44 @@ class MacDetailActivity : AppCompatActivity() {
             guncellenenVeri = mapOf("kirmizi" to oyuncu.kirmizi)
         )
 
-        Toast.makeText(this, "🟥 Doğrudan kırmızı kart! ${oyuncu.isim} ihraç edildi.", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, " Doğrudan kırmızı kart! ${oyuncu.isim} ihraç edildi.", Toast.LENGTH_LONG).show()
         takimSekmesiGuncelle()
+        araKaydetMacDurumu()
     }
 
     // ─── OYUNCU DEĞİŞİKLİĞİ (DAKİKA SORMAZ, SEÇİLDİĞİ AN YER DEĞİŞİR) ──────────
 
     private fun showOyuncuDegisiklikDialog(secilenOyuncu: Oyuncu, isEvSahibi: Boolean, isSahada: Boolean) {
+        if (secilenOyuncu.kirmizi > 0) {
+            Toast.makeText(this, "İhraç edilmiş oyuncu oyuna giremez veya değiştirilemez!", Toast.LENGTH_SHORT).show()
+            return
+        }
+
         val sahadakiler = if (isEvSahibi) evSahadakiler else depSahadakiler
         val yedekler = if (isEvSahibi) evYedekler else depYedekler
+
+        // Kırmızı kart görmemiş uygun oyuncular
+        val uygunYedekler = yedekler.filter { it.kirmizi == 0 }
+        val uygunSahadakiler = sahadakiler.filter { it.kirmizi == 0 }
 
         val isKaleci = secilenOyuncu.mevki.trim().equals("Kaleci", ignoreCase = true)
 
         if (isSahada) {
             // SAHADAKİ OYUNCU ÇIKMAK İSTİYOR
-            if (yedekler.isEmpty()) {
-                Toast.makeText(this, "Kulübede yedek oyuncu bulunmuyor!", Toast.LENGTH_SHORT).show()
+            if (uygunYedekler.isEmpty()) {
+                Toast.makeText(this, "Kulübede oyuna girebilecek uygun yedek bulunmuyor!", Toast.LENGTH_SHORT).show()
                 return
             }
 
             if (isKaleci) {
                 // Kaleci yerine öncelikle yedek kaleciler aranır
-                val yedekKaleciler = yedekler.filter { it.mevki.trim().equals("Kaleci", ignoreCase = true) }
+                val yedekKaleciler = uygunYedekler.filter { it.mevki.trim().equals("Kaleci", ignoreCase = true) }
 
                 if (yedekKaleciler.isNotEmpty()) {
-                    val kaleciIsimleri = yedekKaleciler.map { "🧤 ${it.isim} (Kaleci)" }.toTypedArray()
+                    val kaleciIsimleri = yedekKaleciler.map { " ${it.isim} (Kaleci)" }.toTypedArray()
 
                     AlertDialog.Builder(this)
-                        .setTitle("🧤 Kaleci Değişikliği")
+                        .setTitle("Kaleci Değişikliği")
                         .setItems(kaleciIsimleri) { _, index ->
                             degisikligiGerceklestir(cikan = secilenOyuncu, giren = yedekKaleciler[index], isEvSahibi = isEvSahibi)
                         }
@@ -897,14 +1433,14 @@ class MacDetailActivity : AppCompatActivity() {
                     return
                 } else {
                     AlertDialog.Builder(this)
-                        .setTitle("⚠️ Yedek Kaleci Yok")
+                        .setTitle("Yedek Kaleci Yok")
                         .setMessage("Kulübede başka Kaleci bulunmuyor. Sahadaki başka bir mevki oyuncusu kaleye geçsin mi?")
                         .setPositiveButton("Evet, Yedek Seç") { _, _ ->
-                            val yedekIsimleri = yedekler.map { "${it.isim} (${it.mevki})" }.toTypedArray()
+                            val yedekIsimleri = uygunYedekler.map { "${it.isim} (${it.mevki})" }.toTypedArray()
                             AlertDialog.Builder(this)
                                 .setTitle("Kaleye Geçecek Oyuncuyu Seçin")
                                 .setItems(yedekIsimleri) { _, index ->
-                                    degisikligiGerceklestir(cikan = secilenOyuncu, giren = yedekler[index], isEvSahibi = isEvSahibi)
+                                    degisikligiGerceklestir(cikan = secilenOyuncu, giren = uygunYedekler[index], isEvSahibi = isEvSahibi)
                                 }
                                 .setNegativeButton("İptal", null)
                                 .show()
@@ -915,28 +1451,41 @@ class MacDetailActivity : AppCompatActivity() {
                 }
             }
 
-            // Normal saha oyuncusu değişikliği
-            val yedekIsimleri = yedekler.map { "${it.isim} (${it.mevki})" }.toTypedArray()
+            // Normal saha oyuncusu değişikliği:
+            // Sahada zaten aktif bir kaleci varsa, kulübedeki kaleciler listeye DAHİL EDİLEMEZ!
+            val sahadaAktifKaleciVar = uygunSahadakiler.any { it.mevki.trim().equals("Kaleci", ignoreCase = true) }
+            val filtrelenmisYedekler = if (sahadaAktifKaleciVar) {
+                uygunYedekler.filter { !it.mevki.trim().equals("Kaleci", ignoreCase = true) }
+            } else {
+                uygunYedekler
+            }
+
+            if (filtrelenmisYedekler.isEmpty()) {
+                Toast.makeText(this, "Kulübede bu oyuncunun yerine girebilecek uygun saha oyuncusu bulunmuyor!", Toast.LENGTH_SHORT).show()
+                return
+            }
+
+            val yedekIsimleri = filtrelenmisYedekler.map { "${it.isim} (${it.mevki})" }.toTypedArray()
             AlertDialog.Builder(this)
                 .setTitle("Oyuna Girecek Yedeği Seçin")
                 .setItems(yedekIsimleri) { _, index ->
-                    degisikligiGerceklestir(cikan = secilenOyuncu, giren = yedekler[index], isEvSahibi = isEvSahibi)
+                    degisikligiGerceklestir(cikan = secilenOyuncu, giren = filtrelenmisYedekler[index], isEvSahibi = isEvSahibi)
                 }
                 .setNegativeButton("İptal", null)
                 .show()
 
         } else {
             // KULÜBEDEKİ OYUNCU OYUNA GİRMEK İSTİYOR
-            if (sahadakiler.isEmpty()) {
-                Toast.makeText(this, "Sahada oyuncu bulunmuyor!", Toast.LENGTH_SHORT).show()
+            if (uygunSahadakiler.isEmpty()) {
+                Toast.makeText(this, "Sahada oyundan çıkabilecek uygun oyuncu bulunmuyor!", Toast.LENGTH_SHORT).show()
                 return
             }
 
             if (isKaleci) {
-                val sahadakiKaleci = sahadakiler.find { it.mevki.trim().equals("Kaleci", ignoreCase = true) }
+                val sahadakiKaleci = uygunSahadakiler.find { it.mevki.trim().equals("Kaleci", ignoreCase = true) }
                 if (sahadakiKaleci != null) {
                     AlertDialog.Builder(this)
-                        .setTitle("🧤 Kaleci Değişikliği")
+                        .setTitle("Kaleci Değişikliği")
                         .setMessage("Yedek Kaleci ${secilenOyuncu.isim}, sahadaki Kaleci ${sahadakiKaleci.isim} yerine oyuna girecek. Onaylıyor musunuz?")
                         .setPositiveButton("Onayla") { _, _ ->
                             degisikligiGerceklestir(cikan = sahadakiKaleci, giren = secilenOyuncu, isEvSahibi = isEvSahibi)
@@ -947,11 +1496,18 @@ class MacDetailActivity : AppCompatActivity() {
                 }
             }
 
-            val sahaIsimleri = sahadakiler.map { "${it.isim} (${it.mevki})" }.toTypedArray()
+            // Kulübeden normal oyuncu giriyorsa, sahadaki kaleciyi değil diğer saha oyuncularını çıkış listesinde göster
+            val degistirilebilirSahadakiler = if (uygunSahadakiler.any { !it.mevki.trim().equals("Kaleci", ignoreCase = true) }) {
+                uygunSahadakiler.filter { !it.mevki.trim().equals("Kaleci", ignoreCase = true) }
+            } else {
+                uygunSahadakiler
+            }
+
+            val sahaIsimleri = degistirilebilirSahadakiler.map { "${it.isim} (${it.mevki})" }.toTypedArray()
             AlertDialog.Builder(this)
                 .setTitle("Oyundan Çıkacak Oyuncuyu Seçin")
                 .setItems(sahaIsimleri) { _, index ->
-                    degisikligiGerceklestir(cikan = sahadakiler[index], giren = secilenOyuncu, isEvSahibi = isEvSahibi)
+                    degisikligiGerceklestir(cikan = degistirilebilirSahadakiler[index], giren = secilenOyuncu, isEvSahibi = isEvSahibi)
                 }
                 .setNegativeButton("İptal", null)
                 .show()
@@ -962,14 +1518,28 @@ class MacDetailActivity : AppCompatActivity() {
         val sahadakiler = if (isEvSahibi) evSahadakiler else depSahadakiler
         val yedekler = if (isEvSahibi) evYedekler else depYedekler
 
+        // Çift kilit güvenlik kontrolü: Sahada 2 aktif kaleci oluşması engellenir
+        val girenKaleciMi = giren.mevki.trim().equals("Kaleci", ignoreCase = true)
+        val cikanKaleciMi = cikan.mevki.trim().equals("Kaleci", ignoreCase = true)
+        if (girenKaleciMi && !cikanKaleciMi) {
+            val baskaAktifKaleciVarMi = sahadakiler.any { it != cikan && it.kirmizi == 0 && it.mevki.trim().equals("Kaleci", ignoreCase = true) }
+            if (baskaAktifKaleciVarMi) {
+                Toast.makeText(this, "Sahada zaten aktif bir kaleci var! İki kaleci aynı anda sahada olamaz.", Toast.LENGTH_LONG).show()
+                return
+            }
+        }
+
         sahadakiler.remove(cikan)
         yedekler.remove(giren)
 
         sahadakiler.add(giren)
         yedekler.add(cikan)
+        oyuncuyuOyunaGirdiIsaretle(cikan)
+        oyuncuyuOyunaGirdiIsaretle(giren)
 
-        Toast.makeText(this, "🔄 ${cikan.isim} çıktı, ${giren.isim} girdi!", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, " ${cikan.isim} çıktı, ${giren.isim} girdi!", Toast.LENGTH_SHORT).show()
         takimSekmesiGuncelle()
+        araKaydetMacDurumu()
     }
 
     // ─── KAYDETME VE ÇIKIŞ ─────────────────────────────────────────────────────
@@ -984,12 +1554,12 @@ class MacDetailActivity : AppCompatActivity() {
         }
 
         androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle("⚽ Maç Kaydı")
+            .setTitle("Maç Kaydı")
             .setMessage("Maçta yapılan değişiklikler kaydedilsin mi?\n\n(Kaydettiğinizde oyuncuların istatistikleri kariyerlerine işlenecektir)")
-            .setPositiveButton("💾 Kaydet ve Çık") { _, _ ->
+            .setPositiveButton("Kaydet ve Çık") { _, _ ->
                 maciBitirVeKaydet()
             }
-            .setNegativeButton("❌ Kaydetmeden Çık") { _, _ ->
+            .setNegativeButton("Kaydetmeden Çık") { _, _ ->
                 finish()
             }
             .setNeutralButton("İptal", null)
@@ -998,51 +1568,91 @@ class MacDetailActivity : AppCompatActivity() {
 
     private fun maciBitirVeKaydet() {
         if (macId != -1 && ligAdi.isNotEmpty()) {
-            val tumOyuncular = (evSahadakiler + evYedekler + depSahadakiler + depYedekler).distinctBy {
-                if (it.username.isNotEmpty()) it.username else it.isim
-            }
+            val evOyuncuGol = (evSahadakiler + evYedekler).sumOf { it.gol }
+            val depOyuncuGol = (depSahadakiler + depYedekler).sumOf { it.gol }
+            if (evOyuncuGol > evSkor) evSkor = evOyuncuGol
+            if (depOyuncuGol > depSkor) depSkor = depOyuncuGol
+            kaleciYedigiGolleriSenkronizeEt()
+
+            val tumOyuncular = evSahadakiler + evYedekler + depSahadakiler + depYedekler
 
             val guncelOyuncuStats = mutableMapOf<String, Map<String, Int>>()
+            val hesaplananPuanlar = mutableMapOf<String, Double>()
+            val oyuncuDetaylari = mutableMapOf<String, com.example.sahamatik_lig.util.RatingEngine.OyuncuDetay>()
             val macBilgisi = "$evTakim $evSkor - $depSkor $depTakim"
             val yeniMacMi = !macDahaOnceKaydedildiMi
 
             for (oyuncu in tumOyuncular) {
-                val u = if (oyuncu.username.isNotEmpty()) oyuncu.username else oyuncu.isim
-                val cleanU = u.removePrefix("@").lowercase().trim()
+                val key = oyuncuAnahtar(oyuncu)
+                val isEv = evSahadakiler.any { oyuncuEslesiyorMu(it, oyuncu) } || evYedekler.any { oyuncuEslesiyorMu(it, oyuncu) }
+                val isYedek = if (evYedekler.any { oyuncuEslesiyorMu(it, oyuncu) } || depYedekler.any { oyuncuEslesiyorMu(it, oyuncu) }) 1 else 0
+                val sahadaMi = isYedek == 0
+                val oyunaGirdiMi = oyuncuOyunaGirdiMi(oyuncu, sahadaMi)
 
-                // Bu maçtaki güncel oyuncu istatistikleri
-                guncelOyuncuStats[cleanU] = mapOf(
-                    "gol" to oyuncu.gol,
-                    "sari" to oyuncu.sari,
-                    "kirmizi" to oyuncu.kirmizi
+                val takimSkor = if (isEv) evSkor else depSkor
+                val karsiSkor = if (isEv) depSkor else evSkor
+
+                val puan = com.example.sahamatik_lig.util.RatingEngine.puanHesapla(
+                    mevki = oyuncu.mevki,
+                    gol = oyuncu.gol,
+                    asist = oyuncu.asist,
+                    sari = oyuncu.sari,
+                    kirmizi = oyuncu.kirmizi,
+                    takimYedigiGol = karsiSkor,
+                    takimSkor = takimSkor,
+                    karsiSkor = karsiSkor,
+                    oyunaGirdiMi = oyunaGirdiMi
                 )
+                val ratingInt = if (puan != null) (puan * 10.0).toInt() else 0
 
-                // Önceki oturumdaki değerleri al (yoksa 0)
-                val onceki = oncekiOyuncuStats[cleanU] ?: emptyMap()
-                val eskiGol = onceki["gol"] ?: 0
-                val eskiSari = onceki["sari"] ?: 0
-                val eskiKirmizi = onceki["kirmizi"] ?: 0
+                if (puan != null) {
+                    hesaplananPuanlar[key] = puan
+                    oyuncuDetaylari[key] = com.example.sahamatik_lig.util.RatingEngine.OyuncuDetay(
+                        key = key,
+                        isim = oyuncu.isim,
+                        mevki = oyuncu.mevki,
+                        gol = oyuncu.gol,
+                        asist = oyuncu.asist,
+                        sari = oyuncu.sari,
+                        kirmizi = oyuncu.kirmizi,
+                        takimKazandiMi = takimSkor > karsiSkor
+                    )
+                }
 
-                val golFarki = oyuncu.gol - eskiGol
-                val sariFarki = oyuncu.sari - eskiSari
-                val kirmiziFarki = oyuncu.kirmizi - eskiKirmizi
+                val statsMap = mapOf(
+                    "gol" to oyuncu.gol,
+                    "asist" to oyuncu.asist,
+                    "sari" to oyuncu.sari,
+                    "kirmizi" to oyuncu.kirmizi,
+                    "yedigiGol" to oyuncu.yedigiGol,
+                    "isYedek" to isYedek,
+                    "oyunaGirdi" to if (oyunaGirdiMi) 1 else 0,
+                    "rating" to ratingInt
+                )
+                guncelOyuncuStats[key] = statsMap
+                val u = oyuncu.username.removePrefix("@").lowercase().trim()
+                if (u.isNotEmpty() && u != key) {
+                    guncelOyuncuStats[u] = statsMap
+                }
 
-                // Kariyer istatistiklerini DELTA ile güncelle
-                // yeniMacMi == false ise toplamMac ASLA artmaz!
-                // formatTipi == "TEKIL_MAC" ise ligler listesine ASLA ekleme yapılmaz!
-                KadroRepository.oyuncuKariyerDeltaGuncelle(
-                    username = cleanU,
+                // Önceki oturumdaki değerleri al (yoksa null)
+                val onceki = oyuncuIstatistikBul(oyuncu)
+
+                // Tek Doğruluk Kaynağı (Single Source of Truth): Kariyer İstatistik Hesaplayıcı
+                com.example.sahamatik_lig.util.KariyerIstatistikHesaplayici.farklariKariyereIsle(
+                    oyuncu = oyuncu,
+                    oncekiStats = onceki,
                     yeniMacMi = yeniMacMi,
-                    golFarki = golFarki,
-                    sariFarki = sariFarki,
-                    kirmiziFarki = kirmiziFarki,
                     macBilgisi = macBilgisi,
                     organizasyonAdi = ligAdi,
                     formatTipi = formatTipi
                 )
             }
 
-            // Maç sonucunu ve oyuncu bazlı maç istatistiklerini kaydet
+            val secilenMotmKey = com.example.sahamatik_lig.util.RatingEngine.macinAdaminiSec(hesaplananPuanlar, oyuncuDetaylari) ?: ""
+            macinAdamiKey = secilenMotmKey
+
+            // Maç sonucunu, oyuncu bazlı maç istatistiklerini ve Maçın Adamını kaydet
             KadroRepository.macKaydet(
                 ligAdi  = ligAdi,
                 macId   = macId,
@@ -1052,9 +1662,12 @@ class MacDetailActivity : AppCompatActivity() {
                 skor1   = evSkor,
                 skor2   = depSkor,
                 olaylar = emptyList(),
-                oyuncuIstatistikleri = guncelOyuncuStats
+                oyuncuIstatistikleri = guncelOyuncuStats,
+                macinAdamiUsername = secilenMotmKey
             )
 
+            oncekiOyuncuStats.clear()
+            oncekiOyuncuStats.putAll(guncelOyuncuStats)
             macDahaOnceKaydedildiMi = true
         }
 

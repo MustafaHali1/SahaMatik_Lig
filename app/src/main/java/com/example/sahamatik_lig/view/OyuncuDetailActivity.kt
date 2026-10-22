@@ -13,6 +13,7 @@ import com.example.sahamatik_lig.model.KadroRepository
 import com.example.sahamatik_lig.model.Oyuncu
 import com.example.sahamatik_lig.util.ImagePickerHelper
 import com.example.sahamatik_lig.util.ProfilFotoHelper
+import com.example.sahamatik_lig.util.RatingEngine
 
 class OyuncuDetailActivity : AppCompatActivity() {
 
@@ -77,6 +78,19 @@ class OyuncuDetailActivity : AppCompatActivity() {
         )
 
         if (yerelKullaniciMi) {
+            binding.btnFotoDegistir.visibility = View.VISIBLE
+            // Kamera simgesini döndür
+            val rotateCameraAnim = android.view.animation.RotateAnimation(
+                0f, 360f,
+                android.view.animation.Animation.RELATIVE_TO_SELF, 0.5f,
+                android.view.animation.Animation.RELATIVE_TO_SELF, 0.5f
+            ).apply {
+                duration = 2500
+                repeatCount = android.view.animation.Animation.INFINITE
+                interpolator = android.view.animation.LinearInterpolator()
+            }
+            binding.ivKameraIkon.startAnimation(rotateCameraAnim)
+
             // Yüz Doğrulamalı Fotoğraf Seçici Kurulumu (Yalnızca kendi profili için)
             imagePickerHelper = ImagePickerHelper(this) { selectedUri ->
                 val base64 = ProfilFotoHelper.uriToBase64(this, selectedUri) ?: selectedUri.toString()
@@ -104,15 +118,20 @@ class OyuncuDetailActivity : AppCompatActivity() {
 
                 // Firestore oyuncu profillerine kaydet (Bulut üzerinden tüm telefonlara anında akar!)
                 KadroRepository.oyuncuProfilFotoGuncelle(aktifUsername, base64)
-                Toast.makeText(this, "✅ Profil fotoğrafınız buluta kaydedildi!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Profil fotoğrafınız buluta kaydedildi!", Toast.LENGTH_SHORT).show()
             }
 
             binding.containerProfilFoto.setOnClickListener {
                 imagePickerHelper.pickFaceImage()
             }
         } else {
-            binding.containerProfilFoto.isClickable = false
-            binding.containerProfilFoto.isFocusable = false
+            // Başkasının profilinde kamera rozeti gizlenir; fotoğrafa tıklanınca bulut şeklinde büyük açılır!
+            binding.btnFotoDegistir.visibility = View.GONE
+            binding.containerProfilFoto.isClickable = true
+            binding.containerProfilFoto.isFocusable = true
+            binding.containerProfilFoto.setOnClickListener {
+                showBuyukFotoBulutDialog(aktifIsim, aktifUsername, aktifProfilFotoUri)
+            }
         }
 
         // İlk Arayüzü Hızlıca Doldur
@@ -126,6 +145,7 @@ class OyuncuDetailActivity : AppCompatActivity() {
             toplamGol = gelenOyuncu?.let { if (it.toplamGol > 0) it.toplamGol else it.gol } ?: 0,
             toplamSari = gelenOyuncu?.let { if (it.toplamSari > 0) it.toplamSari else it.sari } ?: 0,
             toplamKirmizi = gelenOyuncu?.let { if (it.toplamKirmizi > 0) it.toplamKirmizi else it.kirmizi } ?: 0,
+            toplamYedigiGol = gelenOyuncu?.let { if (it.toplamYedigiGol > 0) it.toplamYedigiGol else it.yedigiGol } ?: 0,
             gecmisMaclar = gelenOyuncu?.katildigiMaclar ?: emptyList(),
             gecmisLigler = gelenOyuncu?.katildigiLigler ?: emptyList(),
             profilFotoUri = aktifProfilFotoUri
@@ -148,30 +168,16 @@ class OyuncuDetailActivity : AppCompatActivity() {
                         lig = aktifLig,
                         toplamMac = kayitliOyuncu.toplamMac,
                         toplamGol = kayitliOyuncu.toplamGol,
+                        toplamAsist = kayitliOyuncu.toplamAsist,
                         toplamSari = kayitliOyuncu.toplamSari,
                         toplamKirmizi = kayitliOyuncu.toplamKirmizi,
+                        toplamYedigiGol = kayitliOyuncu.toplamYedigiGol,
                         gecmisMaclar = kayitliOyuncu.katildigiMaclar,
                         gecmisLigler = kayitliOyuncu.katildigiLigler,
                         profilFotoUri = aktifProfilFotoUri
                     )
-                } else {
-                    // Henüz profili yoksa bu oyuncu için başlangıç profilini kaydet
-                    val yeniProfil = Oyuncu(
-                        username = aktifUsername,
-                        isim = aktifIsim,
-                        mevki = aktifMevki,
-                        takimAdi = aktifTakim,
-                        ligAdi = aktifLig,
-                        formaNo = 10,
-                        profilFotoUri = aktifProfilFotoUri,
-                        toplamMac = if (gelenOyuncu != null && (gelenOyuncu.gol > 0 || gelenOyuncu.toplamMac > 0)) 1 else 0,
-                        toplamGol = gelenOyuncu?.gol ?: 0,
-                        toplamSari = gelenOyuncu?.sari ?: 0,
-                        toplamKirmizi = gelenOyuncu?.kirmizi ?: 0,
-                        katildigiLigler = if (aktifLig.isNotEmpty()) listOf(aktifLig) else emptyList()
-                    )
-                    KadroRepository.oyuncuProfiliKaydet(yeniProfil)
                 }
+                // Profil belgesi Firestore'dan gecikmeli gelse veya boş olsa bile var olan kariyer asla ezilmez.
             }
         }
     }
@@ -184,8 +190,10 @@ class OyuncuDetailActivity : AppCompatActivity() {
         lig: String,
         toplamMac: Int,
         toplamGol: Int,
+        toplamAsist: Int = 0,
         toplamSari: Int,
         toplamKirmizi: Int,
+        toplamYedigiGol: Int = 0,
         gecmisMaclar: List<String>,
         gecmisLigler: List<String>,
         profilFotoUri: String = ""
@@ -205,11 +213,11 @@ class OyuncuDetailActivity : AppCompatActivity() {
         }
 
         val mevkiEmoji = when (mevki.trim().lowercase()) {
-            "kaleci" -> "🧤 Kaleci"
-            "defans" -> "🛡️ Defans"
-            "orta saha" -> "⚡ Orta Saha"
-            "forvet" -> "⚽ Forvet"
-            else -> "⚽ $mevki"
+            "kaleci" -> "Kaleci"
+            "defans" -> "Defans"
+            "orta saha" -> "Orta Saha"
+            "forvet" -> "Forvet"
+            else -> "$mevki"
         }
         binding.tvProfilMevki.text = mevkiEmoji
 
@@ -225,8 +233,18 @@ class OyuncuDetailActivity : AppCompatActivity() {
         // İstatistikler
         binding.tvToplamMac.text = toplamMac.toString()
         binding.tvToplamGol.text = toplamGol.toString()
+        binding.tvToplamAsist.text = toplamAsist.toString()
         binding.tvToplamSari.text = toplamSari.toString()
         binding.tvToplamKirmizi.text = toplamKirmizi.toString()
+
+        // Kaleciye Özel İstatistik (Yediği Gol)
+        val isKaleci = mevki.trim().equals("kaleci", ignoreCase = true)
+        if (isKaleci) {
+            binding.llKaleciIstatistikleri.visibility = View.VISIBLE
+            binding.tvToplamYedigiGol.text = toplamYedigiGol.toString()
+        } else {
+            binding.llKaleciIstatistikleri.visibility = View.GONE
+        }
 
         // 1. LİGLER & TURNUVALAR (Sadece gerçek ligler, tekil maçlar filtrelenir)
         binding.containerLigler.removeAllViews()
@@ -237,50 +255,7 @@ class OyuncuDetailActivity : AppCompatActivity() {
             !ligAdi.contains("halisaha", ignoreCase = true)
         }.distinct()
 
-        if (gecerliLigler.isEmpty()) {
-            binding.tvLiglerBos.visibility = View.VISIBLE
-            binding.containerLigler.addView(binding.tvLiglerBos)
-        } else {
-            binding.tvLiglerBos.visibility = View.GONE
-            gecerliLigler.forEach { ligAdi ->
-                val card = LinearLayout(this).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    setBackgroundResource(R.drawable.bg_lig_kart)
-                    setPadding(32, 24, 32, 24)
-                    val lp = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                    )
-                    lp.bottomMargin = 14
-                    layoutParams = lp
-                    gravity = android.view.Gravity.CENTER_VERTICAL
-                }
-
-                val badge = TextView(this).apply {
-                    text = "🏆 LİG"
-                    setTextColor(0xFF0F3D2E.toInt())
-                    textSize = 12f
-                    setTypeface(typeface, android.graphics.Typeface.BOLD)
-                }
-
-                val title = TextView(this).apply {
-                    text = ligAdi
-                    setTextColor(0xFF16201C.toInt())
-                    textSize = 13.5f
-                    setTypeface(typeface, android.graphics.Typeface.BOLD)
-                    setPadding(24, 0, 0, 0)
-                }
-
-                card.addView(badge)
-                card.addView(title)
-                binding.containerLigler.addView(card)
-            }
-        }
-
-        // 2. NORMAL / TEKİL MAÇLAR
-        binding.containerMaclar.removeAllViews()
-
-        // Akıllı Birleştirme: "Sınır", "0 - 0", "0 - 1" gibi parçalı kayıtları tek bir güncel "Sınır (Bilgisayar 0 - 1 Endüstri)" haline getirir
+        // 2. NORMAL / TEKİL MAÇLAR LİSTESİ HAZIRLIĞI
         val hamMaclar = gecmisMaclar.filter { it.isNotBlank() }.distinct()
         val birlesikFormatlilar = hamMaclar.filter { it.contains("(") && it.contains(")") }
         val ciplakSkorlular = hamMaclar.filter { it.matches(Regex(".*\\d+\\s*-\\s*\\d+.*")) && !it.contains("(") }
@@ -309,6 +284,150 @@ class OyuncuDetailActivity : AppCompatActivity() {
 
         val gecerliMaclar = eklenenler.distinct()
 
+        // ESKİ SİSTEMDEN KALAN ŞİŞMELERİ SESSİZCE DÜZELTEN AKILLI SENKRONİZASYON (Gol, Asist ve Yediği Gol)
+        val toplamGorev = gecerliLigler.size + gecerliMaclar.size
+        val tamamlananGorev = java.util.concurrent.atomic.AtomicInteger(0)
+        val gercekToplamGol = java.util.concurrent.atomic.AtomicInteger(0)
+        val gercekToplamAsist = java.util.concurrent.atomic.AtomicInteger(0)
+        val gercekToplamYedigiGol = java.util.concurrent.atomic.AtomicInteger(0)
+
+        val selfHealKontrol = {
+            if (tamamlananGorev.incrementAndGet() >= toplamGorev && toplamGorev > 0) {
+                val hesaplananGol = gercekToplamGol.get()
+                val hesaplananAsist = gercekToplamAsist.get()
+                val hesaplananYedigi = gercekToplamYedigiGol.get()
+
+                runOnUiThread {
+                    val mevcutGol = binding.tvToplamGol.text.toString().toIntOrNull() ?: 0
+                    val mevcutAsist = binding.tvToplamAsist.text.toString().toIntOrNull() ?: 0
+                    val mevcutYedigi = binding.tvToplamYedigiGol.text.toString().toIntOrNull() ?: 0
+
+                    var duzeltilecekGol: Int? = null
+                    var duzeltilecekAsist: Int? = null
+                    var duzeltilecekYedigi: Int? = null
+
+                    if (mevcutGol != hesaplananGol) {
+                        binding.tvToplamGol.text = hesaplananGol.toString()
+                        duzeltilecekGol = hesaplananGol
+                    }
+                    if (mevcutAsist != hesaplananAsist) {
+                        binding.tvToplamAsist.text = hesaplananAsist.toString()
+                        duzeltilecekAsist = hesaplananAsist
+                    }
+                    if (isKaleci && mevcutYedigi != hesaplananYedigi) {
+                        binding.tvToplamYedigiGol.text = hesaplananYedigi.toString()
+                        duzeltilecekYedigi = hesaplananYedigi
+                    }
+
+                    if (duzeltilecekGol != null || duzeltilecekAsist != null || duzeltilecekYedigi != null) {
+                        KadroRepository.oyuncuProfiliniDuzelt(
+                            username = username,
+                            netGol = duzeltilecekGol,
+                            netAsist = duzeltilecekAsist,
+                            netYedigiGol = duzeltilecekYedigi
+                        )
+                    }
+                }
+            }
+        }
+
+        // 1. LİGLERİ LİSTELE
+        if (gecerliLigler.isEmpty()) {
+            binding.tvLiglerBos.visibility = View.VISIBLE
+            binding.containerLigler.addView(binding.tvLiglerBos)
+        } else {
+            binding.tvLiglerBos.visibility = View.GONE
+            gecerliLigler.forEach { ligAdi ->
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    setBackgroundResource(R.drawable.bg_lig_kart)
+                    setPadding(32, 24, 32, 24)
+                    val lp = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    )
+                    lp.bottomMargin = 14
+                    layoutParams = lp
+                    gravity = android.view.Gravity.CENTER_VERTICAL
+                }
+
+                val badge = TextView(this).apply {
+                    text = "LİG"
+                    setTextColor(0xFF0F3D2E.toInt())
+                    textSize = 12f
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                }
+
+                val title = TextView(this).apply {
+                    text = ligAdi
+                    setTextColor(0xFF16201C.toInt())
+                    textSize = 13.5f
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    setPadding(24, 0, 16, 0)
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                }
+
+                val tvGolBadge = TextView(this).apply {
+                    text = if (isKaleci) "..." else "..."
+                    setTextColor(0xFF0F3D2E.toInt())
+                    textSize = 12.5f
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                }
+
+                val tvRatingBadge = TextView(this).apply {
+                    visibility = View.GONE
+                    setBackgroundResource(R.drawable.bg_rozet_rating)
+                    setTextColor(android.graphics.Color.WHITE)
+                    textSize = 11.5f
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    setPadding(16, 4, 16, 4)
+                    val lp = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    )
+                    lp.marginStart = 14
+                    layoutParams = lp
+                }
+
+                card.addView(badge)
+                card.addView(title)
+                card.addView(tvGolBadge)
+                card.addView(tvRatingBadge)
+                binding.containerLigler.addView(card)
+
+                KadroRepository.oyuncununLigIstatistigi(ligAdi, username, isim) { ligGol, ligAsist, ligYedigi, ortRating ->
+                    gercekToplamGol.addAndGet(ligGol)
+                    gercekToplamAsist.addAndGet(ligAsist)
+                    gercekToplamYedigiGol.addAndGet(ligYedigi)
+                    runOnUiThread {
+                        val parcalar = mutableListOf<String>()
+                        if (isKaleci || ligYedigi > 0) {
+                            parcalar.add("$ligYedigi Yedi")
+                            if (ligGol > 0) parcalar.add("$ligGol Gol")
+                            if (ligAsist > 0) parcalar.add("$ligAsist Asist")
+                        } else {
+                            parcalar.add("$ligGol Gol")
+                            if (ligAsist > 0) parcalar.add("$ligAsist Asist")
+                        }
+                        tvGolBadge.text = parcalar.joinToString(" • ")
+
+                        if (ortRating != null) {
+                            tvRatingBadge.visibility = View.VISIBLE
+                            tvRatingBadge.text = "★ ${RatingEngine.formatPuan(ortRating)} Ort."
+                            (tvRatingBadge.background?.mutate() as? android.graphics.drawable.GradientDrawable)
+                                ?.setColor(RatingEngine.getRenk(ortRating))
+                        } else {
+                            tvRatingBadge.visibility = View.GONE
+                        }
+                    }
+                    selfHealKontrol()
+                }
+            }
+        }
+
+        // 2. NORMAL / TEKİL MAÇLARI LİSTELE
+        binding.containerMaclar.removeAllViews()
+
         if (gecerliMaclar.isEmpty()) {
             binding.tvMaclarBos.visibility = View.VISIBLE
             binding.containerMaclar.addView(binding.tvMaclarBos)
@@ -329,7 +448,7 @@ class OyuncuDetailActivity : AppCompatActivity() {
                 }
 
                 val badge = TextView(this).apply {
-                    text = "⚽ MAÇ"
+                    text = "MAÇ"
                     setTextColor(0xFF1E7A4D.toInt())
                     textSize = 12f
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
@@ -340,13 +459,97 @@ class OyuncuDetailActivity : AppCompatActivity() {
                     setTextColor(0xFF16201C.toInt())
                     textSize = 13.5f
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
-                    setPadding(24, 0, 0, 0)
+                    setPadding(24, 0, 16, 0)
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                }
+
+                val tvGolBadge = TextView(this).apply {
+                    text = if (isKaleci) "..." else "..."
+                    setTextColor(0xFF1E7A4D.toInt())
+                    textSize = 12.5f
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                }
+
+                val tvRatingBadge = TextView(this).apply {
+                    visibility = View.GONE
+                    setBackgroundResource(R.drawable.bg_rozet_rating)
+                    setTextColor(android.graphics.Color.WHITE)
+                    textSize = 11.5f
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    setPadding(16, 4, 16, 4)
+                    val lp = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    )
+                    lp.marginStart = 14
+                    layoutParams = lp
                 }
 
                 card.addView(badge)
                 card.addView(title)
+                card.addView(tvGolBadge)
+                card.addView(tvRatingBadge)
                 binding.containerMaclar.addView(card)
+
+                KadroRepository.oyuncununMacIstatistigi(macAdi, username, isim) { macGol, macAsist, macYedigi, macRating, isMotm ->
+                    gercekToplamGol.addAndGet(macGol)
+                    gercekToplamAsist.addAndGet(macAsist)
+                    gercekToplamYedigiGol.addAndGet(macYedigi)
+                    runOnUiThread {
+                        val parcalar = mutableListOf<String>()
+                        if (isKaleci || macYedigi > 0) {
+                            parcalar.add("$macYedigi Yedi")
+                            if (macGol > 0) parcalar.add("$macGol Gol")
+                            if (macAsist > 0) parcalar.add("$macAsist Asist")
+                        } else {
+                            parcalar.add("$macGol Gol")
+                            if (macAsist > 0) parcalar.add("$macAsist Asist")
+                        }
+                        tvGolBadge.text = parcalar.joinToString(" • ")
+
+                        if (macRating != null) {
+                            tvRatingBadge.visibility = View.VISIBLE
+                            val prefix = if (isMotm) "👑 " else "★ "
+                            tvRatingBadge.text = "$prefix${RatingEngine.formatPuan(macRating)}"
+                            (tvRatingBadge.background?.mutate() as? android.graphics.drawable.GradientDrawable)
+                                ?.setColor(RatingEngine.getRenk(macRating))
+                        } else {
+                            tvRatingBadge.visibility = View.GONE
+                        }
+                    }
+                    selfHealKontrol()
+                }
             }
         }
+    }
+
+    private fun showBuyukFotoBulutDialog(isim: String, username: String, fotoUri: String) {
+        val dialogBinding = com.example.sahamatik_lig.databinding.DialogFotoBuyutBinding.inflate(layoutInflater)
+        val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
+            .setView(dialogBinding.root)
+            .create()
+
+        dialogBinding.tvBulutFotoIsim.text = isim
+        val cleanU = username.removePrefix("@")
+        dialogBinding.tvBulutFotoUsername.text = "@$cleanU"
+
+        val bmp = ProfilFotoHelper.gorselYukle(this, fotoUri)
+        if (bmp != null) {
+            dialogBinding.ivBulutBuyukFoto.visibility = View.VISIBLE
+            dialogBinding.ivBulutBuyukFoto.setImageBitmap(bmp)
+            dialogBinding.tvBulutBuyukHarf.visibility = View.GONE
+        } else {
+            dialogBinding.ivBulutBuyukFoto.visibility = View.GONE
+            dialogBinding.tvBulutBuyukHarf.visibility = View.VISIBLE
+            val harf = isim.firstOrNull()?.uppercase() ?: cleanU.firstOrNull()?.uppercase() ?: "?"
+            dialogBinding.tvBulutBuyukHarf.text = harf
+        }
+
+        dialogBinding.btnBulutFotoKapat.setOnClickListener {
+            dialog.dismiss()
+        }
+
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.show()
     }
 }

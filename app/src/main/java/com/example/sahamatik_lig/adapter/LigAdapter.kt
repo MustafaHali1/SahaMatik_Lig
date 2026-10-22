@@ -37,7 +37,7 @@ class LigAdapter(
             if (lig.formatTipi == "TEKIL_MAC") {
                 val ev = lig.takimlar.getOrNull(0) ?: "Ev Sahibi"
                 val dep = lig.takimlar.getOrNull(1) ?: "Deplasman"
-                binding.tvLigDetay.text = "⚽ Tekil Maç • $ev vs $dep"
+                binding.tvLigDetay.text = " Tekil Maç • $ev vs $dep"
             } else {
                 val formatAdi = if (lig.formatTipi == "GRUP") "Grup Turnuvası" else "Klasik Lig"
                 binding.tvLigDetay.text = "${lig.takimsayisi} Takım • $formatAdi"

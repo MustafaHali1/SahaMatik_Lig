@@ -27,10 +27,10 @@ class OyuncuAramaAdapter(
         holder.binding.tvAramaUsername.text = formattedUsername
 
         val mevkiIcon = when (oyuncu.mevki.trim()) {
-            "Kaleci" -> "🧤 Kaleci"
-            "Defans" -> "🛡️ Defans"
-            "Orta Saha" -> "⚡ Orta Saha"
-            "Forvet" -> "⚽ Forvet"
+            "Kaleci" -> "Kaleci"
+            "Defans" -> "Defans"
+            "Orta Saha" -> "Orta Saha"
+            "Forvet" -> "Forvet"
             else -> oyuncu.mevki
         }
 

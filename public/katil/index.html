@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SahaMatik - Kadroya Katıl</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0F3D2E 0%, #1a5c3a 50%, #0F3D2E 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            padding: 20px;
+        }
+        .container {
+            text-align: center;
+            max-width: 420px;
+            width: 100%;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 24px;
+            padding: 32px 24px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+        }
+        .logo { font-size: 56px; margin-bottom: 12px; }
+        h1 { font-size: 22px; margin-bottom: 6px; font-weight: 700; }
+        .subtitle { font-size: 14px; color: #a0c4b0; margin-bottom: 24px; }
+        .info-card {
+            background: rgba(0,0,0,0.25);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+            text-align: left;
+        }
+        .info-row { margin-bottom: 12px; }
+        .info-row:last-child { margin-bottom: 0; }
+        .label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #7dd3a8; font-weight: 600; margin-bottom: 4px; }
+        .value { font-size: 18px; font-weight: 700; color: #fff; }
+        .btn {
+            display: block;
+            width: 100%;
+            background: #25D366;
+            color: #0B291B;
+            padding: 16px;
+            border-radius: 14px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(37,211,102,0.35);
+            transition: transform 0.15s, background 0.15s;
+        }
+        .btn:active { transform: scale(0.98); }
+        .note {
+            margin-top: 18px;
+            font-size: 13px;
+            color: #a0c4b0;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">⚽</div>
+        <h1>SahaMatik Halı Saha</h1>
+        <div class="subtitle">Kadroya Katılma Daveti</div>
+
+        <div class="info-card">
+            <div class="info-row">
+                <div class="label">Turnuva / Lig / Maç</div>
+                <div class="value" id="ligAdi">—</div>
+            </div>
+            <div class="info-row">
+                <div class="label">Takım</div>
+                <div class="value" id="takimAdi">—</div>
+            </div>
+        </div>
+
+        <a href="#" id="btnKatil" class="btn">📲 Kadroya Katıl (Uygulamayı Aç)</a>
+
+        <div class="note" id="statusNote">
+            Otomatik yönlendiriliyorsunuz... Açılmazsa yukarıdaki yeşil butona basın.
+        </div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const lig = params.get('lig') || '';
+        const takim = params.get('takim') || '';
+
+        document.getElementById('ligAdi').textContent = lig || '—';
+        document.getElementById('takimAdi').textContent = takim || '—';
+
+        const encLig = encodeURIComponent(lig);
+        const encTakim = encodeURIComponent(takim);
+
+        // Hem intent hem de custom scheme URL'si hazırla
+        const intentUrl = 'intent://katil?lig=' + encLig + '&takim=' + encTakim + '#Intent;scheme=sahamatik;package=com.example.sahamatik_lig;end';
+        const schemeUrl = 'sahamatik://katil?lig=' + encLig + '&takim=' + encTakim;
+
+        function gitUygulamaya() {
+            // Android Chrome intent'i öncelikle dene
+            if (/android/i.test(navigator.userAgent)) {
+                window.location.href = intentUrl;
+            } else {
+                window.location.href = schemeUrl;
+            }
+        }
+
+        document.getElementById('btnKatil').addEventListener('click', function(e) {
+            e.preventDefault();
+            gitUygulamaya();
+        });
+
+        // Sayfa açıldığında otomatik deneme
+        setTimeout(function() {
+            gitUygulamaya();
+        }, 600);
+    </script>
+</body>
+</html>

@@ -53,7 +53,41 @@ class TakimDetailActivity : AppCompatActivity() {
             binding.ivTakimLogo.setImageURI(uri)
         }
 
-        binding.ivTakimLogo.setOnClickListener { imagePicker.pickImage() }
+        // Kamera simgesini döndür
+        val rotateCameraAnim = android.view.animation.RotateAnimation(
+            0f, 360f,
+            android.view.animation.Animation.RELATIVE_TO_SELF, 0.5f,
+            android.view.animation.Animation.RELATIVE_TO_SELF, 0.5f
+        ).apply {
+            duration = 2500
+            repeatCount = android.view.animation.Animation.INFINITE
+            interpolator = android.view.animation.LinearInterpolator()
+        }
+        binding.ivLogoKameraIkon.startAnimation(rotateCameraAnim)
+
+        // Yönetici / Kurucu Kontrolü (Logo değiştirme yalnızca yetkili kullanıcıya açıktır)
+        val currentCihazId = KadroRepository.cihazIdAl(this)
+        KadroRepository.ligGetir(ligAdi) { lig ->
+            val isYonetici = lig == null || lig.olusturanId.isEmpty() || lig.olusturanId == currentCihazId
+            runOnUiThread {
+                if (isYonetici) {
+                    binding.btnLogoKameraBadge.visibility = View.VISIBLE
+                    binding.tvLogoDegistirIpucu.visibility = View.VISIBLE
+                    binding.containerTakimLogo.setOnClickListener { imagePicker.pickImage() }
+                    binding.ivTakimLogo.setOnClickListener { imagePicker.pickImage() }
+                    binding.btnLogoKameraBadge.setOnClickListener { imagePicker.pickImage() }
+                } else {
+                    binding.btnLogoKameraBadge.visibility = View.GONE
+                    binding.tvLogoDegistirIpucu.visibility = View.GONE
+                    binding.containerTakimLogo.setOnClickListener {
+                        showBuyukLogoBulutDialog(takimAdi, ligAdi)
+                    }
+                    binding.ivTakimLogo.setOnClickListener {
+                        showBuyukLogoBulutDialog(takimAdi, ligAdi)
+                    }
+                }
+            }
+        }
 
         binding.btnGeri.setOnClickListener { finish() }
 
@@ -75,12 +109,12 @@ class TakimDetailActivity : AppCompatActivity() {
                             maxKontenjan = 10,
                             onSuccess = {
                                 if (!isFinishing && !isDestroyed) {
-                                    Toast.makeText(this, "${secilenOyuncu.isim} (${secilenOyuncu.username}) kadroya eklendi! ⚽", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(this, "${secilenOyuncu.isim} (${secilenOyuncu.username}) kadroya eklendi!", Toast.LENGTH_SHORT).show()
                                 }
                             },
                             onLimitDolu = {
                                 if (!isFinishing && !isDestroyed) {
-                                    Toast.makeText(this, "⚠️ $takimAdi takımı 10 kişilik maksimum kontenjana ulaştı!", Toast.LENGTH_LONG).show()
+                                    Toast.makeText(this, "$takimAdi takımı 10 kişilik maksimum kontenjana ulaştı!", Toast.LENGTH_LONG).show()
                                 }
                             },
                             onError = { e ->
@@ -280,6 +314,41 @@ class TakimDetailActivity : AppCompatActivity() {
         }
 
         dialogBinding.btnAramaKapat.setOnClickListener {
+            dialog.dismiss()
+        }
+
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.show()
+    }
+
+    private fun showBuyukLogoBulutDialog(takim: String, lig: String) {
+        val dialogBinding = com.example.sahamatik_lig.databinding.DialogLogoBuyutBinding.inflate(layoutInflater)
+        val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
+            .setView(dialogBinding.root)
+            .create()
+
+        dialogBinding.tvBulutTakimAdi.text = takim
+        dialogBinding.tvBulutLigAdi.text = lig
+
+        val localUri = ImagePickerHelper.uriGetir(this, "logo_${lig}_$takim")
+        val currentDrawable = binding.ivTakimLogo.drawable
+
+        if (localUri != null) {
+            dialogBinding.ivBulutBuyukLogo.visibility = View.VISIBLE
+            dialogBinding.ivBulutBuyukLogo.setImageURI(localUri)
+            dialogBinding.tvBulutLogoHarf.visibility = View.GONE
+        } else if (currentDrawable != null) {
+            dialogBinding.ivBulutBuyukLogo.visibility = View.VISIBLE
+            dialogBinding.ivBulutBuyukLogo.setImageDrawable(currentDrawable)
+            dialogBinding.tvBulutLogoHarf.visibility = View.GONE
+        } else {
+            dialogBinding.ivBulutBuyukLogo.visibility = View.GONE
+            dialogBinding.tvBulutLogoHarf.visibility = View.VISIBLE
+            val harf = takim.firstOrNull()?.uppercase() ?: "T"
+            dialogBinding.tvBulutLogoHarf.text = harf
+        }
+
+        dialogBinding.btnBulutLogoKapat.setOnClickListener {
             dialog.dismiss()
         }
 

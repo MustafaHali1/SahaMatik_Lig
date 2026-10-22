@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#F5F3EC"
@@ -37,32 +38,59 @@
             android:gravity="center_horizontal"
             android:orientation="vertical">
 
-            <!-- Heybetli & Büyük Takım Logo Alanı (Dairesel Kart) -->
-            <androidx.cardview.widget.CardView
-                xmlns:app="http://schemas.android.com/apk/res-auto"
-                android:layout_width="108dp"
-                android:layout_height="108dp"
-                android:layout_marginBottom="12dp"
-                app:cardCornerRadius="54dp"
-                app:cardElevation="8dp"
-                app:cardBackgroundColor="#164D3A"
-                app:strokeWidth="3dp"
-                app:strokeColor="#C7A233">
+            <!-- Heybetli & Büyük Takım Logo Alanı (Dairesel Kart & Kamera Rozeti) -->
+            <FrameLayout
+                android:id="@+id/containerTakimLogo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:clickable="true"
+                android:focusable="true">
 
-                <ImageView
-                    android:id="@+id/ivTakimLogo"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/bg_harf_avatar" />
-            </androidx.cardview.widget.CardView>
+                <androidx.cardview.widget.CardView
+                    android:layout_width="108dp"
+                    android:layout_height="108dp"
+                    app:cardCornerRadius="54dp"
+                    app:cardElevation="8dp"
+                    app:cardBackgroundColor="#164D3A"
+                    app:strokeWidth="3dp"
+                    app:strokeColor="#C7A233">
+
+                    <ImageView
+                        android:id="@+id/ivTakimLogo"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/bg_harf_avatar" />
+                </androidx.cardview.widget.CardView>
+
+                <!-- Kamera Rozeti (Logo Değiştir) -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/btnLogoKameraBadge"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="bottom|end"
+                    app:cardBackgroundColor="#C7A233"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="10dp">
+
+                    <ImageView
+                        android:id="@+id/ivLogoKameraIkon"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_kamera"
+                        android:contentDescription="Logo Değiştir" />
+                </androidx.cardview.widget.CardView>
+            </FrameLayout>
 
             <!-- Logo Değiştir İpucu -->
             <TextView
+                android:id="@+id/tvLogoDegistirIpucu"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="6dp"
-                android:text="📷 Logoyu değiştirmek için dokunun"
+                android:text="Logoyu değiştirmek için dokunun"
                 android:textColor="#8CAA9A"
                 android:textSize="11sp" />
 
@@ -221,7 +249,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:background="@drawable/bg_btn_oyuncu_ekle"
-                    android:text="🔍 Kadroya Oyuncu Ara ve Ekle"
+                    android:text="Kadroya Oyuncu Ara ve Ekle"
                     android:textAllCaps="false"
                     android:textColor="#1E7A4D"
                     android:textSize="14sp"
@@ -233,7 +261,7 @@
                     android:layout_height="48dp"
                     android:layout_marginTop="10dp"
                     android:background="@drawable/bg_btn_oyuncu_ekle"
-                    android:text="🔗 WhatsApp / Davet Linki Paylaş"
+                    android:text="WhatsApp / Davet Linki Paylaş"
                     android:textAllCaps="false"
                     android:textColor="#C7A233"
                     android:textSize="14sp"

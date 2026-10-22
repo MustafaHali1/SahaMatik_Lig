@@ -13,5 +13,6 @@ data class MacSonucu(
     val hafta: Int = 0,
     val isOynandi: Boolean = false,
     val olaylar: List<Map<String, Any>> = emptyList(),
-    val oyuncuIstatistikleri: Map<String, Map<String, Long>> = emptyMap()
+    val oyuncuIstatistikleri: Map<String, Map<String, Long>> = emptyMap(),
+    val macinAdamiUsername: String = ""
 )

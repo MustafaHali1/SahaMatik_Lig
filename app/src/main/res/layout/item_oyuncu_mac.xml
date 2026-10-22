@@ -77,7 +77,7 @@
             android:id="@+id/tvGolSayisi"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="⚽ 0"
+            android:text="0"
             android:textColor="#2E7D4F"
             android:textSize="11sp"
             android:textStyle="bold" />
@@ -88,7 +88,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:text="🟨 0"
+            android:text="0"
             android:textColor="#B8860B"
             android:textSize="11sp" />
 
@@ -98,7 +98,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:text="🟥 0"
+            android:text="0"
             android:textColor="#C0392B"
             android:textSize="11sp" />
 

@@ -27,11 +27,11 @@ object MockVeriYukleyici {
         val profillerCollection = db.collection("oyuncuProfilleri")
 
         val sahteKullanicilar = listOf(
-            // 🧤 Kaleciler (Tam 2 Kişi — 2 Takım için 1'er Kaleci)
+            // Kaleciler (Tam 2 Kişi — 2 Takım için 1'er Kaleci)
             Oyuncu(username = "@panter_mert", isim = "Mert Kaya", mevki = "Kaleci", formaNo = 1, toplamMac = 12, toplamGol = 0, gol = 0, toplamSari = 1, toplamKirmizi = 0),
             Oyuncu(username = "@baris_eldiven", isim = "Barış Çelik", mevki = "Kaleci", formaNo = 12, toplamMac = 15, toplamGol = 0, gol = 0, toplamSari = 2, toplamKirmizi = 0),
 
-            // 🛡️ Defanslar (6 Kişi)
+            // Defanslar (6 Kişi)
             Oyuncu(username = "@duvar_burak", isim = "Burak Şahin", mevki = "Defans", formaNo = 4, toplamMac = 20, toplamGol = 2, gol = 0, toplamSari = 4, toplamKirmizi = 1),
             Oyuncu(username = "@stoper_semih", isim = "Semih Aydın", mevki = "Defans", formaNo = 5, toplamMac = 14, toplamGol = 1, gol = 0, toplamSari = 3, toplamKirmizi = 0),
             Oyuncu(username = "@hakan_tank", isim = "Hakan Koç", mevki = "Defans", formaNo = 2, toplamMac = 18, toplamGol = 3, gol = 0, toplamSari = 5, toplamKirmizi = 0),
@@ -39,7 +39,7 @@ object MockVeriYukleyici {
             Oyuncu(username = "@serdar_kaya", isim = "Serdar Arslan", mevki = "Defans", formaNo = 22, toplamMac = 9, toplamGol = 1, gol = 0, toplamSari = 2, toplamKirmizi = 0),
             Oyuncu(username = "@solbek_yasin", isim = "Yasin Polat", mevki = "Defans", formaNo = 77, toplamMac = 16, toplamGol = 2, gol = 0, toplamSari = 2, toplamKirmizi = 0),
 
-            // ⚡ Orta Sahalar (6 Kişi)
+            // Orta Sahalar (6 Kişi)
             Oyuncu(username = "@maestro_kerem", isim = "Kerem Öztürk", mevki = "Orta Saha", formaNo = 8, toplamMac = 22, toplamGol = 9, gol = 0, toplamSari = 2, toplamKirmizi = 0),
             Oyuncu(username = "@on_numara_emre", isim = "Emre Kılıç", mevki = "Orta Saha", formaNo = 10, toplamMac = 19, toplamGol = 11, gol = 0, toplamSari = 1, toplamKirmizi = 0),
             Oyuncu(username = "@pasor_selim", isim = "Selim Doğan", mevki = "Orta Saha", formaNo = 6, toplamMac = 13, toplamGol = 4, gol = 0, toplamSari = 0, toplamKirmizi = 0),
@@ -47,7 +47,7 @@ object MockVeriYukleyici {
             Oyuncu(username = "@tolga_cm", isim = "Tolga Acar", mevki = "Orta Saha", formaNo = 18, toplamMac = 11, toplamGol = 3, gol = 0, toplamSari = 1, toplamKirmizi = 0),
             Oyuncu(username = "@ferdi_box2box", isim = "Ferdi Aslan", mevki = "Orta Saha", formaNo = 20, toplamMac = 21, toplamGol = 7, gol = 0, toplamSari = 2, toplamKirmizi = 0),
 
-            // ⚽ Forvetler (6 Kişi)
+            // Forvetler (6 Kişi)
             Oyuncu(username = "@golcu_kral", isim = "Batuhan Er", mevki = "Forvet", formaNo = 9, toplamMac = 25, toplamGol = 34, gol = 0, toplamSari = 1, toplamKirmizi = 0),
             Oyuncu(username = "@fisek_sinan", isim = "Sinan Güler", mevki = "Forvet", formaNo = 7, toplamMac = 16, toplamGol = 18, gol = 0, toplamSari = 0, toplamKirmizi = 0),
             Oyuncu(username = "@roket_yigit", isim = "Yiğit Korkmaz", mevki = "Forvet", formaNo = 11, toplamMac = 14, toplamGol = 15, gol = 0, toplamSari = 2, toplamKirmizi = 0),

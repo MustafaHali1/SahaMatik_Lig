@@ -16,11 +16,12 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="⚽"
-            android:textSize="64sp" />
+        <ImageView
+            android:id="@+id/ivSplashBall"
+            android:layout_width="80dp"
+            android:layout_height="80dp"
+            android:contentDescription="Futbol Topu"
+            android:src="@drawable/ic_football" />
 
         <TextView
             android:layout_width="wrap_content"

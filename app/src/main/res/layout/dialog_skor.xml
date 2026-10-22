@@ -12,7 +12,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="16dp"
         android:gravity="center"
-        android:text="⚽ Maç Skoru Gir"
+        android:text="Maç Skoru Gir"
         android:textColor="#0F3D2E"
         android:textSize="18sp"
         android:textStyle="bold" />

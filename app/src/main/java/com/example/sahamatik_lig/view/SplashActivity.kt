@@ -14,11 +14,24 @@ class SplashActivity : AppCompatActivity() {
         binding = ActivitySplashBinding.inflate(layoutInflater)
         val view = binding.root
         setContentView(view)
+
+        // ⚽ Splash ekranındaki top sürekli dönsün
+        val rotateAnim = android.view.animation.RotateAnimation(
+            0f, 360f,
+            android.view.animation.Animation.RELATIVE_TO_SELF, 0.5f,
+            android.view.animation.Animation.RELATIVE_TO_SELF, 0.5f
+        ).apply {
+            duration = 1500
+            repeatCount = android.view.animation.Animation.INFINITE
+            interpolator = android.view.animation.LinearInterpolator()
+        }
+        binding.ivSplashBall.startAnimation(rotateAnim)
+
         Handler(Looper.getMainLooper()).postDelayed({
             val intent= Intent(this@SplashActivity, MainActivity::class.java)
             startActivity(intent)
             finish()
-        },3000)
+        }, 3000)
     }
 
 }

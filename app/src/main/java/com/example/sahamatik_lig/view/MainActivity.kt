@@ -119,13 +119,15 @@ class MainActivity : AppCompatActivity() {
         // KRİTİK NOKTA: Firestore'daki ligleri çek ve ekrana bas
         ligleriYukle()
 
+        // bu kısım her run edildiğinde olayları siliyor
+        /*
         // 20 Mock Kullanıcıyı Tek Seferlik Yükle (Tam 2 Kaleci Kuralı)
         val userPrefs = getSharedPreferences("SahamatikUserPrefs", MODE_PRIVATE)
         if (!userPrefs.getBoolean("mock_kullanicilar_yuklendi_v2", false)) {
             com.example.sahamatik_lig.util.MockVeriYukleyici.sahteKullanicilariYukle {
                 userPrefs.edit().putBoolean("mock_kullanicilar_yuklendi_v2", true).apply()
                 runOnUiThread {
-                    Toast.makeText(this, "20 Test Oyuncusu Yüklendi! ⚽", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "20 Test Oyuncusu Yüklendi!", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -138,21 +140,22 @@ class MainActivity : AppCompatActivity() {
         }
 
         // =========================================================================================
-        // 🚨 [TEK SEFERLİK VERİTABANI VE TEST VERİLERİNİ TEMİZLEME KODU - İSTEDİĞİNİZ ZAMAN SİLEBİLİRSİNİZ]
-        // ℹ️ Bu blok, veritabanındaki önceki testlerden kalan bozuk ligleri ve maçları sıfırlar.
-        // 🛡️ 20 adet sahte (mock) oyuncu KORUNUR ve sıfırdan temiz yüklenir.
-        // 🗑️ DİLEDİĞİNİZ ZAMAN BU İF BLOĞUNU BURADAN TAMAMEN SİLEBİLİR VEYA KALDIRABİLİRSİNİZ.
+        // [TEK SEFERLİK VERİTABANI VE TEST VERİLERİNİ TEMİZLEME KODU - İSTEDİĞİNİZ ZAMAN SİLEBİLİRSİNİZ]
+        // ℹ Bu blok, veritabanındaki önceki testlerden kalan bozuk ligleri ve maçları sıfırlar.
+        //  20 adet sahte (mock) oyuncu KORUNUR ve sıfırdan temiz yüklenir.
+        //  DİLEDİĞİNİZ ZAMAN BU İF BLOĞUNU BURADAN TAMAMEN SİLEBİLİR VEYA KALDIRABİLİRSİNİZ.
         // =========================================================================================
         if (!userPrefs.getBoolean("veritabani_temiz_sifirlandi_v1", false)) {
             KadroRepository.veritabaniniTemizleVeSifirla(this) {
                 userPrefs.edit().putBoolean("veritabani_temiz_sifirlandi_v1", true).apply()
                 runOnUiThread {
-                    Toast.makeText(this, "Veritabanı sıfırlandı, temiz başlangıç yapıldı! ⚽", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "Veritabanı sıfırlandı, temiz başlangıç yapıldı!", Toast.LENGTH_LONG).show()
                     ligleriYukle()
                 }
             }
         }
         // =========================================================================================
+        */
 
         // Deep Link Kontrolü (WhatsApp / Paylaşım linkinden gelenler)
         deepLinkKontrolEt(intent)
@@ -248,7 +251,7 @@ class MainActivity : AppCompatActivity() {
                     currentStep = 2
                     dialogBinding.layoutMacAdim1.visibility = View.GONE
                     dialogBinding.layoutMacAdim2.visibility = View.VISIBLE
-                    dialogBinding.tvHizliMacBaslik.text = "🟢 $takim1Adi Kadrosu (2/3)"
+                    dialogBinding.tvHizliMacBaslik.text = "$takim1Adi Kadrosu (2/3)"
                     dialogBinding.tvTakim1KadroBilgi.text = "$takim1Adi için oyuncu seçin (Tıklayarak arayın):"
                     dialogBinding.btnHizliMacDevam.text = "2. Takıma Geç"
 
@@ -298,9 +301,9 @@ class MainActivity : AppCompatActivity() {
                     currentStep = 3
                     dialogBinding.layoutMacAdim2.visibility = View.GONE
                     dialogBinding.layoutMacAdim3.visibility = View.VISIBLE
-                    dialogBinding.tvHizliMacBaslik.text = "⚪ $takim2Adi Kadrosu (3/3)"
+                    dialogBinding.tvHizliMacBaslik.text = "$takim2Adi Kadrosu (3/3)"
                     dialogBinding.tvTakim2KadroBilgi.text = "$takim2Adi için oyuncu seçin (Tıklayarak arayın):"
-                    dialogBinding.btnHizliMacDevam.text = "Maçı Başlat ⚽"
+                    dialogBinding.btnHizliMacDevam.text = "Maçı Başlat"
 
                     val t2List = listOf(
                         dialogBinding.etT2Oyuncu1,
@@ -345,7 +348,7 @@ class MainActivity : AppCompatActivity() {
                         pair.first.isNotBlank() && t1Usernames.contains(pair.first.removePrefix("@").lowercase().trim())
                     }
                     if (cakisamOyuncu != null) {
-                        Toast.makeText(this, "⚠️ '${cakisamOyuncu.first}' zaten $takim1Adi takımında yer alıyor! Aynı maçta iki takımda birden oynayamaz.", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, "'${cakisamOyuncu.first}' zaten $takim1Adi takımında yer alıyor! Aynı maçta iki takımda birden oynayamaz.", Toast.LENGTH_LONG).show()
                         return@setOnClickListener
                     }
 
@@ -374,7 +377,7 @@ class MainActivity : AppCompatActivity() {
         t1Oyuncular: List<Pair<String, String>>,
         t2Oyuncular: List<Pair<String, String>>
     ) {
-        Toast.makeText(this, "⚽ Maç ve kadrolar hazırlanıyor...", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, " Maç ve kadrolar hazırlanıyor...", Toast.LENGTH_SHORT).show()
 
         val tekilLig = Lig(
             name = macAdi,
@@ -585,7 +588,7 @@ class MainActivity : AppCompatActivity() {
 
                     dialogBinding.layoutStep1.visibility = View.GONE
                     dialogBinding.layoutStep2.visibility = View.VISIBLE
-                    dialogBinding.tvDialogTitle.text = "⚽ Takım İsimlerini Gir (2/2)"
+                    dialogBinding.tvDialogTitle.text = " Takım İsimlerini Gir (2/2)"
                     dialogBinding.btnDevam.text = "Kura Çek & Başlat"
                     currentStep = 2
 
@@ -662,7 +665,7 @@ class MainActivity : AppCompatActivity() {
                 .setView(dialogBinding.root)
                 .create()
 
-            dialogBinding.tvSilmeBaslik.text = "🗑️ Ligi / Maçı Sil (Kurucu)"
+            dialogBinding.tvSilmeBaslik.text = " Ligi / Maçı Sil (Kurucu)"
             dialogBinding.tvSilmeAciklama.text =
                 "Bu organizasyonu kuran sizsiniz.\n'${lig.name}' silindiğinde tüm takımlar ve oyuncular için Firebase'den tamamen kaldırılacaktır.\n\nBu işlem geri alınamaz!"
 
@@ -673,7 +676,7 @@ class MainActivity : AppCompatActivity() {
                     lig.name,
                     onSuccess = {
                         if (!isFinishing && !isDestroyed) {
-                            Toast.makeText(this, "${lig.name} Firebase'den silindi 🗑️", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this, "${lig.name} Firebase'den silindi ", Toast.LENGTH_SHORT).show()
                         }
                     },
                     onError = { e ->
@@ -701,7 +704,7 @@ class MainActivity : AppCompatActivity() {
             .setView(dialogBinding.root)
             .create()
 
-        dialogBinding.tvSilmeBaslik.text = "🚪 Kadrodan / Maçtan Ayrıl"
+        dialogBinding.tvSilmeBaslik.text = " Kadrodan / Maçtan Ayrıl"
         dialogBinding.tvSilmeAciklama.text =
             "Bu organizasyonu siz kurmadınız.\n\nAyrıldığınızda maç Firebase'den SİLİNMEZ. Sadece kadrodaki yeriniz boşalır ve maç sizin ana ekranınızdan kaldırılır.\n\n(Kariyer istatistikleriniz profilinizde kalmaya devam eder)"
 
@@ -717,7 +720,7 @@ class MainActivity : AppCompatActivity() {
                 username = username,
                 onSuccess = {
                     if (!isFinishing && !isDestroyed) {
-                        Toast.makeText(this, "${lig.name} kadrosundan ayrıldınız 🚪", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, "${lig.name} kadrosundan ayrıldınız ", Toast.LENGTH_SHORT).show()
                         ligleriYukle()
                     }
                 },
@@ -756,7 +759,7 @@ class MainActivity : AppCompatActivity() {
         } else {
             binding.ivHeaderUserFoto.visibility = View.GONE
             binding.tvHeaderUserHarf.visibility = View.VISIBLE
-            binding.tvHeaderUserHarf.text = "👤"
+            binding.tvHeaderUserHarf.text = ""
         }
     }
 
@@ -782,25 +785,45 @@ class MainActivity : AppCompatActivity() {
             .setCancelable(false)
             .create()
 
+        // Kamera simgesi dönsün
+        val rotateCameraAnim = android.view.animation.RotateAnimation(
+            0f, 360f,
+            android.view.animation.Animation.RELATIVE_TO_SELF, 0.5f,
+            android.view.animation.Animation.RELATIVE_TO_SELF, 0.5f
+        ).apply {
+            duration = 2500
+            repeatCount = android.view.animation.Animation.INFINITE
+            interpolator = android.view.animation.LinearInterpolator()
+        }
+        dialogBinding.ivProfilKameraIkon.startAnimation(rotateCameraAnim)
+
         var secilenMevki = "Forvet"
 
         // Mevki seçim fonksiyonu
         fun mevkiSec(mevki: String) {
-            secilenMevki = mevki
-            val seciliBg = com.example.sahamatik_lig.R.drawable.bg_format_secim_kart
+            val temizMevki = when (mevki.trim().lowercase()) {
+                "kaleci" -> "Kaleci"
+                "defans" -> "Defans"
+                "orta saha", "ortasaha" -> "Orta Saha"
+                else -> "Forvet"
+            }
+            secilenMevki = temizMevki
+            val seciliBg = com.example.sahamatik_lig.R.drawable.bg_mevki_secili
             val pasifBg = com.example.sahamatik_lig.R.drawable.bg_dialog_input
 
-            dialogBinding.btnMevkiKaleci.setBackgroundResource(if (mevki == "Kaleci") seciliBg else pasifBg)
-            dialogBinding.btnMevkiKaleci.setTextColor(Color.parseColor(if (mevki == "Kaleci") "#0F3D2E" else "#5B6660"))
+            val butonlar = listOf(
+                dialogBinding.btnMevkiKaleci to "Kaleci",
+                dialogBinding.btnMevkiDefans to "Defans",
+                dialogBinding.btnMevkiOrtaSaha to "Orta Saha",
+                dialogBinding.btnMevkiForvet to "Forvet"
+            )
 
-            dialogBinding.btnMevkiDefans.setBackgroundResource(if (mevki == "Defans") seciliBg else pasifBg)
-            dialogBinding.btnMevkiDefans.setTextColor(Color.parseColor(if (mevki == "Defans") "#0F3D2E" else "#5B6660"))
-
-            dialogBinding.btnMevkiOrtaSaha.setBackgroundResource(if (mevki == "Orta Saha") seciliBg else pasifBg)
-            dialogBinding.btnMevkiOrtaSaha.setTextColor(Color.parseColor(if (mevki == "Orta Saha") "#0F3D2E" else "#5B6660"))
-
-            dialogBinding.btnMevkiForvet.setBackgroundResource(if (mevki == "Forvet") seciliBg else pasifBg)
-            dialogBinding.btnMevkiForvet.setTextColor(Color.parseColor(if (mevki == "Forvet") "#0F3D2E" else "#5B6660"))
+            for ((btn, ad) in butonlar) {
+                val seciliMi = temizMevki == ad
+                btn.backgroundTintList = null
+                btn.setBackgroundResource(if (seciliMi) seciliBg else pasifBg)
+                btn.setTextColor(Color.parseColor(if (seciliMi) "#FFFFFF" else "#5B6660"))
+            }
         }
 
         dialogBinding.btnMevkiKaleci.setOnClickListener { mevkiSec("Kaleci") }
@@ -879,7 +902,7 @@ class MainActivity : AppCompatActivity() {
                         dialogBinding.btnProfilKaydet.alpha = 1.0f
                     } else {
                         dialogBinding.tvUsernameDurumUyari.visibility = View.VISIBLE
-                        dialogBinding.tvUsernameDurumUyari.text = "⚠️ @$clean kullanıcı adı alınmış!"
+                        dialogBinding.tvUsernameDurumUyari.text = "@$clean kullanıcı adı alınmış!"
                         dialogBinding.layoutUsernameOneriler.visibility = View.VISIBLE
                         dialogBinding.btnProfilKaydet.alpha = 0.5f
 
@@ -934,7 +957,7 @@ class MainActivity : AppCompatActivity() {
                 if (isim.isNotEmpty()) {
                     dialogBinding.tvProfilHarf.text = isim.take(1).uppercase()
                 } else {
-                    dialogBinding.tvProfilHarf.text = "⚽"
+                    dialogBinding.tvProfilHarf.text = ""
                 }
                 if (dialogBinding.etProfilUsername.text.isNullOrEmpty() && isim.isNotEmpty()) {
                     val otoUsername = "@${isim.lowercase().replace(" ", "")}"
@@ -982,7 +1005,7 @@ class MainActivity : AppCompatActivity() {
                 profilButonunuGuncelle()
                 dialog.dismiss()
 
-                Toast.makeText(this, "Hoş geldin $isim! Profilin oluşturuldu ⚽", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Hoş geldin $isim! Profilin oluşturuldu", Toast.LENGTH_SHORT).show()
             }
 
             if (kendiKullaniciAdi) {
@@ -1086,7 +1109,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         AlertDialog.Builder(this)
-            .setTitle("⚽ Kadroya Katıl")
+            .setTitle(" Kadroya Katıl")
             .setMessage("'$ligAdi' ligi kapsamında '$takimAdi' takımına katılmak istiyor musun?\n\nOyuncu: ${yerel.isim} (${yerel.username})\nMevki: ${yerel.mevki}")
             .setPositiveButton("Katıl") { _, _ ->
                 KadroRepository.takimaOyuncuEkleKontrollu(
@@ -1095,10 +1118,10 @@ class MainActivity : AppCompatActivity() {
                     oyuncu = yerel,
                     maxKontenjan = 10,
                     onSuccess = {
-                        Toast.makeText(this, "Tebrikler! '$takimAdi' takımının kadrosuna katıldın! ⚽", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, "Tebrikler! '$takimAdi' takımının kadrosuna katıldın!", Toast.LENGTH_LONG).show()
                     },
                     onLimitDolu = {
-                        Toast.makeText(this, "⚠️ '$takimAdi' takımı 10 kişilik maksimum kontenjana ulaşmış!", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, "'$takimAdi' takımı 10 kişilik maksimum kontenjana ulaşmış!", Toast.LENGTH_LONG).show()
                     },
                     onError = { e ->
                         Toast.makeText(this, e.message ?: "Katılma başarısız oldu", Toast.LENGTH_SHORT).show()

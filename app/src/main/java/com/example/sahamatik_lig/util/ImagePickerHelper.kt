@@ -110,11 +110,11 @@ class ImagePickerHelper(
                 .addOnSuccessListener { faces ->
                     progressDialog.dismiss()
                     if (faces.isNotEmpty()) {
-                        Toast.makeText(activity, "✅ Yüz fotoğrafı başarıyla doğrulandı!", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(activity, "Yüz fotoğrafı başarıyla doğrulandı!", Toast.LENGTH_SHORT).show()
                         onImageSelected(uri)
                     } else {
                         AlertDialog.Builder(activity)
-                            .setTitle("⚠️ Yüz Tespit Edilemedi")
+                            .setTitle("Yüz Tespit Edilemedi")
                             .setMessage("Lütfen yalnızca yüzünüzün net bir şekilde göründüğü bir profil fotoğrafı seçin!\n\nManzara, nesne, logo veya yüz görünmeyen fotoğraflar profil için kabul edilmez.")
                             .setPositiveButton("Farklı Fotoğraf Seç") { _, _ ->
                                 pickFaceImage()

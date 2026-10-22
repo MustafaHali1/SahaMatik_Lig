@@ -270,7 +270,7 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- ⚽ HALI SAHA (7 KİŞİLİK DİZİLİŞ) ⚽ -->
+            <!-- HALI SAHA (7 KİŞİLİK DİZİLİŞ) -->
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="400dp"
@@ -284,6 +284,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:orientation="vertical"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
                     android:weightSum="4">
 
                     <!-- HAT 1: FORVETLER (1 veya 2 Kişi) -->
@@ -293,6 +295,8 @@
                         android:layout_height="0dp"
                         android:layout_weight="1"
                         android:gravity="center"
+                        android:clipChildren="false"
+                        android:clipToPadding="false"
                         android:orientation="horizontal" />
 
                     <!-- HAT 2: ORTA SAHA (2 veya 3 Kişi) -->
@@ -302,6 +306,8 @@
                         android:layout_height="0dp"
                         android:layout_weight="1"
                         android:gravity="center"
+                        android:clipChildren="false"
+                        android:clipToPadding="false"
                         android:orientation="horizontal" />
 
                     <!-- HAT 3: DEFANSLAR (2 Kişi) -->
@@ -311,6 +317,8 @@
                         android:layout_height="0dp"
                         android:layout_weight="1"
                         android:gravity="center"
+                        android:clipChildren="false"
+                        android:clipToPadding="false"
                         android:orientation="horizontal" />
 
                     <!-- HAT 4: KALECİ (1 Kişi) -->
@@ -320,6 +328,8 @@
                         android:layout_height="0dp"
                         android:layout_weight="1"
                         android:gravity="center"
+                        android:clipChildren="false"
+                        android:clipToPadding="false"
                         android:orientation="horizontal" />
 
                 </LinearLayout>
@@ -363,7 +373,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="🪑"
+                        android:text="Yedek"
                         android:textSize="16sp" />
 
                     <TextView
@@ -390,6 +400,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
                     android:scrollbars="none">
 
                     <LinearLayout
@@ -397,6 +409,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
+                        android:clipChildren="false"
+                        android:clipToPadding="false"
                         android:orientation="horizontal" />
                 </HorizontalScrollView>
 
@@ -432,7 +446,7 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center"
-                        android:text="🔍 Oyuncu Ekle"
+                        android:text="Oyuncu Ekle"
                         android:textColor="#0F3D2E"
                         android:textSize="12.5sp"
                         android:textStyle="bold" />
@@ -448,7 +462,7 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center"
-                        android:text="🔗 Davet Linki Paylaş"
+                        android:text="Davet Linki Paylaş"
                         android:textColor="#16201C"
                         android:textSize="12.5sp"
                         android:textStyle="bold" />
