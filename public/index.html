@@ -231,6 +231,13 @@
           if (sozluk[anahtar]) el.innerHTML = sozluk[anahtar];
         });
 
+        var apkBtn = document.getElementById('btnApkIndir');
+        if (apkBtn) {
+          apkBtn.href = dil === 'ar'
+            ? 'https://drive.usercontent.google.com/download?id=12iFrZ7GGlxHLgzblgf-b_DL7Em06wz0M&export=download&confirm=t'
+            : 'https://drive.usercontent.google.com/download?id=1tkcQyYchq9iDoogQdXT4o_efIljmb4xA&export=download&confirm=t';
+        }
+
         try {
           localStorage.setItem('sahamatik_web_dil', dil);
         } catch (e) {}
