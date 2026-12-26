@@ -248,6 +248,7 @@
     <string name="eleme_onay_baslik">بدء مرحلة خروج المغلوب</string>
     <string name="eleme_onay_aciklama">النظام المختار: %1$s\n\nبعد بدء التصفيات لا يمكن تغيير هذا النظام. هل تريد المتابعة؟</string>
     <string name="eleme_onay_buton">بدء</string>
+    <string name="mac_yedek">البدلاء</string>
     <string name="klasik_lig_eleme_secenegi">تفعيل أدوار خروج المغلوب بعد الدوري</string>
     <string name="eleme_agacini_gor">عرض شجرة الإقصائيات</string>
     <string name="eleme_agaci_baslik">شجرة الإقصائيات</string>

@@ -248,6 +248,7 @@
     <string name="eleme_onay_baslik">Elemeyi Başlat</string>
     <string name="eleme_onay_aciklama">Seçilen kural: %1$s\n\nEleme aşaması başlatıldıktan sonra bu kural değiştirilemez. Devam etmek istiyor musunuz?</string>
     <string name="eleme_onay_buton">Başlat</string>
+    <string name="mac_yedek">Yedek</string>
     <string name="klasik_lig_eleme_secenegi">Lig sonu eleme turu (Play-Off) olsun</string>
     <string name="eleme_agacini_gor">Eleme Ağacını Gör</string>
     <string name="eleme_agaci_baslik">Eleme Ağacı</string>

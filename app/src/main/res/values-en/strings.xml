@@ -248,6 +248,7 @@
     <string name="eleme_onay_baslik">Start Knockout Stage</string>
     <string name="eleme_onay_aciklama">Selected rule: %1$s\n\nOnce started, this knockout rule cannot be changed. Do you want to continue?</string>
     <string name="eleme_onay_buton">Start</string>
+    <string name="mac_yedek">Bench</string>
     <string name="klasik_lig_eleme_secenegi">Enable post-league Play-Offs</string>
     <string name="eleme_agacini_gor">View Knockout Bracket</string>
     <string name="eleme_agaci_baslik">Knockout Bracket</string>
