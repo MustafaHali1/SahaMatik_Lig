@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Asist / Krampon pas ikonu -->
+    <path
+        android:fillColor="#1565C0"
+        android:pathData="M4,15.5C4,14.67 4.67,14 5.5,14H9.2L13.5,8.5C13.9,8.0 14.6,7.9 15.1,8.2L16.4,9.0C16.9,9.3 17.0,10.0 16.7,10.5L14.4,14H19.5C20.33,14 21,14.67 21,15.5V16.5C21,17.05 20.55,17.5 20,17.5H5C4.45,17.5 4,17.05 4,16.5V15.5Z" />
+    <path
+        android:fillColor="#1565C0"
+        android:pathData="M6,18.5H8V20H6V18.5ZM11,18.5H13V20H11V18.5ZM16,18.5H18V20H16V18.5Z" />
+</vector>

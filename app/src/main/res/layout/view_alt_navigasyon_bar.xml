@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/altNavigasyonKok"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/kartYuzey"
+    android:orientation="vertical">
+
+    <!-- Üst Ayırıcı İnce Kenarlık -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/inceKenarlik" />
+
+    <!-- Sabit 60dp İçerikli 3 Bölmeli Sekme Şeridi (Sistem alt çubuk boşluğu dış kapsayıcıya eklenir) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal"
+        android:weightSum="3">
+
+        <!-- 1. SEKME: SANTRA -->
+        <LinearLayout
+            android:id="@+id/sekmeSantra"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <View
+                android:id="@+id/gostergeSantra"
+                android:layout_width="36dp"
+                android:layout_height="3dp"
+                android:background="@drawable/bg_alt_menu_aktif_cizgi" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingHorizontal="4dp">
+
+                <ImageView
+                    android:id="@+id/ikonSantra"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:contentDescription="@string/sekme_ana_ekran"
+                    android:src="@drawable/ic_ana_ekran_vektor" />
+
+                <TextView
+                    android:id="@+id/etiketSantra"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:text="@string/sekme_ana_ekran"
+                    android:textColor="@color/altMenuAktif"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 2. SEKME: PROFİLİM -->
+        <LinearLayout
+            android:id="@+id/sekmeProfilim"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <View
+                android:id="@+id/gostergeProfilim"
+                android:layout_width="36dp"
+                android:layout_height="3dp"
+                android:background="@drawable/bg_alt_menu_aktif_cizgi"
+                android:visibility="invisible" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingHorizontal="4dp">
+
+                <ImageView
+                    android:id="@+id/ikonProfilim"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:contentDescription="@string/sekme_profilim"
+                    android:src="@drawable/ic_profil_vektor" />
+
+                <TextView
+                    android:id="@+id/etiketProfilim"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:text="@string/sekme_profilim"
+                    android:textColor="@color/altMenuPasif"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 3. SEKME: AYARLAR -->
+        <LinearLayout
+            android:id="@+id/sekmeAyarlar"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <View
+                android:id="@+id/gostergeAyarlar"
+                android:layout_width="36dp"
+                android:layout_height="3dp"
+                android:background="@drawable/bg_alt_menu_aktif_cizgi"
+                android:visibility="invisible" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingHorizontal="4dp">
+
+                <ImageView
+                    android:id="@+id/ikonAyarlar"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:contentDescription="@string/sekme_ayarlar"
+                    android:src="@drawable/ic_ayarlar_vektor" />
+
+                <TextView
+                    android:id="@+id/etiketAyarlar"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:text="@string/sekme_ayarlar"
+                    android:textColor="@color/altMenuPasif"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+    </LinearLayout>
+</LinearLayout>

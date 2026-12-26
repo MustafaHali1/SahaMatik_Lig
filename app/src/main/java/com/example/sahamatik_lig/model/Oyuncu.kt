@@ -24,5 +24,11 @@ data class Oyuncu(
     var toplamKirmizi: Int = 0,   // Kariyer toplam kırmızı kart
     var toplamYedigiGol: Int = 0, // Kariyer toplam yediği gol (Kaleciler için)
     val katildigiLigler: List<String> = emptyList(),
-    val katildigiMaclar: List<String> = emptyList()
+    val katildigiMaclar: List<String> = emptyList(),
+    val sifre: String = "",
+    val uid: String = "",           // Firebase Auth benzersiz kimliği
+    val eposta: String = "",        // Şifre sıfırlama için kurtarma e-postası (gizli alt dokümanda saklanır)
+    val sehir: String = "",         // Bölge taraması / saha arkadaşı bulma için il
+    val ilce: String = "",          // Bölge taraması / saha arkadaşı bulma için ilçe
+    val roller: List<String> = listOf("OYUNCU") // İleride HAKEM / SAHA_SAHIBI / ORGANIZATOR rolleri için hazır alan
 ) : Serializable

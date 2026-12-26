@@ -1,19 +1,11 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample data extraction rules file; uncomment and customize as necessary.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
-   for details.
--->
+<?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
     <cloud-backup>
-        <!-- d up.
-        <include .../>
-        <exclude .../>
-        -->
+        <!-- Yerel oturum tercihleri güvenlik gerekçesiyle bulut yedeğinden hariç tutulur -->
+        <exclude domain="sharedpref" path="SahamatikUserPrefs.xml" />
     </cloud-backup>
-    <!--
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <!-- Cihaz transferinde hassas yerel oturum dosyası taşınmaz -->
+        <exclude domain="sharedpref" path="SahamatikUserPrefs.xml" />
     </device-transfer>
-    -->
 </data-extraction-rules>

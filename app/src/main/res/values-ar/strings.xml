@@ -1,0 +1,269 @@
+<resources>
+    <string name="app_name">سنترة</string>
+    <string name="marka_ust_baslik">SAHAMATIK</string>
+    <string name="marka_alt_baslik">منصة دوريات وإحصائيات كرة القدم السباعية</string>
+
+    <!-- التنقل العام -->
+    <string name="geri_don">رجوع</string>
+    <string name="ayarlar_baslik">الإعدادات</string>
+    <string name="vazgec">إلغاء</string>
+    <string name="kaydet">حفظ</string>
+    <string name="onayla">تأكيد</string>
+    <string name="devam_et">متابعة</string>
+    <string name="cikis_yap">تسجيل الخروج</string>
+    <string name="goster">إظهار</string>
+    <string name="gizle">إخفاء</string>
+    <string name="isleniyor">جارٍ المعالجة...</string>
+
+    <!-- الشاشة الرئيسية (السنترة) -->
+    <string name="ana_liglerim_baslik">السنترة</string>
+    <string name="ana_aktif_organizasyonlar">المباريات والدوريات النشطة</string>
+    <string name="bos_lig_baslik">لا توجد دوريات أو مباريات بعد</string>
+    <string name="bos_lig_aciklama">اضغط على زر + أدناه لإنشاء دوري كلاسيكي أو بطولة مجموعات أو مباراة فردية.</string>
+    <string name="format_klasik_lig">%1$d فرق • دوري كلاسيكي</string>
+    <string name="format_grup_turnuvasi">%1$d فرق • بطولة مجموعات</string>
+    <string name="format_tekil_mac">مباراة فردية • %1$s ضد %2$s</string>
+
+    <!-- شاشات الدوري والفريق واللاعب -->
+    <string name="lig_detay_baslik">تفاصيل الدوري</string>
+    <string name="sekme_siralama">الترتيب</string>
+    <string name="sekme_maclar">المباريات</string>
+    <string name="sekme_istatistikler">الإحصائيات</string>
+    <string name="oyuncu_profili_baslik">ملف اللاعب</string>
+    <string name="kariyer_ozeti_baslik">ملخص المسيرة</string>
+    <string name="katildigi_ligler_baslik">الدوريات المشارك بها</string>
+    <string name="katildigi_maclar_baslik">المباريات الفردية</string>
+    <string name="oyuncu_ekle_buton">إضافة لاعب</string>
+    <string name="davet_linki_buton">مشاركة رابط الدعوة</string>
+    <string name="mevki_kaleci">حارس مرمى</string>
+    <string name="mevki_defans">مدافع</string>
+    <string name="mevki_orta_saha">وسط</string>
+    <string name="mevki_forvet">مهاجم</string>
+
+    <!-- شاشة الإعدادات الرئيسية -->
+    <string name="ayarlar_bolum_gorunum">المظهر واللغة</string>
+    <string name="ayarlar_dil_baslik">لغة التطبيق</string>
+    <string name="ayarlar_dil_turkce">Türkçe</string>
+    <string name="ayarlar_dil_ingilizce">English</string>
+    <string name="ayarlar_dil_arapca">العربية</string>
+    <string name="ayarlar_tema_baslik">مظهر التطبيق</string>
+    <string name="ayarlar_tema_acik">المظهر الفاتح (كلاسيكي)</string>
+    <string name="ayarlar_tema_koyu">المظهر الداكن (ليلي)</string>
+    <string name="ayarlar_tema_sistem">افتراضي النظام</string>
+
+    <string name="ayarlar_bolum_hesap">الحساب</string>
+    <string name="ayarlar_profil_ac">ملف اللاعب الخاص بي</string>
+    <string name="ayarlar_guvenlik_satir_baslik">الأمان وتسجيل الدخول</string>
+    <string name="ayarlar_guvenlik_satir_alt">كلمة المرور وبريد الاسترداد وقفل البصمة</string>
+
+    <string name="ayarlar_bolum_oturum">الجلسة والتطبيق</string>
+    <string name="ayarlar_oturumu_kapat">تسجيل الخروج</string>
+    <string name="ayarlar_oturumu_kapat_alt">إنهاء الجلسة على هذا الجهاز</string>
+    <string name="ayarlar_hakkinda_baslik">حول SahaMatik</string>
+    <string name="ayarlar_hakkinda_alt">الإصدار 1.0</string>
+    <string name="ayarlar_giris_yapilmamis">لا توجد جلسة لاعب نشطة</string>
+
+    <!-- شاشة الأمان وتسجيل الدخول -->
+    <string name="guvenlik_ekrani_baslik">الأمان وتسجيل الدخول</string>
+    <string name="guvenlik_bolum_giris">بيانات الدخول</string>
+    <string name="guvenlik_bolum_cihaz">حماية الجهاز</string>
+    <string name="ayarlar_sifre_degistir">تغيير كلمة المرور</string>
+    <string name="ayarlar_sifre_degistir_alt">أدخل كلمة المرور الحالية لتعيين كلمة جديدة</string>
+    <string name="ayarlar_kurtarma_eposta">البريد الإلكتروني للاسترداد</string>
+    <string name="ayarlar_kurtarma_eposta_ekle">ربط بريد إلكتروني لاستعادة كلمة المرور</string>
+    <string name="ayarlar_biyometrik_baslik">قفل التطبيق بالبصمة</string>
+    <string name="ayarlar_biyometrik_alt">طلب البصمة أو قفل الشاشة عند فتح التطبيق</string>
+
+    <!-- نوافذ تغيير كلمة المرور والاسترداد -->
+    <string name="sifre_degistir_aciklama">لأمانك، أدخل كلمة المرور الحالية أولاً ثم أدخل كلمة المرور الجديدة مرتين.</string>
+    <string name="mevcut_sifre_etiket">كلمة المرور الحالية</string>
+    <string name="mevcut_sifre_ipucu">أدخل كلمة المرور الحالية</string>
+    <string name="yeni_sifre_etiket">كلمة المرور الجديدة</string>
+    <string name="yeni_sifre_ipucu">8 خانات على الأقل</string>
+    <string name="yeni_sifre_tekrar_etiket">تأكيد كلمة المرور الجديدة</string>
+    <string name="yeni_sifre_tekrar_ipucu">أعد إدخال كلمة المرور الجديدة</string>
+    <string name="sifre_tekrar_uyusmuyor">كلمتا المرور الجديدتان غير متطابقتين.</string>
+    <string name="mevcut_sifre_hatali">كلمة المرور الحالية غير صحيحة.</string>
+    <string name="yeni_sifre_eskisiyle_ayni">يجب أن تختلف كلمة المرور الجديدة عن الحالية.</string>
+    <string name="ayarlar_sifre_guncellendi">تم تحديث كلمة المرور بنجاح.</string>
+
+    <string name="kurtarma_eposta_aciklama">أدخل بريدك الإلكتروني وكلمة المرور الحالية لتلقي رابط الاستعادة عند نسيان كلمة المرور.</string>
+    <string name="eposta_etiket">البريد الإلكتروني</string>
+    <string name="eposta_ipucu">example@email.com</string>
+    <string name="ayarlar_eposta_guncellendi">تم ربط بريد الاسترداد بحسابك.</string>
+
+    <!-- قفل البصمة والتطبيق -->
+    <string name="biyometrik_aktif_edildi">تم تفعيل قفل البصمة.</string>
+    <string name="biyometrik_kapatildi">تم إيقاف قفل البصمة.</string>
+    <string name="biyometrik_cihazda_yok">لا توجد بصمة أو قفل شاشة مسجل على هذا الهاتف. يرجى إضافتها من إعدادات الهاتف أولاً.</string>
+    <string name="uygulama_kilidi_baslik">تطبيق SahaMatik مقفل</string>
+    <string name="uygulama_kilidi_aciklama">تحقق من بصمتك أو قفل الشاشة للمتابعة.</string>
+    <string name="uygulama_kilidi_ac_buton">فتح القفل</string>
+
+    <!-- شريط التنقل السفلي وملفي -->
+    <string name="sekme_ana_ekran">السنترة</string>
+    <string name="sekme_profilim">ملفي</string>
+    <string name="sekme_ayarlar">الإعدادات</string>
+    <string name="istatistik_mac">مباريات</string>
+    <string name="istatistik_gol">أهداف</string>
+    <string name="istatistik_asist">صناعة</string>
+    <string name="istatistik_sari_kart">بطاقة صفراء</string>
+    <string name="istatistik_kirmizi_kart">بطاقة حمراء</string>
+    <string name="istatistik_yedigi_gol">أهداف مستقبلة</string>
+    <string name="rozet_lig">دوري</string>
+    <string name="rozet_mac">مباراة</string>
+    <string name="profil_lig_bos">لم يشارك في أي دوري أو بطولة بعد.</string>
+    <string name="profil_mac_bos">لم يشارك في أي مباراة فردية بعد.</string>
+    <string name="profil_oturum_yok_baslik">لا يوجد حساب لاعب نشط</string>
+    <string name="profil_oturum_yok_aciklama">أنشئ ملفاً شخصياً أو سجّل الدخول لعرض إحصائيات مسيرتك وتقييمك وسجل مبارياتك.</string>
+    <string name="profil_giris_veya_olustur_buton">تسجيل الدخول / إنشاء ملف</string>
+    <string name="profil_foto_kaydedildi">تم تحديث صورة الملف الشخصي.</string>
+
+    <!-- سياسة الخصوصية وحذف الحساب -->
+    <string name="ayarlar_gizlilik_baslik">سياسة الخصوصية</string>
+    <string name="ayarlar_gizlilik_alt">عرض سياسة حماية البيانات وشروط الاستخدام</string>
+    <string name="ayarlar_gizlilik_acilamadi">تعذّر فتح صفحة سياسة الخصوصية.</string>
+    <string name="guvenlik_bolum_tehlikeli">إدارة الحساب</string>
+    <string name="hesap_sil_baslik">حذف الحساب نهائياً</string>
+    <string name="hesap_sil_alt">إزالة ملفك الشخصي وبيانات حسابك من الخادم</string>
+    <string name="hesap_sil_aciklama">لا يمكن التراجع عن هذا الإجراء. يرجى إدخال كلمة المرور الحالية للمتابعة.</string>
+    <string name="hesap_sil_onay_buton">حذف الحساب</string>
+    <string name="hesap_sil_son_baslik">تأكيد الحذف النهائي</string>
+    <string name="hesap_sil_son_aciklama">سيتم حذف ملف اللاعب واسم المستخدم الخاص بك نهائياً. هل أنت متأكد؟</string>
+    <string name="hesap_silindi_mesaji">تم حذف حسابك نهائياً.</string>
+
+    <!-- التحقق من التحديثات -->
+    <string name="guncelleme_baslik">يتوفر إصدار جديد (%1$s)</string>
+    <string name="guncelleme_varsayilan_not">قم بتنزيل أحدث إصدار للحصول على المزايا والتحسينات الجديدة.</string>
+    <string name="guncelleme_buton">تحديث</string>
+    <string name="guncelleme_sonra">لاحقاً</string>
+
+    <!-- اختيار التنسيق وإنشاء البطولات -->
+    <string name="format_sec_baslik">اختر نظام البطولة أو المباراة</string>
+    <string name="format_klasik_baslik">دوري كلاسيكي</string>
+    <string name="format_klasik_aciklama">جدول نقاط موحّد. يلعب كل فريق ضد جميع الفرق.</string>
+    <string name="format_grup_baslik">بطولة مجموعات</string>
+    <string name="format_grup_aciklama">تُقسّم الفرق إلى مجموعات (أ، ب). يتأهل المتصدرون للإقصائيات.</string>
+    <string name="format_tekil_baslik">مباراة فردية (ملعب سباعي)</string>
+    <string name="format_tekil_aciklama">أنشئ فريقين بدون دوري، أدخل التشكيلتين وابدأ اللعب فوراً.</string>
+
+    <string name="tekil_mac_baslik_adim1">إنشاء مباراة فردية (1/3)</string>
+    <string name="tekil_mac_adi_etiket">اسم المباراة</string>
+    <string name="tekil_mac_adi_ipucu">مثال: مباراة الثلاثاء 21:00</string>
+    <string name="tekil_mac_ev_etiket">الفريق الأول (صاحب الأرض)</string>
+    <string name="tekil_mac_ev_ipucu">مثال: الفريق الأخضر</string>
+    <string name="tekil_mac_dep_etiket">الفريق الثاني (الضيف)</string>
+    <string name="tekil_mac_dep_ipucu">مثال: الفريق الأبيض</string>
+
+    <string name="lig_olustur_baslik">إنشاء دوري جديد (1/2)</string>
+    <string name="lig_adi_etiket">اسم الدوري</string>
+    <string name="lig_adi_ipucu">مثال: دوري السوبر السباعي</string>
+    <string name="takim_sayisi_etiket">عدد الفرق</string>
+    <string name="takim_sayisi_ipucu">كم فريقاً سيشارك؟ (مثال: 4، 6)</string>
+
+    <string name="grup_turnuva_baslik">إنشاء بطولة مجموعات</string>
+    <string name="grup_adi_etiket">اسم البطولة / الكأس</string>
+    <string name="grup_adi_ipucu">مثال: كأس المدينة</string>
+    <string name="grup_sayisi_etiket">عدد المجموعات</string>
+    <string name="grup_sayisi_ipucu">كم مجموعة؟ (مثال: 2، 4)</string>
+    <string name="grup_takimlar_etiket">أسماء الفرق (فريق في كل سطر)</string>
+    <string name="grup_baslat_buton">بدء البطولة</string>
+
+    <!-- نافذة إنشاء الحساب وتسجيل الدخول -->
+    <string name="kayit_baslik">إنشاء ملف اللاعب</string>
+    <string name="kayit_alt_baslik">حدّد هويتك لمسيرتك الكروية</string>
+    <string name="kayit_foto_ekle">إضافة صورة شخصية (اختياري)</string>
+    <string name="kayit_ad_soyad">الاسم الكامل</string>
+    <string name="kayit_ad_soyad_ipucu">مثال: أحمد علي</string>
+    <string name="kayit_kullanici_adi">اسم المستخدم (@username)</string>
+    <string name="kayit_kullanici_uyari">اسم المستخدم هذا مستخدم بالفعل!</string>
+    <string name="kayit_onerilen_adlar">أسماء مستخدم مقترحة:</string>
+    <string name="kayit_kurtarma_eposta">بريد الاسترداد (لاستعادة كلمة المرور)</string>
+    <string name="kayit_kurtarma_eposta_ipucu">example@email.com (اختياري)</string>
+    <string name="kayit_sifre_etiket">كلمة المرور (8 خانات)</string>
+    <string name="kayit_sifre_kural">8 خانات على الأقل، حرف كبير وصغير، رقم ورمز خاص (!@#_ إلخ)</string>
+    <string name="kayit_sifremi_unuttum">نسيت كلمة المرور (البريد / البصمة)</string>
+    <string name="kayit_onerilen_sifreler">كلمات مرور قوية مقترحة (اضغط للاختيار):</string>
+    <string name="kayit_yenile">تحديث</string>
+    <string name="kayit_mevki_sec">اختر مركزك في الملعب</string>
+    <string name="kayit_forma_no">رقم القميص المفضل</string>
+    <string name="kayit_olustur_buton">إنشاء الملف والبدء</string>
+    <string name="kayit_mod_giris">لديك حساب بالفعل؟ تسجيل الدخول</string>
+    <string name="giris_baslik">تسجيل الدخول إلى حسابك</string>
+    <string name="giris_alt_baslik">اتصل بحسابك عبر اسم المستخدم وكلمة المرور</string>
+    <string name="giris_sifre_not">أدخل كلمة المرور (وإذا كان حساباً قديماً بلا كلمة مرور اكتب كلمة جديدة من 8 خانات).</string>
+    <string name="giris_baglan_buton">تسجيل الدخول</string>
+    <string name="giris_mod_kayit">تريد حساباً جديداً؟ إنشاء ملف</string>
+    <string name="giris_yapiliyor">جارٍ تسجيل الدخول...</string>
+    <string name="olusturuluyor">جارٍ الإنشاء...</string>
+    <string name="ortak_kapat">إغلاق</string>
+    <string name="takim_isimleri_gir_baslik">أدخل أسماء الفرق (2/2)</string>
+    <string name="takim_adi_ipucu_numarali">اسم الفريق %1$d</string>
+    <string name="kura_cek_baslat">سحب القرعة والبدء</string>
+    <string name="tum_alanlari_doldur_uyari">يرجى ملء جميع الحقول!</string>
+    <string name="mac_detayi_baslik">تفاصيل المباراة</string>
+    <string name="mac_hafta_detayi_baslik">الجولة %1$d • تفاصيل المباراة</string>
+    <string name="yedi_kisilik_kadro_baslik">%1$s • تشكيلة 7 لاعبين</string>
+    <string name="yedek_kulubesi_baslik">دكة البدلاء</string>
+    <string name="yedek_oyuncu_sayisi">%1$d لاعب</string>
+    <string name="yedek_yok_mesaji">لا يوجد بدلاء على الدكة.</string>
+    <string name="mac_kaydi_baslik">حفظ المباراة</string>
+    <string name="mac_kaydet_ve_cik">حفظ وخروج</string>
+    <string name="mac_kaydetmeden_cik">خروج بدون حفظ</string>
+    <string name="mac_kaydetmeden_cik_aciklama">إذا خرجت بدون حفظ، فلن يتم حفظ آخر تعديلات النتيجة والإحصائيات في مسيرة اللاعبين.</string>
+    <string name="asisti_kim_yapti">من صنع الهدف؟</string>
+    <string name="asist_yok_bireysel">بدون تمريرة حاسمة (هدف فردي)</string>
+    <string name="kadroya_oyuncu_sec">اختر لاعباً للتشكيلة</string>
+    <string name="dogrulanmis_profiller_ipucu">ابحث وأضف من الملفات الشخصية الموثقة</string>
+    <string name="oyuncu_ara_ipucu">ابحث باسم المستخدم أو الاسم...</string>
+    <string name="arama_ekle_buton">+ إضافة</string>
+    <string name="logo_degistir_ipucu">اضغط لتغيير الشعار</string>
+    <string name="tablo_takim">الفريق</string>
+    <string name="tablo_o">ل</string>
+    <string name="tablo_g">ف</string>
+    <string name="tablo_b">ت</string>
+    <string name="tablo_m">خ</string>
+    <string name="tablo_puan">نقاط</string>
+    <string name="en_cok_gol_atan">الأكثر تسجيلاً للأهداف</string>
+    <string name="en_cok_gol_yiyen">الأكثر استقبالاً للأهداف</string>
+    <string name="maci_bitir_secenek">إنهاء المباراة</string>
+    <string name="maci_bitir_emin_misiniz_baslik">هل أنت متأكد من إنهاء المباراة؟</string>
+    <string name="maci_bitir_emin_misiniz_aciklama">سيتم حفظ المباراة كمكتملة واعتماد جميع إحصائيات وتقييمات اللاعبين.</string>
+    <string name="maci_bitir_onay_buton">نعم، إنهاء المباراة</string>
+    <string name="tur_ceyrek_final">ربع النهائي</string>
+    <string name="tur_yari_final">نصف النهائي</string>
+    <string name="tur_final">النهائي</string>
+    <string name="tur_hafta">الجولة %1$d</string>
+    <string name="maclar_tur_baslik">المباريات والجدول</string>
+    <string name="eleme_turunu_baslat">بدء مرحلة خروج المغلوب</string>
+    <string name="eleme_kurali_sec_baslik">اختر نظام خروج المغلوب</string>
+    <string name="eleme_secenek_final">النهائي (أفضل فريقين)</string>
+    <string name="eleme_secenek_yari_final">نصف النهائي (4 فرق)</string>
+    <string name="eleme_secenek_altili_ceyrek">ربع النهائي (6 فرق)</string>
+    <string name="eleme_secenek_ceyrek_final">ربع النهائي (8 فرق مع أفضل الثوالث)</string>
+    <string name="eleme_bye_baslik">اختر المتأهلين مباشرة لنصف النهائي</string>
+    <string name="eleme_bye_alt_baslik">اختر فريقين يتأهلان مباشرة إلى نصف النهائي دون خوض ربع النهائي (%1$d/2):</string>
+    <string name="eleme_bye_onayla">بدء التصفيات</string>
+    <string name="eleme_bye_kura">سحب قرعة</string>
+    <string name="eleme_onay_baslik">بدء مرحلة خروج المغلوب</string>
+    <string name="eleme_onay_aciklama">النظام المختار: %1$s\n\nبعد بدء التصفيات لا يمكن تغيير هذا النظام. هل تريد المتابعة؟</string>
+    <string name="eleme_onay_buton">بدء</string>
+    <string name="klasik_lig_eleme_secenegi">تفعيل أدوار خروج المغلوب بعد الدوري</string>
+    <string name="eleme_agacini_gor">عرض شجرة الإقصائيات</string>
+    <string name="eleme_agaci_baslik">شجرة الإقصائيات</string>
+    <string name="eleme_sampiyon_baslik">بطل البطولة</string>
+    <string name="eleme_agaci_bos">لم تبدأ مرحلة خروج المغلوب بعد.</string>
+    <string name="org_sil_ilk_baslik">حذف البطولة</string>
+    <string name="org_sil_ilk_aciklama">أنت على وشك حذف \'%1$s\'. سيتم إزالة جميع الفرق والتشكيلات ونتائج المباريات.</string>
+    <string name="org_sil_son_baslik">تأكيد الحذف النهائي</string>
+    <string name="org_sil_son_aciklama">هل تريد حذف \'%1$s\' نهائياً؟ لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="org_sil_son_buton">حذف نهائي</string>
+    <string name="org_silindi_mesaj">تم حذف %1$s نهائياً.</string>
+    <string name="org_ayril_baslik">مغادرة التشكيلة</string>
+    <string name="org_ayril_aciklama">لم تقم بإنشاء هذه البطولة. عند المغادرة لن تُحذف البطولة، بل سيتم إخلاء مكانك وإزالتها من قائمتك فقط.\n\nستبقى إحصائيات مسيرتك محفوظة في ملفك الشخصي.</string>
+    <string name="org_ayrildiniz_mesaj">لقد غادرت تشكيلة %1$s.</string>
+    <string name="sekme_eleme">الإقصائيات</string>
+    <string name="eleme_kazanan_bekleniyor">الفائز من ربع النهائي %1$d</string>
+    <string name="eleme_finalist_1">الفائز من نصف النهائي 1</string>
+    <string name="eleme_finalist_2">الفائز من نصف النهائي 2</string>
+</resources>

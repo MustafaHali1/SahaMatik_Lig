@@ -2,10 +2,21 @@ package com.example.sahamatik_lig.adapter
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
+import com.example.sahamatik_lig.R
 import com.example.sahamatik_lig.databinding.ItemLigBinding
 import com.example.sahamatik_lig.model.Lig
+import com.example.sahamatik_lig.model.OturumDeposu
+import com.example.sahamatik_lig.util.YetkiKontrolu
 
+/**
+ * Ana ekrandaki lig, grup turnuvası ve tekil maç kartlarını listeleyen adaptör.
+ *
+ * Tasarım Kuralı (GEMINI.md):
+ * - Eski Android sistem ikonları yerine özel vektör ikonlar (`ic_sil_vektor`,
+ *   `ic_cikis_vektor`, `ic_chevron_right`) ve `colors.xml` paleti kullanılır.
+ */
 class LigAdapter(
     private val ligList: List<Lig>,
     private val mevcutCihazId: String,
@@ -33,38 +44,46 @@ class LigAdapter(
             onItemLongClick: (Lig) -> Unit,
             onItemSilClick: (Lig) -> Unit
         ) {
+            val baglam = binding.root.context
             binding.tvLigAdi.text = lig.name
-            if (lig.formatTipi == "TEKIL_MAC") {
-                val ev = lig.takimlar.getOrNull(0) ?: "Ev Sahibi"
-                val dep = lig.takimlar.getOrNull(1) ?: "Deplasman"
-                binding.tvLigDetay.text = " Tekil Maç • $ev vs $dep"
-            } else {
-                val formatAdi = if (lig.formatTipi == "GRUP") "Grup Turnuvası" else "Klasik Lig"
-                binding.tvLigDetay.text = "${lig.takimsayisi} Takım • $formatAdi"
+
+            // Organizasyon tipine göre alt bilgi ve sol renk şeridi
+            when (lig.formatTipi) {
+                "TEKIL_MAC" -> {
+                    val ev = lig.takimlar.getOrNull(0) ?: "1"
+                    val dep = lig.takimlar.getOrNull(1) ?: "2"
+                    binding.tvLigDetay.text = baglam.getString(R.string.format_tekil_mac, ev, dep)
+                    binding.viewTipSeridi.setBackgroundColor(ContextCompat.getColor(baglam, R.color.subBlue))
+                }
+                "GRUP" -> {
+                    binding.tvLigDetay.text = baglam.getString(R.string.format_grup_turnuvasi, lig.takimsayisi)
+                    binding.viewTipSeridi.setBackgroundColor(ContextCompat.getColor(baglam, R.color.accentGold))
+                }
+                else -> {
+                    binding.tvLigDetay.text = baglam.getString(R.string.format_klasik_lig, lig.takimsayisi)
+                    binding.viewTipSeridi.setBackgroundColor(ContextCompat.getColor(baglam, R.color.teamHome))
+                }
             }
 
-            // Kurucu kontrolü: Kuran kaptan mı yoksa davetli oyuncu mu?
-            val isKurucu = lig.olusturanId.isEmpty() || lig.olusturanId == mevcutCihazId
+            // Kurucu kontrolü: YetkiKontrolu üzerinden güvenli denetim
+            val yerel = OturumDeposu.yerelOyuncuGetir(baglam)
+            val mevcutKullaniciAdi = yerel?.username ?: ""
+            val mevcutUid = yerel?.uid ?: ""
+            val isKurucu = YetkiKontrolu.ligYoneticisiMi(lig, mevcutCihazId, mevcutKullaniciAdi, mevcutUid)
+
             if (isKurucu) {
-                binding.ivSil.setImageResource(android.R.drawable.ic_menu_delete)
-                binding.ivSil.imageTintList = android.content.res.ColorStateList.valueOf(0xFFC0392B.toInt())
-                binding.ivSil.contentDescription = "Ligi Sil (Kurucu)"
+                binding.ivSil.setImageResource(R.drawable.ic_sil_vektor)
+                binding.ivSil.contentDescription = "Organizasyonu Sil (Kurucu)"
             } else {
-                binding.ivSil.setImageResource(android.R.drawable.ic_menu_close_clear_cancel)
-                binding.ivSil.imageTintList = android.content.res.ColorStateList.valueOf(0xFFE67E22.toInt())
+                binding.ivSil.setImageResource(R.drawable.ic_cikis_vektor)
                 binding.ivSil.contentDescription = "Kadrodan Ayrıl"
             }
 
-            // Kisa tiklama - lige git
             binding.root.setOnClickListener { onItemClick(lig) }
-
-            // Uzun tiklama
             binding.root.setOnLongClickListener {
                 onItemLongClick(lig)
                 true
             }
-
-            // Sil butonu tiklama
             binding.ivSil.setOnClickListener { onItemSilClick(lig) }
         }
     }

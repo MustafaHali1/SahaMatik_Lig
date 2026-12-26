@@ -13,6 +13,7 @@ class LigDetailActivity : AppCompatActivity() {
     private lateinit var siralamaFragment: SiralamaFragment
     private lateinit var maclarFragment: MaclarFragment
     private lateinit var istatistiklerFragment: IstatistiklerFragment
+    private lateinit var elemeAgaciFragment: ElemeAgaciFragment
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,7 +25,8 @@ class LigDetailActivity : AppCompatActivity() {
         val takimlar = intent.getStringArrayListExtra("TAKIMLAR") ?: arrayListOf()
 
         @Suppress("UNCHECKED_CAST")
-        val gruplarMap = intent.getSerializableExtra("GRUPLAR_MAP") as? HashMap<String, ArrayList<String>>
+        val gruplarMap = com.example.sahamatik_lig.util.VeriTasimaYardimcisi
+            .intenttenOku(intent, "GRUPLAR_MAP", HashMap::class.java) as? HashMap<String, ArrayList<String>>
 
         binding.tvLigTitle.text = ligAdi
 
@@ -39,6 +41,23 @@ class LigDetailActivity : AppCompatActivity() {
         }
 
         istatistiklerFragment = IstatistiklerFragment.newInstance(ligAdi)
+        val toplamTakim = gruplarMap?.values?.sumOf { it.size } ?: takimlar.size
+        elemeAgaciFragment = ElemeAgaciFragment.newInstance(ligAdi, formatTipi, toplamTakim)
+
+        // Yalnızca grup turnuvasında veya Play-Off seçeneği açılmış klasik liglerde Eleme sekmesini göster
+        if (formatTipi == "GRUP") {
+            binding.sekmeEleme.visibility = View.VISIBLE
+        } else {
+            com.example.sahamatik_lig.model.KadroRepository.ligGetir(ligAdi) { lig ->
+                if (lig?.elemeAktifMi == true) {
+                    runOnUiThread {
+                        if (!isFinishing && !isDestroyed) {
+                            binding.sekmeEleme.visibility = View.VISIBLE
+                        }
+                    }
+                }
+            }
+        }
 
         replaceFragment(siralamaFragment)
         setButtonSelected(0)
@@ -57,6 +76,19 @@ class LigDetailActivity : AppCompatActivity() {
             replaceFragment(istatistiklerFragment)
             setButtonSelected(2)
         }
+
+        binding.btnEleme.setOnClickListener {
+            elemeSekmesiniAc()
+        }
+    }
+
+    /**
+     * Maçlar sekmesinden veya üst sekmeden Eleme Ağacı fragmentını açar.
+     */
+    fun elemeSekmesiniAc() {
+        binding.sekmeEleme.visibility = View.VISIBLE
+        replaceFragment(elemeAgaciFragment)
+        setButtonSelected(3)
     }
 
     private fun replaceFragment(fragment: Fragment) {
@@ -66,19 +98,23 @@ class LigDetailActivity : AppCompatActivity() {
     }
 
     private fun setButtonSelected(sekmeIndex: Int) {
-        val aktifBeyaz = Color.parseColor("#F5F3EC")
-        val pasifGri = Color.parseColor("#8C9E95")
+        val aktifRenk = androidx.core.content.ContextCompat.getColor(this, com.example.sahamatik_lig.R.color.ustBarMetin)
+        val pasifRenk = androidx.core.content.ContextCompat.getColor(this, com.example.sahamatik_lig.R.color.textLight)
 
         // Sıralama (0)
-        binding.btnSiralama.setTextColor(if (sekmeIndex == 0) aktifBeyaz else pasifGri)
+        binding.btnSiralama.setTextColor(if (sekmeIndex == 0) aktifRenk else pasifRenk)
         binding.indicatorSiralama.visibility = if (sekmeIndex == 0) View.VISIBLE else View.INVISIBLE
 
         // Maçlar (1)
-        binding.btnMaclar.setTextColor(if (sekmeIndex == 1) aktifBeyaz else pasifGri)
+        binding.btnMaclar.setTextColor(if (sekmeIndex == 1) aktifRenk else pasifRenk)
         binding.indicatorMaclar.visibility = if (sekmeIndex == 1) View.VISIBLE else View.INVISIBLE
 
         // İstatistikler (2)
-        binding.btnIstatistik.setTextColor(if (sekmeIndex == 2) aktifBeyaz else pasifGri)
+        binding.btnIstatistik.setTextColor(if (sekmeIndex == 2) aktifRenk else pasifRenk)
         binding.indicatorIstatistik.visibility = if (sekmeIndex == 2) View.VISIBLE else View.INVISIBLE
+
+        // Eleme (3)
+        binding.btnEleme.setTextColor(if (sekmeIndex == 3) aktifRenk else pasifRenk)
+        binding.indicatorEleme.visibility = if (sekmeIndex == 3) View.VISIBLE else View.INVISIBLE
     }
 }

@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_oyuncu_kart"
+    android:background="@drawable/bg_alt_pencere"
     android:orientation="vertical"
     android:padding="20dp">
 
@@ -12,15 +12,14 @@
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
         android:layout_marginBottom="16dp"
-        android:background="#DCD7CA" />
+        android:background="@drawable/bg_tutma_cubugu" />
 
     <!-- Oyuncu Bilgisi Başlığı -->
     <TextView
         android:id="@+id/tvOlayOyuncuAdi"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Mustafa (Alshabab)"
-        android:textColor="#16201C"
+        android:textColor="@color/dialogTitle"
         android:textSize="18sp"
         android:textStyle="bold" />
 
@@ -30,7 +29,7 @@
         android:layout_marginTop="2dp"
         android:layout_marginBottom="16dp"
         android:text="Maç olayı ekle:"
-        android:textColor="#5B6660"
+        android:textColor="@color/dialogText"
         android:textSize="13sp" />
 
     <!-- 1. GOL EKLE -->
@@ -46,18 +45,18 @@
         android:orientation="horizontal"
         android:padding="14dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text=""
-            android:textSize="22sp" />
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_gol_vektor" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:text="Gol (+1 Skor)"
-            android:textColor="#16201C"
+            android:textColor="@color/textDark"
             android:textSize="15sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -75,18 +74,18 @@
         android:orientation="horizontal"
         android:padding="14dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Sarı"
-            android:textSize="22sp" />
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_sari_kart_vektor" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:text="Sarı Kart"
-            android:textColor="#16201C"
+            android:textColor="@color/textDark"
             android:textSize="15sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -104,18 +103,18 @@
         android:orientation="horizontal"
         android:padding="14dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Kırmızı"
-            android:textSize="22sp" />
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_kirmizi_kart_vektor" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:text="Kırmızı Kart"
-            android:textColor="#16201C"
+            android:textColor="@color/textDark"
             android:textSize="15sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -132,11 +131,11 @@
         android:orientation="horizontal"
         android:padding="14dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Değiştir"
-            android:textSize="22sp" />
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_degistir_vektor" />
 
         <TextView
             android:id="@+id/tvDegistirBaslik"
@@ -144,7 +143,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:text="Oyuncu Değiştir (Yedekle)"
-            android:textColor="#16201C"
+            android:textColor="@color/textDark"
             android:textSize="15sp"
             android:textStyle="bold" />
     </LinearLayout>

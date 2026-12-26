@@ -45,7 +45,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="Oyuncu İsmi"
-                android:textColor="#16201C"
+                android:textColor="@color/textDark"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
@@ -73,6 +73,13 @@
         android:orientation="horizontal">
 
         <!-- Gol -->
+        <ImageView
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:layout_marginEnd="3dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_gol_vektor" />
+
         <TextView
             android:id="@+id/tvGolSayisi"
             android:layout_width="wrap_content"
@@ -83,21 +90,35 @@
             android:textStyle="bold" />
 
         <!-- Sarı kart -->
+        <ImageView
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="3dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_sari_kart_vektor" />
+
         <TextView
             android:id="@+id/tvSariKart"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
             android:text="0"
             android:textColor="#B8860B"
             android:textSize="11sp" />
 
         <!-- Kırmızı kart -->
+        <ImageView
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="3dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_kirmizi_kart_vektor" />
+
         <TextView
             android:id="@+id/tvKirmiziKart"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
             android:text="0"
             android:textColor="#C0392B"
             android:textSize="11sp" />
@@ -113,7 +134,7 @@
             android:paddingHorizontal="6dp"
             android:paddingVertical="2dp"
             android:text="Yedek"
-            android:textColor="#5B6660"
+            android:textColor="@color/textSecondary"
             android:textSize="10sp"
             android:visibility="gone" />
     </LinearLayout>

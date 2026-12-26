@@ -25,20 +25,18 @@
             android:paddingTop="36dp"
             android:paddingBottom="8dp">
 
-            <TextView
+            <ImageView
                 android:id="@+id/tvBack"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:layout_alignParentStart="true"
                 android:layout_centerVertical="true"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:clickable="true"
+                android:contentDescription="@string/geri_don"
                 android:focusable="true"
                 android:padding="8dp"
-                android:text="← Geri"
-                android:textColor="#C7A233"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:src="@drawable/ic_geri_vektor" />
 
             <TextView
                 android:id="@+id/tvHaftaLabel"
@@ -46,7 +44,7 @@
                 android:layout_height="wrap_content"
                 android:layout_centerInParent="true"
                 android:letterSpacing="0.1"
-                android:text="1. Hafta • Maç Detayı"
+                android:text="@string/mac_detayi_baslik"
                 android:textColor="#8CAA9A"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -202,7 +200,7 @@
             android:focusable="true"
             android:gravity="center"
             android:text="Ev Sahibi Kadro"
-            android:textColor="#0F3D2E"
+            android:textColor="@color/textDark"
             android:textSize="13sp"
             android:textStyle="bold" />
 
@@ -265,7 +263,7 @@
                     android:paddingHorizontal="8dp"
                     android:paddingVertical="3dp"
                     android:text="1 - 2 - 2 - 2"
-                    android:textColor="#0F3D2E"
+                    android:textColor="@color/altMenuAktif"
                     android:textSize="11sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -381,8 +379,8 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:layout_weight="1"
-                        android:text="Y. Kulübesi"
-                        android:textColor="#16201C"
+                        android:text="@string/yedek_kulubesi_baslik"
+                        android:textColor="@color/textDark"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
@@ -390,8 +388,8 @@
                         android:id="@+id/tvYedekSayisi"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="0 Oyuncu"
-                        android:textColor="#5B6660"
+                        android:text=""
+                        android:textColor="@color/textSecondary"
                         android:textSize="12sp" />
                 </LinearLayout>
 
@@ -422,8 +420,8 @@
                     android:layout_marginTop="6dp"
                     android:gravity="center"
                     android:padding="8dp"
-                    android:text="Kulübede yedek oyuncu bulunmuyor."
-                    android:textColor="#5B6660"
+                    android:text="@string/yedek_yok_mesaji"
+                    android:textColor="@color/textSecondary"
                     android:textSize="12sp"
                     android:visibility="gone" />
 
@@ -446,8 +444,8 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center"
-                        android:text="Oyuncu Ekle"
-                        android:textColor="#0F3D2E"
+                        android:text="@string/oyuncu_ekle_buton"
+                        android:textColor="@color/altMenuAktif"
                         android:textSize="12.5sp"
                         android:textStyle="bold" />
 
@@ -462,8 +460,8 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center"
-                        android:text="Davet Linki Paylaş"
-                        android:textColor="#16201C"
+                        android:text="@string/davet_linki_buton"
+                        android:textColor="@color/textDark"
                         android:textSize="12.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>

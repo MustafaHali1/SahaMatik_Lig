@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Oyuncu Profil İkonu -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,12c2.48,0 4.5,-2.02 4.5,-4.5S14.48,3 12,3S7.5,5.02 7.5,7.5S9.52,12 12,12zM12,14.25c-3.32,0 -9,1.67 -9,5V21h18v-1.75C21,15.92 15.32,14.25 12,14.25z" />
+</vector>

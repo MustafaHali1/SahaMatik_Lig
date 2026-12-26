@@ -7,23 +7,23 @@
     android:layout_marginVertical="8dp"
     app:cardCornerRadius="8dp"
     app:cardElevation="3dp"
-    app:cardBackgroundColor="#FFFFFF">
+    app:cardBackgroundColor="@color/kartYuzey">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- Koyu Gri Grup Başlığı (Görseldeki gibi) -->
+        <!-- Grup Başlığı -->
         <TextView
             android:id="@+id/tvGrupBaslik"
             android:layout_width="match_parent"
             android:layout_height="40dp"
-            android:background="#4A4A4A"
+            android:background="@color/ustBarArkaPlan"
             android:gravity="center_vertical"
             android:paddingHorizontal="12dp"
             android:text="A Grubu"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/ustBarMetin"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -31,7 +31,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="32dp"
-            android:background="#EEEEEE"
+            android:background="@color/girdiYuzey"
             android:gravity="center_vertical"
             android:paddingHorizontal="8dp"
             android:orientation="horizontal">
@@ -40,8 +40,8 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="3.2"
-                android:text="Takım"
-                android:textColor="#333333"
+                android:text="@string/tablo_takim"
+                android:textColor="@color/textDark"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
@@ -50,8 +50,8 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="0.8"
                 android:gravity="center"
-                android:text="O"
-                android:textColor="#333333"
+                android:text="@string/tablo_o"
+                android:textColor="@color/textDark"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
@@ -60,8 +60,8 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="0.8"
                 android:gravity="center"
-                android:text="G"
-                android:textColor="#333333"
+                android:text="@string/tablo_g"
+                android:textColor="@color/textDark"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
@@ -70,8 +70,8 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="0.8"
                 android:gravity="center"
-                android:text="B"
-                android:textColor="#333333"
+                android:text="@string/tablo_b"
+                android:textColor="@color/textDark"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
@@ -80,8 +80,8 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="0.8"
                 android:gravity="center"
-                android:text="M"
-                android:textColor="#333333"
+                android:text="@string/tablo_m"
+                android:textColor="@color/textDark"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
@@ -90,8 +90,8 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="0.9"
                 android:gravity="center"
-                android:text="Av"
-                android:textColor="#333333"
+                android:text="+/-"
+                android:textColor="@color/textDark"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
@@ -100,9 +100,9 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="0.9"
                 android:gravity="center"
-                android:text="P"
-                android:textColor="#00C853"
-                android:textSize="13sp"
+                android:text="@string/tablo_puan"
+                android:textColor="@color/successGreen"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 

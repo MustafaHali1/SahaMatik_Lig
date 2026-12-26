@@ -28,7 +28,7 @@
         android:maxLines="1"
         android:maxWidth="80dp"
         android:text="Ahmet"
-        android:textColor="#16201C"
+        android:textColor="@color/textDark"
         android:textSize="11sp"
         android:textStyle="bold" />
 

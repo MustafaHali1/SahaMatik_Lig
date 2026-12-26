@@ -2,8 +2,95 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if true;
+
+    // ─── ORTAK YARDIMCI FONKSİYONLAR ─────────────────────────────────────────
+    function girisYapmisMi() {
+      return request.auth != null;
+    }
+
+    function kendisiMi(uid) {
+      return girisYapmisMi() && request.auth.uid == uid;
+    }
+
+    // Üst lig dokümanının kurucusu veya ileride atanacak hakemi olup olmadığını kontrol eder.
+    // Not: Eski (olusturanUid alanı boş) kayıtlar için geriye dönük uyumluluk geçici olarak korunur.
+    function ligYoneticiVeyaHakemMi(ligId) {
+      let ligVerisi = get(/databases/$(database)/documents/ligler/$(ligId)).data;
+      return ligVerisi.olusturanUid == null
+        || ligVerisi.olusturanUid == ""
+        || (girisYapmisMi() && ligVerisi.olusturanUid == request.auth.uid)
+        || (girisYapmisMi() && ligVerisi.atanmisHakemUid != null && ligVerisi.atanmisHakemUid == request.auth.uid);
+    }
+
+    // ─── YENİ GÜVENLİ OYUNCU ŞEMASI ─────────────────────────────────────────
+    match /oyuncular/{uid} {
+      // Herkese açık profil alanları (şifre ve e-posta bu dokümanda bulunmaz)
+      allow read: if girisYapmisMi();
+      // Yalnızca hesabın gerçek sahibi kendi profilini oluşturabilir veya güncelleyebilir
+      allow create, update: if kendisiMi(uid);
+      // Kullanıcı yalnızca kendi hesabını silebilir (Google Play zorunluluğu)
+      allow delete: if kendisiMi(uid);
+
+      // Hassas güvenlik alt koleksiyonu (e-posta, bildirim tokeni) yalnızca sahibine açıktır
+      match /gizli/{belge} {
+        allow read, write, delete: if kendisiMi(uid);
+      }
+    }
+
+    // Benzersiz @kullaniciAdi kilidi
+    match /kullaniciAdlari/{temizKullaniciAdi} {
+      allow read: if true;
+      allow create: if girisYapmisMi() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if girisYapmisMi() && resource.data.uid == request.auth.uid;
+    }
+
+    // ─── LİGLER, TAKIMLAR, KADROLAR VE MAÇLAR ───────────────────────────────
+    match /ligler/{ligId} {
+      allow read: if true;
+      allow create: if (request.resource.data.olusturanUid == null || request.resource.data.olusturanUid == "")
+        || (girisYapmisMi() && request.resource.data.olusturanUid == request.auth.uid);
+
+      // Auth UID atanmış ligleri yalnızca kurucu UID güncelleyebilir veya silebilir
+      allow update, delete: if resource.data.olusturanUid == null
+        || resource.data.olusturanUid == ""
+        || (girisYapmisMi() && resource.data.olusturanUid == request.auth.uid);
+
+      // Alt koleksiyonlarda (takımlar, oyuncular, maçlar, olaylar) yazma yetkisi kısıtlandı
+      match /{altKoleksiyon=**} {
+        allow read: if true;
+        allow write: if ligYoneticiVeyaHakemMi(ligId);
+      }
+    }
+
+    // ─── SAHA ARKADAŞI / BÖLGE İLANLARI (SONRAKİ AŞAMA) ──────────────────────
+    match /ilanlar/{ilanId} {
+      allow read: if true;
+      allow create: if girisYapmisMi() && request.resource.data.olusturanUid == request.auth.uid;
+      allow update, delete: if girisYapmisMi() && resource.data.olusturanUid == request.auth.uid;
+    }
+
+    // ─── GERİYE DÖNÜK UYUMLULUK (ESKİ PROFİL KOLEKSİYONU) ───────────────────
+    match /oyuncuProfilleri/{kullaniciAdi} {
+      allow read: if true;
+      allow create: if (resource == null || resource.data.uid == null || resource.data.uid == "")
+        || (girisYapmisMi() && resource.data.uid == request.auth.uid);
+      allow update: if (resource.data.uid == null || resource.data.uid == "")
+        || (girisYapmisMi() && resource.data.uid == request.auth.uid)
+        || request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'sifre', 'eposta', 'uid'
+        ])
+        || (girisYapmisMi() && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'toplamMac', 'toplamGol', 'toplamAsist', 'toplamSari',
+          'toplamKirmizi', 'toplamYedigiGol', 'katildigiMaclar', 'katildigiLigler'
+        ]));
+      // Yalnızca Auth UID sahibi kendi eski profil kaydını silebilir
+      allow delete: if girisYapmisMi() && resource.data.uid == request.auth.uid;
+    }
+
+    // ─── UYGULAMA GENEL AYAR & SÜRÜM DUYURUSU ──────────────────────────────
+    match /uygulamaAyar/{belge} {
+      allow read: if true;
+      allow write: if false;
     }
   }
 }

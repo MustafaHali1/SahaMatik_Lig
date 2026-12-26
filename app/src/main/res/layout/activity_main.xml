@@ -1,132 +1,173 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/anaEkranKok"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F3EC">
+    android:background="@color/sayfaArkaPlan"
+    android:orientation="vertical">
 
+    <!-- Üst Sade Marka ve Aktif Sekme Başlık Barı (Sistem çentik boşluğu dinamik uygulanır) -->
     <LinearLayout
+        android:id="@+id/ustAnaBar"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:layout_height="wrap_content"
+        android:background="@color/ustBarArkaPlan"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="16dp">
 
-        <!-- Üst Koyu Yeşil Başlık Barı -->
-
-        <!-- Katıldığın Ligler Bölüm Başlığı -->
-
-        <RelativeLayout
-            android:layout_width="match_parent"
-            android:layout_height="124dp"
-            android:background="#0F3D2E"
-            android:paddingHorizontal="18dp"
-            android:paddingTop="36dp"
-            android:paddingBottom="22dp">
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignParentStart="true"
-                android:layout_centerVertical="true"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Sahamatik"
-                    android:textColor="#C7A233"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="Liglerim"
-                    android:textColor="#F5F3EC"
-                    android:textSize="26sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- Kullanıcı Profil Butonu -->
-            <androidx.cardview.widget.CardView
-                android:id="@+id/cardUserProfile"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:layout_alignParentEnd="true"
-                android:layout_centerVertical="true"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                app:cardBackgroundColor="#164B39"
-                app:cardCornerRadius="22dp"
-                app:cardElevation="2dp">
-
-                <ImageView
-                    android:id="@+id/ivHeaderUserFoto"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:scaleType="centerCrop"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/tvHeaderUserHarf"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:text=""
-                    android:textColor="#C7A233"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-            </androidx.cardview.widget.CardView>
-        </RelativeLayout>
+        <ImageView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/ic_sahamatik_amblem" />
 
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="18dp"
-            android:layout_marginTop="20dp"
-            android:layout_marginBottom="12dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <View
-                android:layout_width="4dp"
-                android:layout_height="14dp"
-                android:background="#C7A233" />
+            android:layout_marginStart="12dp"
+            android:orientation="vertical">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="Son Katıldığım Maç ve Ligler"
-                android:textColor="#16201C"
-                android:textSize="13sp"
+                android:letterSpacing="0.1"
+                android:text="@string/marka_ust_baslik"
+                android:textColor="@color/accentGold"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvUstAnaBaslik"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/ana_liglerim_baslik"
+                android:textColor="@color/ustBarMetin"
+                android:textSize="22sp"
                 android:textStyle="bold" />
         </LinearLayout>
-
-        <!-- Ligler Listesi (ID: recyclerView) -->
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recyclerView"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:clipToPadding="false"
-            android:paddingHorizontal="18dp"
-            android:paddingBottom="80dp" />
     </LinearLayout>
 
-    <!-- FAB Butonu (ID: fabAddLeague) -->
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fabAddLeague"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="24dp"
-        android:contentDescription="Lig Ekle"
-        android:src="@android:drawable/ic_input_add"
-        app:backgroundTint="#C7A233"
-        app:fabCustomSize="56dp"
-        app:maxImageSize="28dp"
-        app:tint="#0F3D2E" />
+    <!-- Orta Sekme İçerik Alanı -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+        <!-- 1. SEKME: SANTRA (Ligler ve Maçlar Listesi + FAB) -->
+        <FrameLayout
+            android:id="@+id/kapsayiciAnaEkran"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical">
+
+                <!-- Bölüm Başlığı -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginBottom="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:layout_width="4dp"
+                        android:layout_height="16dp"
+                        android:background="@color/accentGold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="@string/ana_aktif_organizasyonlar"
+                        android:textColor="@color/textDark"
+                        android:textSize="13.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Boş Liste Durumu (Hiç lig yokken gösterilir) -->
+                <LinearLayout
+                    android:id="@+id/layoutBosDurum"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="32dp"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:alpha="0.85"
+                        android:contentDescription="@string/app_name"
+                        android:src="@drawable/ic_sahamatik_amblem" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="@string/bos_lig_baslik"
+                        android:textColor="@color/textDark"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center"
+                        android:lineSpacingExtra="3dp"
+                        android:text="@string/bos_lig_aciklama"
+                        android:textColor="@color/textSecondary"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <!-- Ligler ve Maçlar Listesi -->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/recyclerView"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:clipToPadding="false"
+                    android:paddingHorizontal="16dp"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="88dp" />
+            </LinearLayout>
+
+            <!-- Yeni Organizasyon Ekleme FAB Butonu (Yalnızca Santra sekmesinde görünür) -->
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/fabAddLeague"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:layout_margin="20dp"
+                android:contentDescription="@string/ana_aktif_organizasyonlar"
+                android:src="@drawable/baseline_add_24"
+                app:backgroundTint="@color/accentGold"
+                app:fabCustomSize="56dp"
+                app:maxImageSize="26dp"
+                app:tint="@color/primaryDark" />
+        </FrameLayout>
+
+        <!-- 2. VE 3. SEKMELER: PROFİLİM / AYARLAR FRAGMENT ALANI -->
+        <FrameLayout
+            android:id="@+id/kapsayiciAltSekmeFragment"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <!-- Tüm Telefon Şekillerine Uyumlu Özel Alt Navigasyon Barı: Santra • Profilim • Ayarlar -->
+    <include
+        android:id="@+id/altNavigasyon"
+        layout="@layout/view_alt_navigasyon_bar" />
+
+</LinearLayout>

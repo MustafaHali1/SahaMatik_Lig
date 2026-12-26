@@ -94,9 +94,9 @@
                 android:visibility="gone" />
         </LinearLayout>
 
-        <!-- 2. ASİST ROZETİ (Sol Alt Köşe - SofaScore Stili "A") -->
-        <TextView
-            android:id="@+id/tvRozetAsist"
+        <!-- 2. ASİST ROZETİ (Sol Alt Köşe - Krampon İkonu) -->
+        <LinearLayout
+            android:id="@+id/layoutRozetAsist"
             android:layout_width="wrap_content"
             android:layout_height="18dp"
             android:minWidth="18dp"
@@ -106,17 +106,33 @@
             android:background="@drawable/bg_rozet_asist"
             android:elevation="8dp"
             android:gravity="center"
-            android:includeFontPadding="false"
-            android:paddingHorizontal="4dp"
-            android:text="A"
-            android:textColor="#FFFFFF"
-            android:textSize="10.5sp"
-            android:textStyle="bold"
-            android:visibility="gone" />
+            android:orientation="horizontal"
+            android:paddingHorizontal="3dp"
+            android:visibility="gone">
 
-        <!-- 3. GOL ROZETİ (Sağ Alt Köşe - Futbol Topu Rozeti) -->
-        <TextView
-            android:id="@+id/tvRozetGol"
+            <ImageView
+                android:layout_width="11dp"
+                android:layout_height="11dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_asist_vektor"
+                app:tint="#FFFFFF" />
+
+            <TextView
+                android:id="@+id/tvRozetAsist"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="1dp"
+                android:includeFontPadding="false"
+                android:text="2"
+                android:textColor="#FFFFFF"
+                android:textSize="9.5sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- 3. GOL ROZETİ (Sağ Alt Köşe - Futbol Topu İkonu) -->
+        <LinearLayout
+            android:id="@+id/layoutRozetGol"
             android:layout_width="wrap_content"
             android:layout_height="18dp"
             android:minWidth="18dp"
@@ -126,13 +142,29 @@
             android:background="@drawable/bg_rozet_gol"
             android:elevation="8dp"
             android:gravity="center"
-            android:includeFontPadding="false"
-            android:paddingHorizontal="4dp"
-            android:text=""
-            android:textColor="#FFFFFF"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            android:visibility="gone" />
+            android:orientation="horizontal"
+            android:paddingHorizontal="3dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="11dp"
+                android:layout_height="11dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_gol_vektor"
+                app:tint="#FFFFFF" />
+
+            <TextView
+                android:id="@+id/tvRozetGol"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="1dp"
+                android:includeFontPadding="false"
+                android:text="2"
+                android:textColor="#FFFFFF"
+                android:textSize="9.5sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </LinearLayout>
 
         <!-- 4. REYTİNG ROZETİ (Sağ Üst Köşe - SofaScore Puan Rozeti) -->
         <TextView

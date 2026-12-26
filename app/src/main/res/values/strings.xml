@@ -1,5 +1,269 @@
 <resources>
-    <string name="app_name">SahaMatik_Lig</string>
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="app_name">SahaMatik</string>
+    <string name="marka_ust_baslik">SAHAMATİK</string>
+    <string name="marka_alt_baslik">Halı Saha Lig &amp; İstatistik Platformu</string>
+
+    <!-- Ortak Navigasyon & Genel -->
+    <string name="geri_don">Geri</string>
+    <string name="ayarlar_baslik">Ayarlar</string>
+    <string name="vazgec">Vazgeç</string>
+    <string name="kaydet">Kaydet</string>
+    <string name="onayla">Onayla</string>
+    <string name="devam_et">Devam Et</string>
+    <string name="cikis_yap">Çıkış Yap</string>
+    <string name="goster">Göster</string>
+    <string name="gizle">Gizle</string>
+    <string name="isleniyor">İşleniyor...</string>
+
+    <!-- Ana Ekran (Santra) -->
+    <string name="ana_liglerim_baslik">Santra</string>
+    <string name="ana_aktif_organizasyonlar">Aktif Maç ve Lig Organizasyonları</string>
+    <string name="bos_lig_baslik">Henüz Lig veya Maç Yok</string>
+    <string name="bos_lig_aciklama">Sağ alttaki + butonuna dokunarak yeni bir klasik lig, grup turnuvası veya tekil maç oluşturabilirsiniz.</string>
+    <string name="format_klasik_lig">%1$d Takım • Klasik Lig</string>
+    <string name="format_grup_turnuvasi">%1$d Takım • Grup Turnuvası</string>
+    <string name="format_tekil_mac">Tekil Maç • %1$s vs %2$s</string>
+
+    <!-- Lig, Takım & Oyuncu Ekranları -->
+    <string name="lig_detay_baslik">Lig Detayı</string>
+    <string name="sekme_siralama">Sıralama</string>
+    <string name="sekme_maclar">Maçlar</string>
+    <string name="sekme_istatistikler">İstatistikler</string>
+    <string name="oyuncu_profili_baslik">Oyuncu Profili</string>
+    <string name="kariyer_ozeti_baslik">Kariyer Özeti</string>
+    <string name="katildigi_ligler_baslik">Katıldığı Ligler</string>
+    <string name="katildigi_maclar_baslik">Oynadığı Tekil Maçlar</string>
+    <string name="oyuncu_ekle_buton">Oyuncu Ekle</string>
+    <string name="davet_linki_buton">Davet Linki Paylaş</string>
+    <string name="mevki_kaleci">Kaleci</string>
+    <string name="mevki_defans">Defans</string>
+    <string name="mevki_orta_saha">Orta Saha</string>
+    <string name="mevki_forvet">Forvet</string>
+
+    <!-- Ana Ayarlar Sayfası -->
+    <string name="ayarlar_bolum_gorunum">Görünüm ve Dil</string>
+    <string name="ayarlar_dil_baslik">Uygulama Dili</string>
+    <string name="ayarlar_dil_turkce">Türkçe</string>
+    <string name="ayarlar_dil_ingilizce">English</string>
+    <string name="ayarlar_dil_arapca">العربية</string>
+    <string name="ayarlar_tema_baslik">Görünüm Teması</string>
+    <string name="ayarlar_tema_acik">Açık Tema (Klasik)</string>
+    <string name="ayarlar_tema_koyu">Koyu Tema (Gece)</string>
+    <string name="ayarlar_tema_sistem">Sistem Varsayılanı</string>
+
+    <string name="ayarlar_bolum_hesap">Hesap</string>
+    <string name="ayarlar_profil_ac">Oyuncu Profilim</string>
+    <string name="ayarlar_guvenlik_satir_baslik">Güvenlik ve Giriş</string>
+    <string name="ayarlar_guvenlik_satir_alt">Şifre, kurtarma e-postası ve parmak izi kilidi</string>
+
+    <string name="ayarlar_bolum_oturum">Oturum ve Uygulama</string>
+    <string name="ayarlar_oturumu_kapat">Oturumu Kapat</string>
+    <string name="ayarlar_oturumu_kapat_alt">Bu cihazdaki oturumu sonlandır</string>
+    <string name="ayarlar_hakkinda_baslik">SahaMatik Hakkında</string>
+    <string name="ayarlar_hakkinda_alt">Sürüm 1.0</string>
+    <string name="ayarlar_giris_yapilmamis">Aktif oyuncu oturumu bulunmuyor</string>
+
+    <!-- Güvenlik ve Giriş Alt Ekranı -->
+    <string name="guvenlik_ekrani_baslik">Güvenlik ve Giriş</string>
+    <string name="guvenlik_bolum_giris">Giriş Bilgileri</string>
+    <string name="guvenlik_bolum_cihaz">Cihaz Koruması</string>
+    <string name="ayarlar_sifre_degistir">Şifre Değiştir</string>
+    <string name="ayarlar_sifre_degistir_alt">Mevcut şifrenizi doğrulayarak yeni şifre belirleyin</string>
+    <string name="ayarlar_kurtarma_eposta">Kurtarma E-postası</string>
+    <string name="ayarlar_kurtarma_eposta_ekle">Şifre sıfırlama için e-posta bağlayın</string>
+    <string name="ayarlar_biyometrik_baslik">Uygulama Parmak İzi Kilidi</string>
+    <string name="ayarlar_biyometrik_alt">Uygulama açılışında parmak izi veya ekran kilidi iste</string>
+
+    <!-- Şifre Değiştirme & Kurtarma Diyalogları -->
+    <string name="sifre_degistir_aciklama">Güvenliğiniz için önce mevcut şifrenizi, ardından yeni şifrenizi iki kez girin.</string>
+    <string name="mevcut_sifre_etiket">Mevcut Şifre</string>
+    <string name="mevcut_sifre_ipucu">Mevcut şifrenizi girin</string>
+    <string name="yeni_sifre_etiket">Yeni Şifre</string>
+    <string name="yeni_sifre_ipucu">En az 8 karakterli yeni şifre</string>
+    <string name="yeni_sifre_tekrar_etiket">Yeni Şifre (Tekrar)</string>
+    <string name="yeni_sifre_tekrar_ipucu">Yeni şifrenizi tekrar yazın</string>
+    <string name="sifre_tekrar_uyusmuyor">Yeni şifreler birbiriyle eşleşmiyor.</string>
+    <string name="mevcut_sifre_hatali">Mevcut şifreniz hatalı.</string>
+    <string name="yeni_sifre_eskisiyle_ayni">Yeni şifreniz mevcut şifrenizden farklı olmalıdır.</string>
+    <string name="ayarlar_sifre_guncellendi">Şifreniz başarıyla güncellendi.</string>
+
+    <string name="kurtarma_eposta_aciklama">Şifrenizi unuttuğunuzda sıfırlama bağlantısı alabilmek için e-posta adresinizi ve mevcut şifrenizi girin.</string>
+    <string name="eposta_etiket">E-posta Adresi</string>
+    <string name="eposta_ipucu">ornek@eposta.com</string>
+    <string name="ayarlar_eposta_guncellendi">Kurtarma e-postası hesabınıza bağlandı.</string>
+
+    <!-- Parmak İzi & Uygulama Kilidi -->
+    <string name="biyometrik_aktif_edildi">Parmak izi kilidi açıldı.</string>
+    <string name="biyometrik_kapatildi">Parmak izi kilidi kapatıldı.</string>
+    <string name="biyometrik_cihazda_yok">Telefonunuzda kayıtlı parmak izi veya ekran kilidi bulunamadı. Önce telefon ayarlarından ekleyin.</string>
+    <string name="uygulama_kilidi_baslik">SahaMatik Kilitli</string>
+    <string name="uygulama_kilidi_aciklama">Devam etmek için parmak izinizi veya ekran kilidinizi doğrulayın.</string>
+    <string name="uygulama_kilidi_ac_buton">Kilidi Aç</string>
+
+    <!-- Alt Navigasyon & Profil Sekmesi -->
+    <string name="sekme_ana_ekran">Santra</string>
+    <string name="sekme_profilim">Profilim</string>
+    <string name="sekme_ayarlar">Ayarlar</string>
+    <string name="istatistik_mac">Maç</string>
+    <string name="istatistik_gol">Gol</string>
+    <string name="istatistik_asist">Asist</string>
+    <string name="istatistik_sari_kart">Sarı Kart</string>
+    <string name="istatistik_kirmizi_kart">Kırmızı Kart</string>
+    <string name="istatistik_yedigi_gol">Yediği Gol</string>
+    <string name="rozet_lig">LİG</string>
+    <string name="rozet_mac">MAÇ</string>
+    <string name="profil_lig_bos">Henüz bir lig veya turnuvada yer almadı.</string>
+    <string name="profil_mac_bos">Henüz tekil bir halı saha maçına katılmadı.</string>
+    <string name="profil_oturum_yok_baslik">Oyuncu Hesabı Açık Değil</string>
+    <string name="profil_oturum_yok_aciklama">Kariyer istatistiklerinizi, reytinginizi ve maç geçmişinizi görmek için profil oluşturun veya hesabınıza giriş yapın.</string>
+    <string name="profil_giris_veya_olustur_buton">Giriş Yap / Profil Oluştur</string>
+    <string name="profil_foto_kaydedildi">Profil fotoğrafınız güncellendi.</string>
+
+    <!-- Gizlilik Politikası & Hesap Silme -->
+    <string name="ayarlar_gizlilik_baslik">Gizlilik Politikası ve KVKK</string>
+    <string name="ayarlar_gizlilik_alt">Veri güvenliği ve kullanım koşullarını görüntüle</string>
+    <string name="ayarlar_gizlilik_acilamadi">Gizlilik politikası sayfası açılamadı.</string>
+    <string name="guvenlik_bolum_tehlikeli">Hesap Yönetimi</string>
+    <string name="hesap_sil_baslik">Hesabımı Kalıcı Olarak Sil</string>
+    <string name="hesap_sil_alt">Profilinizi ve bu hesaba ait verileri sunucudan kaldır</string>
+    <string name="hesap_sil_aciklama">Bu işlem geri alınamaz. Devam etmek için lütfen mevcut şifrenizi girin ve onaylayın.</string>
+    <string name="hesap_sil_onay_buton">Hesabımı Sil</string>
+    <string name="hesap_sil_son_baslik">Son Silme Onayı</string>
+    <string name="hesap_sil_son_aciklama">Oyuncu profiliniz ve kullanıcı adınız kalıcı olarak silinecektir. Onaylıyor musunuz?</string>
+    <string name="hesap_silindi_mesaji">Hesabınız kalıcı olarak silindi.</string>
+
+    <!-- Uygulama İçi Güncelleme Kontrolü -->
+    <string name="guncelleme_baslik">Yeni Sürüm Hazır (%1$s)</string>
+    <string name="guncelleme_varsayilan_not">Yeni özellikler ve performans iyileştirmeleri için güncel sürümü indirin.</string>
+    <string name="guncelleme_buton">Güncelle</string>
+    <string name="guncelleme_sonra">Daha Sonra</string>
+
+    <!-- Format Seçim & Organizasyon Kurma -->
+    <string name="format_sec_baslik">Organizasyon Formatı Seç</string>
+    <string name="format_klasik_baslik">Klasik Lig</string>
+    <string name="format_klasik_aciklama">Tek puan tablosu. Her takım birbiriyle karşılaşır.</string>
+    <string name="format_grup_baslik">Gruplu Turnuva</string>
+    <string name="format_grup_aciklama">Takımlar gruplara ayrılır (A, B Grubu). İlk sıradakiler elemelere geçer.</string>
+    <string name="format_tekil_baslik">Tekil Maç (Halı Saha)</string>
+    <string name="format_tekil_aciklama">Lig olmadan iki takım kur, kadroları gir ve hemen maça başla.</string>
+
+    <string name="tekil_mac_baslik_adim1">Tekil Maç Oluştur (1/3)</string>
+    <string name="tekil_mac_adi_etiket">Maç / Randevu Adı</string>
+    <string name="tekil_mac_adi_ipucu">Örn: Salı 21:00 Maçı</string>
+    <string name="tekil_mac_ev_etiket">1. Takım (Ev Sahibi)</string>
+    <string name="tekil_mac_ev_ipucu">Örn: Yeşil Takım</string>
+    <string name="tekil_mac_dep_etiket">2. Takım (Deplasman)</string>
+    <string name="tekil_mac_dep_ipucu">Örn: Beyaz Takım</string>
+
+    <string name="lig_olustur_baslik">Yeni Lig Oluştur (1/2)</string>
+    <string name="lig_adi_etiket">Lig Adı</string>
+    <string name="lig_adi_ipucu">Örn: Süper Halı Saha Ligi</string>
+    <string name="takim_sayisi_etiket">Takım Sayısı</string>
+    <string name="takim_sayisi_ipucu">Kaç takım katılacak? (Örn: 4, 6)</string>
+
+    <string name="grup_turnuva_baslik">Gruplu Turnuva Oluştur</string>
+    <string name="grup_adi_etiket">Turnuva / Kupa Adı</string>
+    <string name="grup_adi_ipucu">Örn: Sultanbeyli Kupası</string>
+    <string name="grup_sayisi_etiket">Grup Sayısı</string>
+    <string name="grup_sayisi_ipucu">Kaç grup olsun? (Örn: 2, 4)</string>
+    <string name="grup_takimlar_etiket">Takım İsimleri (Her satıra bir takım)</string>
+    <string name="grup_baslat_buton">Turnuva Başlat</string>
+
+    <!-- Kayıt & Giriş Diyaloğu -->
+    <string name="kayit_baslik">Oyuncu Profilini Oluştur</string>
+    <string name="kayit_alt_baslik">Halı saha kariyerin için kimliğini belirle</string>
+    <string name="kayit_foto_ekle">Yüz Fotoğrafı Ekle (İsteğe Bağlı)</string>
+    <string name="kayit_ad_soyad">Ad Soyad</string>
+    <string name="kayit_ad_soyad_ipucu">Örn: Ahmet Yılmaz</string>
+    <string name="kayit_kullanici_adi">Kullanıcı Adı (@username)</string>
+    <string name="kayit_kullanici_uyari">Bu kullanıcı adı zaten kullanılıyor!</string>
+    <string name="kayit_onerilen_adlar">Önerilen Kullanıcı Adları:</string>
+    <string name="kayit_kurtarma_eposta">Kurtarma E-postası (Şifre Sıfırlama İçin)</string>
+    <string name="kayit_kurtarma_eposta_ipucu">ornek@eposta.com (opsiyonel)</string>
+    <string name="kayit_sifre_etiket">Şifre (8 Karakter)</string>
+    <string name="kayit_sifre_kural">En az 8 karakter, büyük/küçük harf, rakam ve özel karakter (!@#_ vb.)</string>
+    <string name="kayit_sifremi_unuttum">Şifremi Unuttum (E-posta / Parmak İzi)</string>
+    <string name="kayit_onerilen_sifreler">Önerilen Güvenli Şifreler (Dokun &amp; Seç):</string>
+    <string name="kayit_yenile">Yenile</string>
+    <string name="kayit_mevki_sec">Mevkiini Seç</string>
+    <string name="kayit_forma_no">Favori Forma Numarası</string>
+    <string name="kayit_olustur_buton">Profili Oluştur &amp; Başla</string>
+    <string name="kayit_mod_giris">Zaten hesabın var mı? Giriş Yap</string>
+    <string name="giris_baslik">Mevcut Hesabına Giriş Yap</string>
+    <string name="giris_alt_baslik">Kullanıcı adın (@username) ve şifrenle hesabına bağlan</string>
+    <string name="giris_sifre_not">Şifrenizi girin (Henüz şifresi olmayan eski hesapsa yeni 8 haneli şifrenizi yazın).</string>
+    <string name="giris_baglan_buton">Hesabıma Bağlan</string>
+    <string name="giris_mod_kayit">Yeni hesap mı açacaksın? Profil Oluştur</string>
+    <string name="giris_yapiliyor">Giriş yapılıyor...</string>
+    <string name="olusturuluyor">Oluşturuluyor...</string>
+    <string name="ortak_kapat">Kapat</string>
+    <string name="takim_isimleri_gir_baslik">Takım İsimlerini Gir (2/2)</string>
+    <string name="takim_adi_ipucu_numarali">%1$d. Takım Adı</string>
+    <string name="kura_cek_baslat">Kura Çek &amp; Başlat</string>
+    <string name="tum_alanlari_doldur_uyari">Lütfen tüm alanları doldurun!</string>
+    <string name="mac_detayi_baslik">Maç Detayı</string>
+    <string name="mac_hafta_detayi_baslik">%1$d. Hafta • Maç Detayı</string>
+    <string name="yedi_kisilik_kadro_baslik">%1$s • 7 Kişilik Kadro</string>
+    <string name="yedek_kulubesi_baslik">Y. Kulübesi</string>
+    <string name="yedek_oyuncu_sayisi">%1$d Oyuncu</string>
+    <string name="yedek_yok_mesaji">Kulübede yedek oyuncu bulunmuyor.</string>
+    <string name="mac_kaydi_baslik">Maç Kaydı</string>
+    <string name="mac_kaydet_ve_cik">Kaydet ve Çık</string>
+    <string name="mac_kaydetmeden_cik">Kaydetmeden Çık</string>
+    <string name="mac_kaydetmeden_cik_aciklama">Kaydetmeden çıkarsanız son yaptığınız skor ve istatistik değişiklikleri oyuncu kariyerlerine işlenmeyecek.</string>
+    <string name="asisti_kim_yapti">Asisti Kim Yaptı?</string>
+    <string name="asist_yok_bireysel">Asist Yok (Bireysel Gol)</string>
+    <string name="kadroya_oyuncu_sec">Kadroya Oyuncu Seç</string>
+    <string name="dogrulanmis_profiller_ipucu">Doğrulanmış profiller arasından arayın ve ekleyin</string>
+    <string name="oyuncu_ara_ipucu">\@username veya Ad Ara...</string>
+    <string name="arama_ekle_buton">+ Ekle</string>
+    <string name="logo_degistir_ipucu">Logoyu değiştirmek için dokunun</string>
+    <string name="tablo_takim">Takım</string>
+    <string name="tablo_o">O</string>
+    <string name="tablo_g">G</string>
+    <string name="tablo_b">B</string>
+    <string name="tablo_m">M</string>
+    <string name="tablo_puan">Puan</string>
+    <string name="en_cok_gol_atan">En çok gol atan</string>
+    <string name="en_cok_gol_yiyen">En çok gol yiyen</string>
+    <string name="maci_bitir_secenek">Maçı Bitir</string>
+    <string name="maci_bitir_emin_misiniz_baslik">Maçı Bitirmek İstediğinize Emin misiniz?</string>
+    <string name="maci_bitir_emin_misiniz_aciklama">Maç tamamlandı olarak kaydedilecek ve tüm oyuncu istatistikleri ile reytingleri kesinleştirilecektir.</string>
+    <string name="maci_bitir_onay_buton">Evet, Maçı Bitir</string>
+    <string name="tur_ceyrek_final">Çeyrek Final</string>
+    <string name="tur_yari_final">Yarı Final</string>
+    <string name="tur_final">Final</string>
+    <string name="tur_hafta">%1$d. Hafta</string>
+    <string name="maclar_tur_baslik">Fikstür ve Maçlar</string>
+    <string name="eleme_turunu_baslat">Eleme Turunu Başlat</string>
+    <string name="eleme_kurali_sec_baslik">Eleme Kuralını Seçin</string>
+    <string name="eleme_secenek_final">Final (En İyi 2 Takım)</string>
+    <string name="eleme_secenek_yari_final">Yarı Final (4 Takım)</string>
+    <string name="eleme_secenek_altili_ceyrek">Çeyrek Final (6 Takım)</string>
+    <string name="eleme_secenek_ceyrek_final">Çeyrek Final (8 Takım • Üçüncüler Dahil)</string>
+    <string name="eleme_bye_baslik">Doğrudan Yarı Finalistleri Seçin</string>
+    <string name="eleme_bye_alt_baslik">6 takımlı elemede Çeyrek Final oynamadan doğrudan Yarı Final\'e çıkacak 2 takımı seçin (%1$d/2):</string>
+    <string name="eleme_bye_onayla">Elemeyi Başlat</string>
+    <string name="eleme_bye_kura">Kura Çek</string>
+    <string name="eleme_onay_baslik">Elemeyi Başlat</string>
+    <string name="eleme_onay_aciklama">Seçilen kural: %1$s\n\nEleme aşaması başlatıldıktan sonra bu kural değiştirilemez. Devam etmek istiyor musunuz?</string>
+    <string name="eleme_onay_buton">Başlat</string>
+    <string name="klasik_lig_eleme_secenegi">Lig sonu eleme turu (Play-Off) olsun</string>
+    <string name="eleme_agacini_gor">Eleme Ağacını Gör</string>
+    <string name="eleme_agaci_baslik">Eleme Ağacı</string>
+    <string name="eleme_sampiyon_baslik">TURNUVA ŞAMPİYONU</string>
+    <string name="eleme_agaci_bos">Henüz eleme turu başlatılmadı.</string>
+    <string name="org_sil_ilk_baslik">Organizasyonu Sil</string>
+    <string name="org_sil_ilk_aciklama">\'%1$s\' organizasyonunu silmek üzeresiniz. Tüm takımlar, kadrolar ve maç sonuçları kaldırılacaktır.</string>
+    <string name="org_sil_son_baslik">Kalıcı Silme Onayı</string>
+    <string name="org_sil_son_aciklama">\'%1$s\' kalıcı olarak silinsin mi? Bu işlem geri alınamaz.</string>
+    <string name="org_sil_son_buton">Kalıcı Olarak Sil</string>
+    <string name="org_silindi_mesaj">%1$s kalıcı olarak silindi.</string>
+    <string name="org_ayril_baslik">Kadrodan Ayrıl</string>
+    <string name="org_ayril_aciklama">Bu organizasyonu siz kurmadınız. Ayrıldığınızda lig silinmez; yalnızca kadrodaki yeriniz boşalır ve listenizden kaldırılır.\n\nKariyer istatistikleriniz profilinizde korunur.</string>
+    <string name="org_ayrildiniz_mesaj">%1$s kadrosundan ayrıldınız.</string>
+    <string name="sekme_eleme">Eleme</string>
+    <string name="eleme_kazanan_bekleniyor">Çeyrek Final %1$d Kazananı</string>
+    <string name="eleme_finalist_1">1. Yarı Final Kazananı</string>
+    <string name="eleme_finalist_2">2. Yarı Final Kazananı</string>
 </resources>

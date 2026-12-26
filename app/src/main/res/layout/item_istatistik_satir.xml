@@ -3,7 +3,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
 android:layout_width="match_parent"
 android:layout_height="wrap_content"
-android:background="#FFFFFF"
+android:background="@color/kartYuzey"
 android:gravity="center_vertical"
 android:orientation="horizontal"
 android:paddingHorizontal="14dp"
@@ -47,7 +47,7 @@ android:paddingVertical="12dp">
     android:ellipsize="end"
     android:maxLines="1"
     android:text="Alshabab"
-    android:textColor="#16201C"
+    android:textColor="@color/textDark"
     android:textSize="14sp"
     android:textStyle="bold" />
 

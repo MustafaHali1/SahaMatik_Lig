@@ -13,8 +13,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="16dp"
-        android:text="Tekil Maç Oluştur (1/3)"
-        android:textColor="#0F3D2E"
+        android:text="@string/tekil_mac_baslik_adim1"
+        android:textColor="@color/dialogTitle"
         android:textSize="18sp"
         android:textStyle="bold" />
 
@@ -29,8 +29,8 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Maç / Randevu Adı"
-            android:textColor="#16201C"
+            android:text="@string/tekil_mac_adi_etiket"
+            android:textColor="@color/textDark"
             android:textSize="12.5sp"
             android:textStyle="bold" />
 
@@ -41,18 +41,18 @@
             android:layout_marginTop="5dp"
             android:layout_marginBottom="12dp"
             android:background="@drawable/bg_dialog_input"
-            android:hint="Örn: Salı 21:00 Maçı"
+            android:hint="@string/tekil_mac_adi_ipucu"
             android:inputType="textCapWords"
             android:paddingHorizontal="12dp"
-            android:textColor="#16201C"
-            android:textColorHint="#8C9E95"
+            android:textColor="@color/textDark"
+            android:textColorHint="@color/ipucuMetin"
             android:textSize="14sp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="1. Takım (Ev Sahibi)"
-            android:textColor="#16201C"
+            android:text="@string/tekil_mac_ev_etiket"
+            android:textColor="@color/textDark"
             android:textSize="12.5sp"
             android:textStyle="bold" />
 
@@ -63,18 +63,18 @@
             android:layout_marginTop="5dp"
             android:layout_marginBottom="12dp"
             android:background="@drawable/bg_dialog_input"
-            android:hint="Örn: Yeşil Takım"
+            android:hint="@string/tekil_mac_ev_ipucu"
             android:inputType="textCapWords"
             android:paddingHorizontal="12dp"
-            android:textColor="#16201C"
-            android:textColorHint="#8C9E95"
+            android:textColor="@color/textDark"
+            android:textColorHint="@color/ipucuMetin"
             android:textSize="14sp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="2. Takım (Deplasman)"
-            android:textColor="#16201C"
+            android:text="@string/tekil_mac_dep_etiket"
+            android:textColor="@color/textDark"
             android:textSize="12.5sp"
             android:textStyle="bold" />
 
@@ -84,11 +84,11 @@
             android:layout_height="46dp"
             android:layout_marginTop="5dp"
             android:background="@drawable/bg_dialog_input"
-            android:hint="Örn: Beyaz Takım"
+            android:hint="@string/tekil_mac_dep_ipucu"
             android:inputType="textCapWords"
             android:paddingHorizontal="12dp"
-            android:textColor="#16201C"
-            android:textColorHint="#8C9E95"
+            android:textColor="@color/textDark"
+            android:textColorHint="@color/ipucuMetin"
             android:textSize="14sp" />
     </LinearLayout>
 
@@ -110,7 +110,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
                 android:text="1. Takımın oyuncu @username'lerini girin:"
-                android:textColor="#5B6660"
+                android:textColor="@color/textSecondary"
                 android:textSize="13sp" />
 
             <EditText
@@ -122,8 +122,8 @@
                 android:hint="Kaleci (@username veya İsim)"
                 android:inputType="text"
                 android:paddingHorizontal="12dp"
-                android:textColor="#16201C"
-                android:textColorHint="#8C9E95"
+                android:textColor="@color/textDark"
+                android:textColorHint="@color/ipucuMetin"
                 android:textSize="13sp" />
 
             <EditText
@@ -135,8 +135,8 @@
                 android:hint="Defans 1 (@username veya İsim)"
                 android:inputType="text"
                 android:paddingHorizontal="12dp"
-                android:textColor="#16201C"
-                android:textColorHint="#8C9E95"
+                android:textColor="@color/textDark"
+                android:textColorHint="@color/ipucuMetin"
                 android:textSize="13sp" />
 
             <EditText
@@ -148,8 +148,8 @@
                 android:hint="Defans 2 (@username veya İsim)"
                 android:inputType="text"
                 android:paddingHorizontal="12dp"
-                android:textColor="#16201C"
-                android:textColorHint="#8C9E95"
+                android:textColor="@color/textDark"
+                android:textColorHint="@color/ipucuMetin"
                 android:textSize="13sp" />
 
             <EditText
@@ -161,8 +161,8 @@
                 android:hint="Orta Saha 1 (@username veya İsim)"
                 android:inputType="text"
                 android:paddingHorizontal="12dp"
-                android:textColor="#16201C"
-                android:textColorHint="#8C9E95"
+                android:textColor="@color/textDark"
+                android:textColorHint="@color/ipucuMetin"
                 android:textSize="13sp" />
 
             <EditText
@@ -174,8 +174,8 @@
                 android:hint="Orta Saha 2 (@username veya İsim)"
                 android:inputType="text"
                 android:paddingHorizontal="12dp"
-                android:textColor="#16201C"
-                android:textColorHint="#8C9E95"
+                android:textColor="@color/textDark"
+                android:textColorHint="@color/ipucuMetin"
                 android:textSize="13sp" />
 
             <EditText
@@ -187,8 +187,8 @@
                 android:hint="Forvet 1 (@username veya İsim)"
                 android:inputType="text"
                 android:paddingHorizontal="12dp"
-                android:textColor="#16201C"
-                android:textColorHint="#8C9E95"
+                android:textColor="@color/textDark"
+                android:textColorHint="@color/ipucuMetin"
                 android:textSize="13sp" />
 
             <EditText
@@ -200,8 +200,8 @@
                 android:hint="Forvet 2 (@username veya İsim)"
                 android:inputType="text"
                 android:paddingHorizontal="12dp"
-                android:textColor="#16201C"
-                android:textColorHint="#8C9E95"
+                android:textColor="@color/textDark"
+                android:textColorHint="@color/ipucuMetin"
                 android:textSize="13sp" />
         </LinearLayout>
     </ScrollView>
@@ -224,7 +224,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
                 android:text="2. Takımın oyuncu @username'lerini girin:"
-                android:textColor="#5B6660"
+                android:textColor="@color/textSecondary"
                 android:textSize="13sp" />
 
             <EditText
@@ -236,8 +236,8 @@
                 android:hint="Kaleci (@username veya İsim)"
                 android:inputType="text"
                 android:paddingHorizontal="12dp"
-                android:textColor="#16201C"
-                android:textColorHint="#8C9E95"
+                android:textColor="@color/textDark"
+                android:textColorHint="@color/ipucuMetin"
                 android:textSize="13sp" />
 
             <EditText
@@ -249,8 +249,8 @@
                 android:hint="Defans 1 (@username veya İsim)"
                 android:inputType="text"
                 android:paddingHorizontal="12dp"
-                android:textColor="#16201C"
-                android:textColorHint="#8C9E95"
+                android:textColor="@color/textDark"
+                android:textColorHint="@color/ipucuMetin"
                 android:textSize="13sp" />
 
             <EditText
@@ -262,8 +262,8 @@
                 android:hint="Defans 2 (@username veya İsim)"
                 android:inputType="text"
                 android:paddingHorizontal="12dp"
-                android:textColor="#16201C"
-                android:textColorHint="#8C9E95"
+                android:textColor="@color/textDark"
+                android:textColorHint="@color/ipucuMetin"
                 android:textSize="13sp" />
 
             <EditText
@@ -275,8 +275,8 @@
                 android:hint="Orta Saha 1 (@username veya İsim)"
                 android:inputType="text"
                 android:paddingHorizontal="12dp"
-                android:textColor="#16201C"
-                android:textColorHint="#8C9E95"
+                android:textColor="@color/textDark"
+                android:textColorHint="@color/ipucuMetin"
                 android:textSize="13sp" />
 
             <EditText
@@ -288,8 +288,8 @@
                 android:hint="Orta Saha 2 (@username veya İsim)"
                 android:inputType="text"
                 android:paddingHorizontal="12dp"
-                android:textColor="#16201C"
-                android:textColorHint="#8C9E95"
+                android:textColor="@color/textDark"
+                android:textColorHint="@color/ipucuMetin"
                 android:textSize="13sp" />
 
             <EditText
@@ -301,8 +301,8 @@
                 android:hint="Forvet 1 (@username veya İsim)"
                 android:inputType="text"
                 android:paddingHorizontal="12dp"
-                android:textColor="#16201C"
-                android:textColorHint="#8C9E95"
+                android:textColor="@color/textDark"
+                android:textColorHint="@color/ipucuMetin"
                 android:textSize="13sp" />
 
             <EditText
@@ -314,8 +314,8 @@
                 android:hint="Forvet 2 (@username veya İsim)"
                 android:inputType="text"
                 android:paddingHorizontal="12dp"
-                android:textColor="#16201C"
-                android:textColorHint="#8C9E95"
+                android:textColor="@color/textDark"
+                android:textColorHint="@color/ipucuMetin"
                 android:textSize="13sp" />
         </LinearLayout>
     </ScrollView>
@@ -337,8 +337,8 @@
             android:focusable="true"
             android:gravity="center"
             android:paddingHorizontal="18dp"
-            android:text="İptal"
-            android:textColor="#5B6660"
+            android:text="@string/vazgec"
+            android:textColor="@color/textSecondary"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -352,8 +352,8 @@
             android:focusable="true"
             android:gravity="center"
             android:paddingHorizontal="22dp"
-            android:text="Devam Et"
-            android:textColor="#F5F3EC"
+            android:text="@string/devam_et"
+            android:textColor="@color/white"
             android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>

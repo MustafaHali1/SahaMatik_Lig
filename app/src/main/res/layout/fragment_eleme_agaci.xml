@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0E2419"
+    android:orientation="vertical">
+
+    <!-- Üst Tur Seçim Hapları (Çeyrek final • Yarı final • Final) -->
+    <HorizontalScrollView
+        android:id="@+id/scrollTurHaplari"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="10dp"
+        android:scrollbars="none"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/containerTurHaplari"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+
+    <!-- Boş Durum / Eleme Başlatma Alanı -->
+    <LinearLayout
+        android:id="@+id/layoutElemeBos"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        android:background="@drawable/bg_oyuncu_kart"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="20dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_kupa_vektor" />
+
+        <TextView
+            android:id="@+id/tvElemeBosMesaj"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:text="@string/eleme_agaci_bos"
+            android:textColor="@color/textSecondary"
+            android:textSize="13.5sp" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnFragElemeBaslat"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_dialog_btn_primary"
+            android:text="@string/eleme_turunu_baslat"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="13.5sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- Dikey + Yatay Kaydırılabilir SofaScore/FotMob Tarzı Eleme Ağacı -->
+    <ScrollView
+        android:id="@+id/scrollDikeyAgac"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:visibility="gone">
+
+        <HorizontalScrollView
+            android:id="@+id/scrollYatayAgac"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layoutDirection="ltr"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="24dp"
+            android:scrollbars="none">
+
+            <com.example.sahamatik_lig.view.ElemeAgacKokLayout
+                android:id="@+id/frameAgacKok"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:paddingVertical="10dp">
+
+                <!-- Soldan Sağa Turlar (Çeyrek -> Yarı -> Final) -->
+                <LinearLayout
+                    android:id="@+id/layoutTurlarYatay"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </com.example.sahamatik_lig.view.ElemeAgacKokLayout>
+        </HorizontalScrollView>
+    </ScrollView>
+
+</LinearLayout>

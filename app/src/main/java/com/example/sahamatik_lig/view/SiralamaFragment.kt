@@ -37,7 +37,8 @@ class SiralamaFragment : Fragment() {
             formatTipi = it.getString(ARG_FORMAT, "KLASIK")
             takimIsimleri = it.getStringArrayList(ARG_TAKIMLAR)
             @Suppress("UNCHECKED_CAST")
-            gruplarMap = it.getSerializable(ARG_GRUPLAR) as? HashMap<String, ArrayList<String>>
+            gruplarMap = com.example.sahamatik_lig.util.VeriTasimaYardimcisi
+                .bundledanOku(it, ARG_GRUPLAR, HashMap::class.java) as? HashMap<String, ArrayList<String>>
         }
     }
 
@@ -121,43 +122,52 @@ class SiralamaFragment : Fragment() {
         startActivity(intent)
     }
 
-    // Takim silme dialogu - Binding ile
     private fun showTakimSilDialog(takimAdi: String) {
         val ligAdi = arguments?.getString(ARG_LIG_ADI) ?: ""
+        val baglam = context ?: return
 
-        val dialogBinding = DialogSilmeOnayiBinding.inflate(LayoutInflater.from(requireContext()))
-        val dialog = AlertDialog.Builder(requireContext())
-            .setView(dialogBinding.root)
-            .create()
-
-        dialogBinding.tvSilmeBaslik.text = "Takimi Sil"
-        dialogBinding.tvSilmeAciklama.text =
-            "$takimAdi takimini ve tum oyuncularini silmek istediginize emin misiniz?\n\nBu islem geri alinamaz!"
-
-        dialogBinding.btnSilOnay.setOnClickListener {
-            dialog.dismiss()
-            KadroRepository.takimSil(
-                ligAdi, takimAdi,
-                onSuccess = {
-                    viewModel.takimSil(takimAdi)
-                    if (isAdded) {
-                        Toast.makeText(requireContext(), "$takimAdi silindi", Toast.LENGTH_SHORT).show()
-                    }
-                },
-                onError = { e ->
-                    if (isAdded) {
-                        Toast.makeText(requireContext(), "Silme basarisiz: ${e.message}", Toast.LENGTH_SHORT).show()
-                    }
+        // Güvenlik Kontrolü: Yalnızca lig kurucusu/yöneticisi puan tablosundan takım silebilir
+        KadroRepository.ligGetir(ligAdi) { lig ->
+            val ekran = activity ?: return@ligGetir
+            ekran.runOnUiThread {
+                if (!isAdded) return@runOnUiThread
+                val yoneticiMi = com.example.sahamatik_lig.util.YetkiKontrolu
+                    .ligYoneticisiMi(baglam, lig)
+                if (!yoneticiMi) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Takım silme yetkisi yalnızca lig kurucusuna aittir.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    return@runOnUiThread
                 }
-            )
-        }
 
-        dialogBinding.btnSilIptal.setOnClickListener {
-            dialog.dismiss()
+                com.example.sahamatik_lig.util.OnayBulutuYardimcisi.ikiliOnayGoster(
+                    baglam = requireContext(),
+                    ilkBaslik = "Takımı Sil",
+                    ilkAciklama = "$takimAdi takımını ve kadrosundaki tüm oyuncuları silmek üzeresiniz.",
+                    sonBaslik = "Son Onay: $takimAdi",
+                    sonAciklama = "$takimAdi takımı ligden kalıcı olarak kaldırılsın mı? Bu işlem geri alınamaz.",
+                    sonOnayMetni = "Takımı Sil",
+                    onKesinOnaylandi = {
+                        KadroRepository.takimSil(
+                            ligAdi, takimAdi,
+                            onSuccess = {
+                                viewModel.takimSil(takimAdi)
+                                if (isAdded) {
+                                    Toast.makeText(requireContext(), "$takimAdi silindi.", Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                            onError = { e ->
+                                if (isAdded) {
+                                    Toast.makeText(requireContext(), "Silme başarısız: ${e.message}", Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        )
+                    }
+                )
+            }
         }
-
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dialog.show()
     }
 
     override fun onDestroyView() {

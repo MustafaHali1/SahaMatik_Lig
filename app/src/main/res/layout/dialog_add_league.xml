@@ -5,7 +5,7 @@
     android:background="@drawable/bg_dialog_card"
     android:elevation="8dp"
     android:orientation="vertical"
-    android:padding="22dp">
+    android:padding="24dp">
 
     <!-- Başlık -->
     <TextView
@@ -13,8 +13,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="16dp"
-        android:text="Yeni Lig Oluştur (1/2)"
-        android:textColor="#0F3D2E"
+        android:text="@string/lig_olustur_baslik"
+        android:textColor="@color/dialogTitle"
         android:textSize="18sp"
         android:textStyle="bold" />
 
@@ -28,8 +28,8 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Lig Adı"
-            android:textColor="#16201C"
+            android:text="@string/lig_adi_etiket"
+            android:textColor="@color/textDark"
             android:textSize="12.5sp"
             android:textStyle="bold" />
 
@@ -37,21 +37,21 @@
             android:id="@+id/etLeagueName"
             android:layout_width="match_parent"
             android:layout_height="46dp"
-            android:layout_marginTop="5dp"
+            android:layout_marginTop="6dp"
             android:layout_marginBottom="12dp"
             android:background="@drawable/bg_dialog_input"
-            android:hint="Örn: Süper Halı Saha Ligi"
+            android:hint="@string/lig_adi_ipucu"
             android:inputType="textCapWords"
-            android:paddingHorizontal="12dp"
-            android:textColor="#16201C"
-            android:textColorHint="#8C9E95"
+            android:paddingHorizontal="14dp"
+            android:textColor="@color/textDark"
+            android:textColorHint="@color/ipucuMetin"
             android:textSize="14sp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Takım Sayısı"
-            android:textColor="#16201C"
+            android:text="@string/takim_sayisi_etiket"
+            android:textColor="@color/textDark"
             android:textSize="12.5sp"
             android:textStyle="bold" />
 
@@ -59,13 +59,13 @@
             android:id="@+id/etTeamCount"
             android:layout_width="match_parent"
             android:layout_height="46dp"
-            android:layout_marginTop="5dp"
+            android:layout_marginTop="6dp"
             android:background="@drawable/bg_dialog_input"
-            android:hint="Kaç takım katılacak? (Örn: 4, 6)"
+            android:hint="@string/takim_sayisi_ipucu"
             android:inputType="number"
-            android:paddingHorizontal="12dp"
-            android:textColor="#16201C"
-            android:textColorHint="#8C9E95"
+            android:paddingHorizontal="14dp"
+            android:textColor="@color/textDark"
+            android:textColorHint="@color/ipucuMetin"
             android:textSize="14sp" />
     </LinearLayout>
 
@@ -83,6 +83,16 @@
             android:orientation="vertical" />
     </ScrollView>
 
+    <CheckBox
+        android:id="@+id/cbLigSonuEleme"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:buttonTint="@color/altMenuAktif"
+        android:text="@string/klasik_lig_eleme_secenegi"
+        android:textColor="@color/textDark"
+        android:textSize="13.5sp" />
+
     <!-- Ortak Buton Satırı -->
     <LinearLayout
         android:layout_width="match_parent"
@@ -91,7 +101,6 @@
         android:gravity="end"
         android:orientation="horizontal">
 
-        <!-- İptal Butonu -->
         <TextView
             android:id="@+id/btnIptal"
             android:layout_width="wrap_content"
@@ -100,13 +109,12 @@
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
-            android:paddingHorizontal="18dp"
-            android:text="İptal"
-            android:textColor="#5B6660"
+            android:paddingHorizontal="16dp"
+            android:text="@string/vazgec"
+            android:textColor="@color/textSecondary"
             android:textSize="14sp"
             android:textStyle="bold" />
 
-        <!-- Devam / Başlat Butonu -->
         <TextView
             android:id="@+id/btnDevam"
             android:layout_width="wrap_content"
@@ -117,8 +125,8 @@
             android:focusable="true"
             android:gravity="center"
             android:paddingHorizontal="22dp"
-            android:text="Devam Et"
-            android:textColor="#F5F3EC"
+            android:text="@string/devam_et"
+            android:textColor="@color/white"
             android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>

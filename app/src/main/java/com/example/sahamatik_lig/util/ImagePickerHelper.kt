@@ -4,22 +4,42 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.activity.result.ActivityResultCaller
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.face.FaceDetection
 import com.google.mlkit.vision.face.FaceDetectorOptions
 
-class ImagePickerHelper(
-    private val activity: AppCompatActivity,
+/**
+ * Hem Activity hem de Fragment yaşam döngüsüyle uyumlu, yüz doğrulamalı (ML Kit)
+ * veya standart görsel seçici yardımcı sınıfı.
+ */
+class ImagePickerHelper private constructor(
+    sonucCagirici: ActivityResultCaller,
+    private val activitySaglayici: () -> AppCompatActivity,
     private var onImageSelected: (Uri) -> Unit = {}
 ) {
+    constructor(
+        activity: AppCompatActivity,
+        onImageSelected: (Uri) -> Unit = {}
+    ) : this(activity, { activity }, onImageSelected)
+
+    constructor(
+        fragment: Fragment,
+        onImageSelected: (Uri) -> Unit = {}
+    ) : this(fragment, { fragment.requireActivity() as AppCompatActivity }, onImageSelected)
+
+    private val activity: AppCompatActivity
+        get() = activitySaglayici()
+
     private var onlyFace: Boolean = false
 
     private val launcher: ActivityResultLauncher<String> =
-        activity.registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        sonucCagirici.registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
             uri?.let { selectedUri ->
                 // Kalıcı iç depolamaya kopyala (SecurityException ve URI erişim kaybını kökten çözer)
                 val kaliciUri = kaliciDosyayaKopyala(selectedUri)

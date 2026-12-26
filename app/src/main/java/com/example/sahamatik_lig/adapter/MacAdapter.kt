@@ -26,7 +26,15 @@ class MacAdapter(
         val mac = macListesi[position]
         val context = holder.itemView.context
 
-        holder.binding.tvHafta.text = "${mac.hafta}. Hafta"
+        holder.binding.tvHafta.text = when (mac.hafta) {
+            com.example.sahamatik_lig.util.ElemeMotoru.HAFTA_CEYREK_FINAL ->
+                context.getString(com.example.sahamatik_lig.R.string.tur_ceyrek_final)
+            com.example.sahamatik_lig.util.ElemeMotoru.HAFTA_YARI_FINAL ->
+                context.getString(com.example.sahamatik_lig.R.string.tur_yari_final)
+            com.example.sahamatik_lig.util.ElemeMotoru.HAFTA_FINAL ->
+                context.getString(com.example.sahamatik_lig.R.string.tur_final)
+            else -> context.getString(com.example.sahamatik_lig.R.string.tur_hafta, mac.hafta)
+        }
         holder.binding.tvTakim1.text = mac.takim1
         holder.binding.tvTakim2.text = mac.takim2
 

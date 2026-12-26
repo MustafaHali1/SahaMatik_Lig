@@ -26,6 +26,25 @@ class MaclarFragment : Fragment() {
 
     private lateinit var macAdapter: MacAdapter
 
+    private val macDetaySonucBaslatici = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) { sonuc ->
+        val data = sonuc.data
+        if (sonuc.resultCode == Activity.RESULT_OK && data != null) {
+            val macId = data.getIntExtra("MAC_ID", -1)
+            val evSkor = data.getIntExtra("EV_SKOR", 0)
+            val depSkor = data.getIntExtra("DEP_SKOR", 0)
+
+            if (macId != -1) {
+                val mac = viewModel.macListesi.find { it.id == macId }
+                if (mac != null) {
+                    viewModel.skorGuncelle(mac, evSkor, depSkor)
+                    macAdapter.notifyDataSetChanged()
+                }
+            }
+        }
+    }
+
     companion object {
         private const val ARG_FORMAT = "format_tipi"
         private const val ARG_TAKIMLAR = "takimlar"
@@ -60,7 +79,8 @@ class MaclarFragment : Fragment() {
             formatTipi = it.getString(ARG_FORMAT, "KLASIK")
             takimIsimleri = it.getStringArrayList(ARG_TAKIMLAR)
             @Suppress("UNCHECKED_CAST")
-            gruplarMap = it.getSerializable(ARG_GRUPLAR) as? HashMap<String, ArrayList<String>>
+            gruplarMap = com.example.sahamatik_lig.util.VeriTasimaYardimcisi
+                .bundledanOku(it, ARG_GRUPLAR, HashMap::class.java) as? HashMap<String, ArrayList<String>>
         }
     }
 
@@ -102,7 +122,7 @@ class MaclarFragment : Fragment() {
                         putExtra("DEP_SKOR", secilenMac.skor2 ?: 0)
                     }
                 }
-                startActivityForResult(intent, REQUEST_CODE_MAC)
+                macDetaySonucBaslatici.launch(intent)
             }
         )
 
@@ -115,29 +135,47 @@ class MaclarFragment : Fragment() {
             viewModel.skorlariFirestoredenYukle(ligAdi)
         }
 
-        // Skor yükleme tamamlandığında adapter güncelle
+        // Skor yükleme tamamlandığında adapter güncelle ve organizatör için eleme butonunu kontrol et
+        var yoneticiMi = false
+        fun elemeButonuGuncelle() {
+            val elemeBaslatGoster = yoneticiMi && viewModel.grupElemeSecimineHazirMi()
+            binding.btnElemeBaslat.visibility = if (elemeBaslatGoster) View.VISIBLE else View.GONE
+            binding.btnElemeAgaci.visibility = if (viewModel.elemeMaclariVarMi()) View.VISIBLE else View.GONE
+        }
+
+        if (ligAdi.isNotEmpty()) {
+            com.example.sahamatik_lig.model.KadroRepository.ligGetir(ligAdi) { lig ->
+                yoneticiMi = com.example.sahamatik_lig.util.YetkiKontrolu.ligYoneticisiMi(requireContext(), lig)
+                viewModel.ligSonuElemeAktifMi = lig?.elemeAktifMi == true
+                viewModel.elemeByeTakimlari = lig?.elemeByeTakimlari ?: emptyList()
+                activity?.runOnUiThread {
+                    if (isAdded && _binding != null) elemeButonuGuncelle()
+                }
+            }
+        }
+
+        binding.btnElemeBaslat.setOnClickListener {
+            val toplamTakim = gruplarMap?.values?.sumOf { it.size } ?: (takimIsimleri?.size ?: 0)
+            val act = activity as? androidx.appcompat.app.AppCompatActivity ?: return@setOnClickListener
+            com.example.sahamatik_lig.util.SecimBulutuYardimcisi.elemeBaslatmaBulutuGoster(
+                activity = act,
+                toplamTakim = toplamTakim,
+                altiliAdaylariGetir = { viewModel.altiliElemeAdaylariniGetir() }
+            ) { hedefTakimSayisi, byeTakimlar ->
+                viewModel.elemeTurunuBaslat(hedefTakimSayisi, byeTakimlar)
+                macAdapter.notifyDataSetChanged()
+                elemeButonuGuncelle()
+            }
+        }
+
+        binding.btnElemeAgaci.setOnClickListener {
+            (activity as? LigDetailActivity)?.elemeSekmesiniAc()
+        }
+
         viewModel.skorYuklendi.observe(viewLifecycleOwner) { yuklendi ->
             if (yuklendi) {
                 macAdapter.notifyDataSetChanged()
-            }
-        }
-    }
-
-    // MacDetailActivity'den döndüğünde skoru güncelle
-    @Deprecated("Deprecated in Java")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == REQUEST_CODE_MAC && resultCode == Activity.RESULT_OK && data != null) {
-            val macId = data.getIntExtra("MAC_ID", -1)
-            val evSkor = data.getIntExtra("EV_SKOR", 0)
-            val depSkor = data.getIntExtra("DEP_SKOR", 0)
-
-            if (macId != -1) {
-                val mac = viewModel.macListesi.find { it.id == macId }
-                if (mac != null) {
-                    viewModel.skorGuncelle(mac, evSkor, depSkor)
-                    macAdapter.notifyDataSetChanged()
-                }
+                elemeButonuGuncelle()
             }
         }
     }

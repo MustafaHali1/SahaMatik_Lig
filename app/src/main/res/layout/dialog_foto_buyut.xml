@@ -12,9 +12,9 @@
     <androidx.cardview.widget.CardView
         android:layout_width="300dp"
         android:layout_height="wrap_content"
-        app:cardBackgroundColor="#F8F6F0"
-        app:cardCornerRadius="24dp"
-        app:cardElevation="12dp">
+        app:cardBackgroundColor="@color/dialogBg"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="8dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -29,8 +29,7 @@
                 android:id="@+id/tvBulutFotoIsim"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Oyuncu Adı"
-                android:textColor="#0F3D2E"
+                android:textColor="@color/dialogTitle"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -39,8 +38,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="@kullaniciadi"
-                android:textColor="#C7A233"
+                android:textColor="@color/accentGold"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -50,14 +48,15 @@
                 android:layout_height="220dp"
                 android:layout_marginTop="16dp"
                 android:layout_marginBottom="20dp"
-                app:cardBackgroundColor="#0F3D2E"
+                app:cardBackgroundColor="@color/ustBarArkaPlan"
                 app:cardCornerRadius="110dp"
-                app:cardElevation="4dp">
+                app:cardElevation="2dp">
 
                 <ImageView
                     android:id="@+id/ivBulutBuyukFoto"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
+                    android:contentDescription="@string/oyuncu_profili_baslik"
                     android:scaleType="centerCrop"
                     android:visibility="gone" />
 
@@ -67,7 +66,7 @@
                     android:layout_height="match_parent"
                     android:gravity="center"
                     android:text="A"
-                    android:textColor="#C7A233"
+                    android:textColor="@color/accentGold"
                     android:textSize="84sp"
                     android:textStyle="bold" />
             </androidx.cardview.widget.CardView>
@@ -78,8 +77,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="44dp"
                 android:background="@drawable/bg_dialog_input"
-                android:text="Kapat"
-                android:textColor="#0F3D2E"
+                android:text="@string/vazgec"
+                android:textAllCaps="false"
+                android:textColor="@color/textDark"
                 android:textSize="14sp"
                 android:textStyle="bold" />
         </LinearLayout>

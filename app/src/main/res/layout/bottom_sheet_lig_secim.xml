@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_oyuncu_kart"
+    android:background="@drawable/bg_alt_pencere"
     android:orientation="vertical"
     android:padding="20dp">
 
@@ -12,19 +12,19 @@
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
         android:layout_marginBottom="16dp"
-        android:background="#DCD7CA" />
+        android:background="@drawable/bg_tutma_cubugu" />
 
     <!-- Başlık -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="16dp"
-        android:text="Turnuva / Lig Formatı Seç"
-        android:textColor="#16201C"
+        android:text="@string/format_sec_baslik"
+        android:textColor="@color/dialogTitle"
         android:textSize="18sp"
         android:textStyle="bold" />
 
-    <!-- Klasik Lig Seçeneği (ID: cardKlasikLig) -->
+    <!-- 1. Klasik Lig Seçeneği (ID: cardKlasikLig) -->
     <LinearLayout
         android:id="@+id/cardKlasikLig"
         android:layout_width="match_parent"
@@ -37,11 +37,10 @@
         android:orientation="horizontal"
         android:padding="16dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text=""
-            android:textSize="26sp" />
+        <View
+            android:layout_width="4dp"
+            android:layout_height="36dp"
+            android:background="@color/accentGold" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -53,8 +52,8 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Klasik Lig"
-                android:textColor="#16201C"
+                android:text="@string/format_klasik_baslik"
+                android:textColor="@color/textDark"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -62,13 +61,19 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Tek puan tablosu. Her takım birbiriyle karşılaşır."
-                android:textColor="#5B6660"
+                android:text="@string/format_klasik_aciklama"
+                android:textColor="@color/textSecondary"
                 android:textSize="12.5sp" />
         </LinearLayout>
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_chevron_right" />
     </LinearLayout>
 
-    <!-- Gruplu Turnuva Seçeneği (ID: cardGrupTurnuva) -->
+    <!-- 2. Gruplu Turnuva Seçeneği (ID: cardGrupTurnuva) -->
     <LinearLayout
         android:id="@+id/cardGrupTurnuva"
         android:layout_width="match_parent"
@@ -81,11 +86,10 @@
         android:orientation="horizontal"
         android:padding="16dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text=""
-            android:textSize="26sp" />
+        <View
+            android:layout_width="4dp"
+            android:layout_height="36dp"
+            android:background="@color/successGreen" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -97,8 +101,8 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Gruplu Turnuva"
-                android:textColor="#16201C"
+                android:text="@string/format_grup_baslik"
+                android:textColor="@color/textDark"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -106,13 +110,19 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Takımlar gruplara ayrılır (A, B Grubu). İlk sıradakiler elemelere geçer."
-                android:textColor="#5B6660"
+                android:text="@string/format_grup_aciklama"
+                android:textColor="@color/textSecondary"
                 android:textSize="12.5sp" />
         </LinearLayout>
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_chevron_right" />
     </LinearLayout>
 
-    <!-- Tekil Maç Seçeneği (ID: cardTekilMac) -->
+    <!-- 3. Tekil Maç Seçeneği (ID: cardTekilMac) -->
     <LinearLayout
         android:id="@+id/cardTekilMac"
         android:layout_width="match_parent"
@@ -124,11 +134,10 @@
         android:orientation="horizontal"
         android:padding="16dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text=""
-            android:textSize="26sp" />
+        <View
+            android:layout_width="4dp"
+            android:layout_height="36dp"
+            android:background="@color/subBlue" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -140,8 +149,8 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Tekil Maç (Halı Saha)"
-                android:textColor="#16201C"
+                android:text="@string/format_tekil_baslik"
+                android:textColor="@color/textDark"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -149,9 +158,15 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Lig olmadan iki takım kur, kadroları gir ve hemen maça başla."
-                android:textColor="#5B6660"
+                android:text="@string/format_tekil_aciklama"
+                android:textColor="@color/textSecondary"
                 android:textSize="12.5sp" />
         </LinearLayout>
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_chevron_right" />
     </LinearLayout>
 </LinearLayout>

@@ -17,6 +17,8 @@ class IstatistiklerFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: LigViewModel by activityViewModels()
+    private var golAtanAcikMi: Boolean = false
+    private var golYiyenAcikMi: Boolean = false
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -31,14 +33,31 @@ class IstatistiklerFragment : Fragment() {
 
         val ligAdi = arguments?.getString(ARG_LIG_ADI) ?: ""
 
+        fun gorunumleriGuncelle() {
+            binding.containerEnCokGolAtan.visibility = if (golAtanAcikMi) View.VISIBLE else View.GONE
+            binding.ivOkGolAtan.rotation = if (golAtanAcikMi) 180f else 0f
+            binding.containerEnCokGolYiyen.visibility = if (golYiyenAcikMi) View.VISIBLE else View.GONE
+            binding.ivOkGolYiyen.rotation = if (golYiyenAcikMi) 180f else 0f
+        }
+        gorunumleriGuncelle()
+
+        binding.headerEnCokGolAtan.setOnClickListener {
+            golAtanAcikMi = !golAtanAcikMi
+            gorunumleriGuncelle()
+        }
+        binding.headerEnCokGolYiyen.setOnClickListener {
+            golYiyenAcikMi = !golYiyenAcikMi
+            gorunumleriGuncelle()
+        }
+
         viewModel.puanDurumu.observe(viewLifecycleOwner) { liste ->
             if (liste.isNullOrEmpty()) return@observe
 
-            // En cok gol atanlar
+            // En çok gol atanlar (tüm takımlar sırayla)
             val enCokGolAtanlar = liste.sortedByDescending { it.atilanGol }
             binding.containerEnCokGolAtan.removeAllViews()
 
-            enCokGolAtanlar.take(5).forEachIndexed { index, takim ->
+            enCokGolAtanlar.forEachIndexed { index, takim ->
                 val satir = ItemIstatistikSatirBinding.inflate(layoutInflater, binding.containerEnCokGolAtan, false)
                 satir.tvSiraNo.text = "${index + 1}"
                 satir.tvTakimAdi.text = takim.takimAdi
@@ -69,11 +88,11 @@ class IstatistiklerFragment : Fragment() {
                 binding.containerEnCokGolAtan.addView(satir.root)
             }
 
-            // En cok gol yiyenler
+            // En çok gol yiyenler (tüm takımlar sırayla)
             val enCokGolYiyenler = liste.sortedByDescending { it.yenilenGol }
             binding.containerEnCokGolYiyen.removeAllViews()
 
-            enCokGolYiyenler.take(5).forEachIndexed { index, takim ->
+            enCokGolYiyenler.forEachIndexed { index, takim ->
                 val satir = ItemIstatistikSatirBinding.inflate(layoutInflater, binding.containerEnCokGolYiyen, false)
                 satir.tvSiraNo.text = "${index + 1}"
                 satir.tvTakimAdi.text = takim.takimAdi

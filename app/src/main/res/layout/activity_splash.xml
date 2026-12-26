@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0F3D2E">
+    android:background="@color/primaryDark"
+    android:padding="24dp">
 
     <LinearLayout
+        android:id="@+id/layoutSplashMerkez"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:gravity="center"
@@ -17,22 +18,35 @@
         app:layout_constraintTop_toTopOf="parent">
 
         <ImageView
-            android:id="@+id/ivSplashBall"
-            android:layout_width="80dp"
-            android:layout_height="80dp"
-            android:contentDescription="Futbol Topu"
-            android:src="@drawable/ic_football" />
+            android:id="@+id/ivSplashLogo"
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/ic_sahamatik_amblem" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Sahamatik"
-            android:textColor="#C7A233"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.2" />
+            android:layout_marginTop="20dp"
+            android:letterSpacing="0.14"
+            android:text="@string/marka_ust_baslik"
+            android:textColor="@color/bgLight"
+            android:textSize="26sp"
+            android:textStyle="bold" />
 
+        <View
+            android:layout_width="36dp"
+            android:layout_height="3dp"
+            android:layout_marginTop="10dp"
+            android:background="@color/accentGold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/marka_alt_baslik"
+            android:textColor="@color/textLight"
+            android:textSize="13sp" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

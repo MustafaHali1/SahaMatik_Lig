@@ -1,0 +1,273 @@
+:root {
+  --bg: #0D1713;
+  --surface: #15241E;
+  --surface-alt: #1C2F27;
+  --border: #263D33;
+  --gold: #D4AF37;
+  --green: #289E64;
+  --text: #EEF3F0;
+  --text-muted: #9EB0A6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.6;
+}
+
+a {
+  color: var(--gold);
+  text-decoration: none;
+}
+
+.kapsayici {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+}
+
+.ust-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.marka {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.marka-rozet {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #0F3D2E;
+  border: 1.5px solid var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold);
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.marka-yazi strong {
+  display: block;
+  font-size: 17px;
+  letter-spacing: 0.04em;
+}
+
+.marka-yazi span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.ust-sag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dil-secici {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.surum-etiket {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--gold);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+[dir="rtl"] .bolum-baslik {
+  border-left: none;
+  border-right: 4px solid var(--gold);
+  padding-left: 0;
+  padding-right: 10px;
+}
+
+[dir="rtl"] .adim-listesi {
+  padding-left: 0;
+  padding-right: 20px;
+}
+
+.kahraman {
+  margin-top: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px 24px;
+}
+
+.kahraman-etiket {
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.kahraman h1 {
+  margin: 8px 0 12px;
+  font-size: clamp(24px, 4vw, 34px);
+  line-height: 1.2;
+}
+
+.kahraman p {
+  margin: 0 0 24px;
+  color: var(--text-muted);
+  max-width: 640px;
+}
+
+.aksiyonlar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.indir-buton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gold);
+  color: #0B2B20;
+  font-weight: 800;
+  font-size: 15px;
+  padding: 14px 28px;
+  border-radius: 12px;
+}
+
+.indir-buton.devre-disi {
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.duyuru-notu {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* Temiz Reklam / Yerel Sponsor Alanı */
+.reklam-alani {
+  margin-top: 20px;
+  background: var(--surface-alt);
+  border: 1px dashed var(--border);
+  border-radius: 14px;
+  padding: 16px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.reklam-etiket {
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.reklam-icerik strong {
+  display: block;
+  font-size: 14.5px;
+  color: var(--text);
+}
+
+.reklam-icerik span {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.reklam-link {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--gold);
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.bolum-baslik {
+  margin: 32px 0 14px;
+  font-size: 18px;
+  border-left: 4px solid var(--gold);
+  padding-left: 10px;
+}
+
+.ozellik-izgara {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.kart {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.kart h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.kart p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.adim-listesi {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--text-muted);
+}
+
+.adim-listesi li {
+  margin-bottom: 8px;
+}
+
+.adim-listesi strong {
+  color: var(--text);
+}
+
+.alt-bilgi {
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.alt-linkler {
+  display: flex;
+  gap: 16px;
+}

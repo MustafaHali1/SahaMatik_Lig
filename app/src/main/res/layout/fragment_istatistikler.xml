@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F3EC">
+    android:background="@color/sayfaArkaPlan">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -12,13 +12,18 @@
         android:paddingTop="18dp"
         android:paddingBottom="30dp">
 
-        <!-- 1. EN ÇOK GOL ATAN BAŞLIĞI -->
+        <!-- 1. EN ÇOK GOL ATAN BAŞLIĞI (Açılır / Kapanır) -->
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:id="@+id/headerEnCokGolAtan"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:paddingVertical="4dp">
 
             <View
                 android:layout_width="4dp"
@@ -26,33 +31,48 @@
                 android:background="#C7A233" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:text="En çok gol atan"
-                android:textColor="#16201C"
+                android:layout_weight="1"
+                android:text="@string/en_cok_gol_atan"
+                android:textColor="@color/textDark"
                 android:textSize="13.5sp"
                 android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/ivOkGolAtan"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_ok_asagi_vektor" />
         </LinearLayout>
 
-        <!-- En Çok Gol Atan Takımlar Kartı -->
+        <!-- En Çok Gol Atan Takımlar Kartı (Yuvarlatılmış Köşeler) -->
         <LinearLayout
             android:id="@+id/containerEnCokGolAtan"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_oyuncu_kart"
+            android:clipToOutline="true"
+            android:divider="?android:attr/listDivider"
             android:orientation="vertical"
-            android:showDividers="middle"
-            android:divider="?android:attr/listDivider" />
+            android:paddingVertical="4dp"
+            android:showDividers="middle" />
 
-        <!-- 2. EN ÇOK GOL YİYEN BAŞLIĞI -->
+        <!-- 2. EN ÇOK GOL YİYEN BAŞLIĞI (Açılır / Kapanır) -->
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:id="@+id/headerEnCokGolYiyen"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="22dp"
             android:layout_marginBottom="10dp"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:paddingVertical="4dp">
 
             <View
                 android:layout_width="4dp"
@@ -60,24 +80,34 @@
                 android:background="#C7A233" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:text="En çok gol yiyen"
-                android:textColor="#16201C"
+                android:layout_weight="1"
+                android:text="@string/en_cok_gol_yiyen"
+                android:textColor="@color/textDark"
                 android:textSize="13.5sp"
                 android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/ivOkGolYiyen"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_ok_asagi_vektor" />
         </LinearLayout>
 
-        <!-- En Çok Gol Yiyen Takımlar Kartı -->
+        <!-- En Çok Gol Yiyen Takımlar Kartı (Yuvarlatılmış Köşeler) -->
         <LinearLayout
             android:id="@+id/containerEnCokGolYiyen"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_oyuncu_kart"
+            android:clipToOutline="true"
+            android:divider="?android:attr/listDivider"
             android:orientation="vertical"
-            android:showDividers="middle"
-            android:divider="?android:attr/listDivider" />
+            android:paddingVertical="4dp"
+            android:showDividers="middle" />
 
     </LinearLayout>
 </ScrollView>

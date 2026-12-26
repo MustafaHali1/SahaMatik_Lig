@@ -58,6 +58,12 @@ dependencies {
     // Firestore (Bulut Veritabanı)
     implementation("com.google.firebase:firebase-firestore-ktx")
 
+    // Firebase Authentication (E-posta şifre sıfırlama ve kimlik oturumu)
+    implementation("com.google.firebase:firebase-auth-ktx")
+
+    // Biyometrik Doğrulama (Parmak izi / Yüz kilidi - cihaz içi 0 TL)
+    implementation("androidx.biometric:biometric:1.1.0")
+
     // İsteğe bağlı Analytics
     implementation("com.google.firebase:firebase-analytics")
 

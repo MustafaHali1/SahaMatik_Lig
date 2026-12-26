@@ -5,15 +5,15 @@
     android:background="@drawable/bg_dialog_card"
     android:elevation="8dp"
     android:orientation="vertical"
-    android:padding="22dp">
+    android:padding="24dp">
 
     <!-- Başlık -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="16dp"
-        android:text="Gruplu Turnuva Oluştur"
-        android:textColor="#0F3D2E"
+        android:text="@string/grup_turnuva_baslik"
+        android:textColor="@color/dialogTitle"
         android:textSize="18sp"
         android:textStyle="bold" />
 
@@ -21,8 +21,8 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Turnuva / Kupa Adı"
-        android:textColor="#16201C"
+        android:text="@string/grup_adi_etiket"
+        android:textColor="@color/textDark"
         android:textSize="12.5sp"
         android:textStyle="bold" />
 
@@ -30,22 +30,22 @@
         android:id="@+id/etTurnuvaAdi"
         android:layout_width="match_parent"
         android:layout_height="46dp"
-        android:layout_marginTop="5dp"
+        android:layout_marginTop="6dp"
         android:layout_marginBottom="12dp"
         android:background="@drawable/bg_dialog_input"
-        android:hint="Örn: Sultanbeyli Kupası"
+        android:hint="@string/grup_adi_ipucu"
         android:inputType="textCapWords"
-        android:paddingHorizontal="12dp"
-        android:textColor="#16201C"
-        android:textColorHint="#8C9E95"
+        android:paddingHorizontal="14dp"
+        android:textColor="@color/textDark"
+        android:textColorHint="@color/ipucuMetin"
         android:textSize="14sp" />
 
     <!-- Grup Sayısı -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Grup Sayısı"
-        android:textColor="#16201C"
+        android:text="@string/grup_sayisi_etiket"
+        android:textColor="@color/textDark"
         android:textSize="12.5sp"
         android:textStyle="bold" />
 
@@ -53,22 +53,22 @@
         android:id="@+id/etGrupSayisi"
         android:layout_width="match_parent"
         android:layout_height="46dp"
-        android:layout_marginTop="5dp"
+        android:layout_marginTop="6dp"
         android:layout_marginBottom="12dp"
         android:background="@drawable/bg_dialog_input"
-        android:hint="Kaç grup olsun? (Örn: 2, 4)"
+        android:hint="@string/grup_sayisi_ipucu"
         android:inputType="number"
-        android:paddingHorizontal="12dp"
-        android:textColor="#16201C"
-        android:textColorHint="#8C9E95"
+        android:paddingHorizontal="14dp"
+        android:textColor="@color/textDark"
+        android:textColorHint="@color/ipucuMetin"
         android:textSize="14sp" />
 
     <!-- Takım İsimleri -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Takım İsimleri (Her satıra bir takım)"
-        android:textColor="#16201C"
+        android:text="@string/grup_takimlar_etiket"
+        android:textColor="@color/textDark"
         android:textSize="12.5sp"
         android:textStyle="bold" />
 
@@ -76,14 +76,14 @@
         android:id="@+id/etTakimlar"
         android:layout_width="match_parent"
         android:layout_height="110dp"
-        android:layout_marginTop="5dp"
+        android:layout_marginTop="6dp"
         android:background="@drawable/bg_dialog_input"
         android:gravity="top|start"
         android:hint="Gedik FC&#10;Alshabab&#10;Yıldızlar..."
         android:inputType="textMultiLine"
         android:padding="12dp"
-        android:textColor="#16201C"
-        android:textColorHint="#8C9E95"
+        android:textColor="@color/textDark"
+        android:textColorHint="@color/ipucuMetin"
         android:textSize="13.5sp" />
 
     <!-- Buton Satırı -->
@@ -94,7 +94,6 @@
         android:gravity="end"
         android:orientation="horizontal">
 
-        <!-- İptal Butonu -->
         <TextView
             android:id="@+id/btnIptal"
             android:layout_width="wrap_content"
@@ -103,13 +102,12 @@
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
-            android:paddingHorizontal="18dp"
-            android:text="İptal"
-            android:textColor="#5B6660"
+            android:paddingHorizontal="16dp"
+            android:text="@string/vazgec"
+            android:textColor="@color/textSecondary"
             android:textSize="14sp"
             android:textStyle="bold" />
 
-        <!-- Oluştur Butonu -->
         <TextView
             android:id="@+id/btnOlustur"
             android:layout_width="wrap_content"
@@ -120,8 +118,8 @@
             android:focusable="true"
             android:gravity="center"
             android:paddingHorizontal="22dp"
-            android:text="Turnuva Başlat"
-            android:textColor="#F5F3EC"
+            android:text="@string/grup_baslat_buton"
+            android:textColor="@color/white"
             android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>

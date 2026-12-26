@@ -1,29 +1,26 @@
 package com.example.sahamatik_lig.view
 
 import android.content.Intent
-import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
-import android.widget.TextView
+import com.example.sahamatik_lig.R
 import com.example.sahamatik_lig.adapter.LigAdapter
-import com.example.sahamatik_lig.adapter.OyuncuAramaAdapter
 import com.example.sahamatik_lig.databinding.ActivityMainBinding
 import com.example.sahamatik_lig.databinding.BottomSheetLigSecimBinding
 import com.example.sahamatik_lig.databinding.DialogAddLeagueBinding
 import com.example.sahamatik_lig.databinding.DialogGrupTurnuvaEkleBinding
 import com.example.sahamatik_lig.databinding.DialogHizliMacOlusturBinding
-import com.example.sahamatik_lig.databinding.DialogOyuncuAraSecBinding
-import com.example.sahamatik_lig.databinding.DialogProfilOlusturBinding
-import com.example.sahamatik_lig.databinding.DialogSilmeOnayiBinding
 import com.example.sahamatik_lig.model.KadroRepository
 import com.example.sahamatik_lig.model.Lig
+import com.example.sahamatik_lig.model.OturumDeposu
 import com.example.sahamatik_lig.model.Oyuncu
 import com.example.sahamatik_lig.util.ImagePickerHelper
 import com.example.sahamatik_lig.util.ProfilFotoHelper
@@ -37,6 +34,13 @@ class MainActivity : AppCompatActivity() {
     private var ligListener: ListenerRegistration? = null
     private lateinit var profilFacePickerHelper: ImagePickerHelper
     private var onFaceFotoSecildiCallback: ((Uri) -> Unit)? = null
+    private var aktifSekme: Int = com.example.sahamatik_lig.util.EkranKenarYardimcisi.SEKME_SANTRA
+
+    companion object {
+        private const val ANAHTAR_AKTIF_SEKME = "AKTIF_SEKME_INDEKS"
+        private const val ETIKET_PROFILIM = "SEKME_PROFILIM"
+        private const val ETIKET_AYARLAR = "SEKME_AYARLAR"
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -95,10 +99,6 @@ class MainActivity : AppCompatActivity() {
             onFaceFotoSecildiCallback?.invoke(uri)
         }
 
-        // Profil Butonu
-        binding.cardUserProfile.setOnClickListener {
-            profilSayfasinaGit()
-        }
         val yerel = KadroRepository.yerelProfilGetir(this)
         if (yerel != null && yerel.profilFotoUri.isNotBlank() && !yerel.profilFotoUri.startsWith("data:image")) {
             try {
@@ -109,53 +109,48 @@ class MainActivity : AppCompatActivity() {
                 }
             } catch (_: Exception) {}
         }
-        profilButonunuGuncelle()
 
-        // İlk açılış kontrolü: Oyuncu profili yoksa oluşturma dialogunu aç
+        // Tüm telefon şekilleri (tam ekran hareket çizgisi, 3 tuşlu alt bar, çentik) için sistem boşlukları
+        com.example.sahamatik_lig.util.EkranKenarYardimcisi.ustVeAltSistemBosluklariniUygula(
+            kokGorunum = binding.anaEkranKok,
+            ustBar = binding.ustAnaBar,
+            altBar = binding.altNavigasyon.altNavigasyonKok
+        )
+
+        // Alt Navigasyon Barı: Santra • Profilim • Ayarlar
+        aktifSekme = savedInstanceState?.getInt(
+            ANAHTAR_AKTIF_SEKME,
+            com.example.sahamatik_lig.util.EkranKenarYardimcisi.SEKME_SANTRA
+        ) ?: com.example.sahamatik_lig.util.EkranKenarYardimcisi.SEKME_SANTRA
+        altNavigasyonuKur()
+
+        // İlk açılış kontrolü: Oyuncu profili yoksa oluşturma/giriş dialogunu aç,
+        // varsa önce parmak izi uygulama kilidini doğrula, ardından bulutla senkronize et
         if (!KadroRepository.yerelProfilVarMi(this)) {
+            ligList.clear()
+            adapter.notifyDataSetChanged()
+            binding.fabAddLeague.visibility = View.GONE
             showProfilOlusturDialog()
-        }
-
-        // KRİTİK NOKTA: Firestore'daki ligleri çek ve ekrana bas
-        ligleriYukle()
-
-        // bu kısım her run edildiğinde olayları siliyor
-        /*
-        // 20 Mock Kullanıcıyı Tek Seferlik Yükle (Tam 2 Kaleci Kuralı)
-        val userPrefs = getSharedPreferences("SahamatikUserPrefs", MODE_PRIVATE)
-        if (!userPrefs.getBoolean("mock_kullanicilar_yuklendi_v2", false)) {
-            com.example.sahamatik_lig.util.MockVeriYukleyici.sahteKullanicilariYukle {
-                userPrefs.edit().putBoolean("mock_kullanicilar_yuklendi_v2", true).apply()
-                runOnUiThread {
-                    Toast.makeText(this, "20 Test Oyuncusu Yüklendi!", Toast.LENGTH_SHORT).show()
-                }
+        } else {
+            com.example.sahamatik_lig.util.BiyometrikYardimcisi.uygulamaAcilisKilidiKontrolEt(this) {
+                com.example.sahamatik_lig.util.HesapGirisYoneticisi.sifreEksikseZorunluBelirlet(
+                    activity = this,
+                    onTamamlandi = { acikSekmeleriYenile() },
+                    onHesapSilindi = {
+                        ligList.clear()
+                        adapter.notifyDataSetChanged()
+                        binding.fabAddLeague.visibility = View.GONE
+                        acikSekmeleriYenile()
+                        showProfilOlusturDialog()
+                    }
+                )
             }
+            // Firestore'daki ligleri gerçek zamanlı dinle ve ekrana yansıt (yalnızca oturum varken)
+            ligleriYukle()
         }
 
-        // Eski Düz ve Sahte İsimleri Temizle
-        if (!userPrefs.getBoolean("eski_duz_isimler_temizlendi", false)) {
-            KadroRepository.eskiDuzIsimleriTemizle {
-                userPrefs.edit().putBoolean("eski_duz_isimler_temizlendi", true).apply()
-            }
-        }
-
-        // =========================================================================================
-        // [TEK SEFERLİK VERİTABANI VE TEST VERİLERİNİ TEMİZLEME KODU - İSTEDİĞİNİZ ZAMAN SİLEBİLİRSİNİZ]
-        // ℹ Bu blok, veritabanındaki önceki testlerden kalan bozuk ligleri ve maçları sıfırlar.
-        //  20 adet sahte (mock) oyuncu KORUNUR ve sıfırdan temiz yüklenir.
-        //  DİLEDİĞİNİZ ZAMAN BU İF BLOĞUNU BURADAN TAMAMEN SİLEBİLİR VEYA KALDIRABİLİRSİNİZ.
-        // =========================================================================================
-        if (!userPrefs.getBoolean("veritabani_temiz_sifirlandi_v1", false)) {
-            KadroRepository.veritabaniniTemizleVeSifirla(this) {
-                userPrefs.edit().putBoolean("veritabani_temiz_sifirlandi_v1", true).apply()
-                runOnUiThread {
-                    Toast.makeText(this, "Veritabanı sıfırlandı, temiz başlangıç yapıldı!", Toast.LENGTH_LONG).show()
-                    ligleriYukle()
-                }
-            }
-        }
-        // =========================================================================================
-        */
+        // Web üzerinden APK kullananlar için yeni sürüm duyurusu kontrolü
+        com.example.sahamatik_lig.util.SurumKontrolYardimcisi.guncellemeyiKontrolEt(this)
 
         // Deep Link Kontrolü (WhatsApp / Paylaşım linkinden gelenler)
         deepLinkKontrolEt(intent)
@@ -166,20 +161,124 @@ class MainActivity : AppCompatActivity() {
         deepLinkKontrolEt(intent)
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(ANAHTAR_AKTIF_SEKME, aktifSekme)
+    }
+
     override fun onResume() {
         super.onResume()
-        profilButonunuGuncelle()
+        acikSekmeleriYenile()
+    }
+
+    /**
+     * Özel alt menü geçişlerini (`Santra • Profilim • Ayarlar`) ve sistem geri tuşu davranışını bağlar.
+     */
+    private fun altNavigasyonuKur() {
+        sekmeyiGoster(aktifSekme)
+
+        binding.altNavigasyon.sekmeSantra.setOnClickListener {
+            if (aktifSekme != com.example.sahamatik_lig.util.EkranKenarYardimcisi.SEKME_SANTRA) {
+                sekmeyiGoster(com.example.sahamatik_lig.util.EkranKenarYardimcisi.SEKME_SANTRA)
+            }
+        }
+        binding.altNavigasyon.sekmeProfilim.setOnClickListener {
+            if (aktifSekme != com.example.sahamatik_lig.util.EkranKenarYardimcisi.SEKME_PROFILIM) {
+                sekmeyiGoster(com.example.sahamatik_lig.util.EkranKenarYardimcisi.SEKME_PROFILIM)
+            }
+        }
+        binding.altNavigasyon.sekmeAyarlar.setOnClickListener {
+            if (aktifSekme != com.example.sahamatik_lig.util.EkranKenarYardimcisi.SEKME_AYARLAR) {
+                sekmeyiGoster(com.example.sahamatik_lig.util.EkranKenarYardimcisi.SEKME_AYARLAR)
+            }
+        }
+
+        // Profilim veya Ayarlar sekmesindeyken Geri tuşuna basıldığında uygulamadan çıkmak yerine Santra'ya döner
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (aktifSekme != com.example.sahamatik_lig.util.EkranKenarYardimcisi.SEKME_SANTRA) {
+                    sekmeyiGoster(com.example.sahamatik_lig.util.EkranKenarYardimcisi.SEKME_SANTRA)
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        })
+    }
+
+    /**
+     * Seçilen alt menü sekmesine göre üst başlığı, aktif sekme çizgisini ve içerik katmanını günceller.
+     */
+    private fun sekmeyiGoster(sekme: Int) {
+        aktifSekme = sekme
+        com.example.sahamatik_lig.util.EkranKenarYardimcisi.altSekmeGorunumunuGuncelle(
+            altBarBinding = binding.altNavigasyon,
+            seciliSekme = sekme
+        )
+
+        val profilFrag = supportFragmentManager.findFragmentByTag(ETIKET_PROFILIM)
+        val ayarlarFrag = supportFragmentManager.findFragmentByTag(ETIKET_AYARLAR)
+
+        when (sekme) {
+            com.example.sahamatik_lig.util.EkranKenarYardimcisi.SEKME_SANTRA -> {
+                binding.tvUstAnaBaslik.text = getString(R.string.ana_liglerim_baslik)
+                binding.kapsayiciAnaEkran.visibility = View.VISIBLE
+                binding.kapsayiciAltSekmeFragment.visibility = View.GONE
+            }
+            com.example.sahamatik_lig.util.EkranKenarYardimcisi.SEKME_PROFILIM -> {
+                binding.tvUstAnaBaslik.text = getString(R.string.sekme_profilim)
+                binding.kapsayiciAnaEkran.visibility = View.GONE
+                binding.kapsayiciAltSekmeFragment.visibility = View.VISIBLE
+
+                val islem = supportFragmentManager.beginTransaction()
+                ayarlarFrag?.let { islem.hide(it) }
+                if (profilFrag == null) {
+                    islem.add(R.id.kapsayiciAltSekmeFragment, ProfilimFragment(), ETIKET_PROFILIM)
+                } else {
+                    islem.show(profilFrag)
+                }
+                islem.commitNowAllowingStateLoss()
+            }
+            com.example.sahamatik_lig.util.EkranKenarYardimcisi.SEKME_AYARLAR -> {
+                binding.tvUstAnaBaslik.text = getString(R.string.ayarlar_baslik)
+                binding.kapsayiciAnaEkran.visibility = View.GONE
+                binding.kapsayiciAltSekmeFragment.visibility = View.VISIBLE
+
+                val islem = supportFragmentManager.beginTransaction()
+                profilFrag?.let { islem.hide(it) }
+                if (ayarlarFrag == null) {
+                    islem.add(R.id.kapsayiciAltSekmeFragment, AyarlarFragment(), ETIKET_AYARLAR)
+                } else {
+                    islem.show(ayarlarFrag)
+                }
+                islem.commitNowAllowingStateLoss()
+            }
+        }
+    }
+
+    /**
+     * Oturum açıldığında, silindiğinde veya ekrana dönüldüğünde açık sekmelerin verisini yeniler.
+     */
+    private fun acikSekmeleriYenile() {
+        (supportFragmentManager.findFragmentByTag(ETIKET_PROFILIM) as? ProfilimFragment)?.ekraniYenile()
+        (supportFragmentManager.findFragmentByTag(ETIKET_AYARLAR) as? AyarlarFragment)?.ekraniYenile()
     }
 
     private fun ligleriYukle() {
+        ligListener?.remove()
         ligListener = KadroRepository.ligleriCanliDinle(
             onUpdate = { gelenLigler ->
-                val aktifLigler = gelenLigler.filter { lig ->
-                    !KadroRepository.ayrilinanLigMi(this@MainActivity, lig.name)
+                KadroRepository.kullanicininLigleriniFiltrele(this@MainActivity, gelenLigler) { aktifLigler ->
+                    runOnUiThread {
+                        if (isFinishing || isDestroyed) return@runOnUiThread
+                        ligList.clear()
+                        ligList.addAll(aktifLigler)
+                        adapter.notifyDataSetChanged()
+                        val bosMu = ligList.isEmpty()
+                        binding.layoutBosDurum.visibility = if (bosMu) View.VISIBLE else View.GONE
+                        binding.recyclerView.visibility = if (bosMu) View.GONE else View.VISIBLE
+                    }
                 }
-                ligList.clear()
-                ligList.addAll(aktifLigler)
-                adapter.notifyDataSetChanged()
             },
             onError = { e ->
                 Toast.makeText(this, "Ligler yüklenemedi: ${e.message}", Toast.LENGTH_SHORT).show()
@@ -191,6 +290,7 @@ class MainActivity : AppCompatActivity() {
         val dialog = BottomSheetDialog(this)
         val sheetBinding = BottomSheetLigSecimBinding.inflate(layoutInflater)
         dialog.setContentView(sheetBinding.root)
+        com.example.sahamatik_lig.util.EkranKenarYardimcisi.altPencereBoslugunuUygula(sheetBinding.root)
 
         sheetBinding.cardKlasikLig.setOnClickListener {
             dialog.dismiss()
@@ -385,7 +485,9 @@ class MainActivity : AppCompatActivity() {
             takimlar = listOf(takim1, takim2),
             formatTipi = "TEKIL_MAC",
             olusturulmaTarihi = System.currentTimeMillis(),
-            olusturanId = KadroRepository.cihazIdAl(this)
+            olusturanId = KadroRepository.cihazIdAl(this),
+            olusturanKullaniciAdi = OturumDeposu.yerelOyuncuGetir(this)?.username ?: "",
+            olusturanUid = com.example.sahamatik_lig.util.FirebaseAuthYardimcisi.aktifUidAl()
         )
 
         KadroRepository.ligKaydet(
@@ -501,7 +603,9 @@ class MainActivity : AppCompatActivity() {
                 takimlar = takimListesi,
                 formatTipi = "GRUP",
                 gruplarMap = gruplar,
-                olusturanId = KadroRepository.cihazIdAl(this)
+                olusturanId = KadroRepository.cihazIdAl(this),
+                olusturanKullaniciAdi = OturumDeposu.yerelOyuncuGetir(this)?.username ?: "",
+                olusturanUid = com.example.sahamatik_lig.util.FirebaseAuthYardimcisi.aktifUidAl()
             )
 
             KadroRepository.ligKaydet(yeniLig)
@@ -567,7 +671,7 @@ class MainActivity : AppCompatActivity() {
 
                     for (i in 1..teamCount) {
                         val editText = EditText(this).apply {
-                            hint = "$i. Takım Adı"
+                            hint = getString(com.example.sahamatik_lig.R.string.takim_adi_ipucu_numarali, i)
                             setSingleLine()
                             setBackgroundResource(com.example.sahamatik_lig.R.drawable.bg_dialog_input)
                             setPadding(32, 24, 32, 24)
@@ -588,12 +692,12 @@ class MainActivity : AppCompatActivity() {
 
                     dialogBinding.layoutStep1.visibility = View.GONE
                     dialogBinding.layoutStep2.visibility = View.VISIBLE
-                    dialogBinding.tvDialogTitle.text = " Takım İsimlerini Gir (2/2)"
-                    dialogBinding.btnDevam.text = "Kura Çek & Başlat"
+                    dialogBinding.tvDialogTitle.text = getString(com.example.sahamatik_lig.R.string.takim_isimleri_gir_baslik)
+                    dialogBinding.btnDevam.text = getString(com.example.sahamatik_lig.R.string.kura_cek_baslat)
                     currentStep = 2
 
                 } else {
-                    Toast.makeText(this, "Lütfen tüm alanları doldurun!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, getString(com.example.sahamatik_lig.R.string.tum_alanlari_doldur_uyari), Toast.LENGTH_SHORT).show()
                 }
 
             } else if (currentStep == 2) {
@@ -616,7 +720,10 @@ class MainActivity : AppCompatActivity() {
                         takimsayisi = teamNames.size,
                         takimlar = teamNames,
                         formatTipi = "KLASIK",
-                        olusturanId = KadroRepository.cihazIdAl(this)
+                        olusturanId = KadroRepository.cihazIdAl(this),
+                        olusturanKullaniciAdi = OturumDeposu.yerelOyuncuGetir(this)?.username ?: "",
+                        olusturanUid = com.example.sahamatik_lig.util.FirebaseAuthYardimcisi.aktifUidAl(),
+                        elemeAktifMi = dialogBinding.cbLigSonuEleme.isChecked
                     )
 
                     // Firestore'a kaydet
@@ -654,438 +761,111 @@ class MainActivity : AppCompatActivity() {
         dialog.show()
     }
 
-    // Ligi silme / ayrılma dialogu - Kurucu vs Katılımcı Ayrımı
+    // Ligi silme / ayrılma dialogu - Kurucu (İkili Onay) vs Katılımcı (Tekli Onay) Ayrımı
     private fun showLigSilDialog(lig: Lig) {
-        val currentCihazId = KadroRepository.cihazIdAl(this)
-        val isKurucu = lig.olusturanId.isEmpty() || lig.olusturanId == currentCihazId
+        val isKurucu = com.example.sahamatik_lig.util.YetkiKontrolu.ligYoneticisiMi(this, lig)
 
         if (isKurucu) {
-            val dialogBinding = DialogSilmeOnayiBinding.inflate(layoutInflater)
-            val dialog = AlertDialog.Builder(this)
-                .setView(dialogBinding.root)
-                .create()
-
-            dialogBinding.tvSilmeBaslik.text = " Ligi / Maçı Sil (Kurucu)"
-            dialogBinding.tvSilmeAciklama.text =
-                "Bu organizasyonu kuran sizsiniz.\n'${lig.name}' silindiğinde tüm takımlar ve oyuncular için Firebase'den tamamen kaldırılacaktır.\n\nBu işlem geri alınamaz!"
-
-            dialogBinding.btnSilOnay.text = "Tamamen Sil"
-            dialogBinding.btnSilOnay.setOnClickListener {
-                dialog.dismiss()
-                KadroRepository.ligSil(
-                    lig.name,
-                    onSuccess = {
-                        if (!isFinishing && !isDestroyed) {
-                            Toast.makeText(this, "${lig.name} Firebase'den silindi ", Toast.LENGTH_SHORT).show()
+            com.example.sahamatik_lig.util.OnayBulutuYardimcisi.ikiliOnayGoster(
+                baglam = this,
+                ilkBaslik = getString(com.example.sahamatik_lig.R.string.org_sil_ilk_baslik),
+                ilkAciklama = getString(com.example.sahamatik_lig.R.string.org_sil_ilk_aciklama, lig.name),
+                sonBaslik = getString(com.example.sahamatik_lig.R.string.org_sil_son_baslik),
+                sonAciklama = getString(com.example.sahamatik_lig.R.string.org_sil_son_aciklama, lig.name),
+                sonOnayMetni = getString(com.example.sahamatik_lig.R.string.org_sil_son_buton),
+                onKesinOnaylandi = {
+                    KadroRepository.ligSil(
+                        lig.name,
+                        onSuccess = {
+                            if (!isFinishing && !isDestroyed) {
+                                Toast.makeText(
+                                    this,
+                                    getString(com.example.sahamatik_lig.R.string.org_silindi_mesaj, lig.name),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        },
+                        onError = { e ->
+                            if (!isFinishing && !isDestroyed) {
+                                Toast.makeText(this, e.message ?: "", Toast.LENGTH_SHORT).show()
+                            }
                         }
-                    },
-                    onError = { e ->
-                        if (!isFinishing && !isDestroyed) {
-                            Toast.makeText(this, "Silme başarısız: ${e.message}", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                )
-            }
-
-            dialogBinding.btnSilIptal.setOnClickListener {
-                dialog.dismiss()
-            }
-
-            dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-            dialog.show()
+                    )
+                }
+            )
         } else {
             showLigdenAyrilDialog(lig)
         }
     }
 
     private fun showLigdenAyrilDialog(lig: Lig) {
-        val dialogBinding = DialogSilmeOnayiBinding.inflate(layoutInflater)
-        val dialog = AlertDialog.Builder(this)
-            .setView(dialogBinding.root)
-            .create()
+        com.example.sahamatik_lig.util.OnayBulutuYardimcisi.tekliOnayGoster(
+            baglam = this,
+            baslik = getString(com.example.sahamatik_lig.R.string.org_ayril_baslik),
+            aciklama = getString(com.example.sahamatik_lig.R.string.org_ayril_aciklama),
+            onayMetni = getString(com.example.sahamatik_lig.R.string.org_ayril_baslik),
+            tehlikeliIslemMi = true,
+            onOnaylandi = {
+                val yerel = KadroRepository.yerelProfilGetir(this)
+                val username = yerel?.username ?: ""
 
-        dialogBinding.tvSilmeBaslik.text = " Kadrodan / Maçtan Ayrıl"
-        dialogBinding.tvSilmeAciklama.text =
-            "Bu organizasyonu siz kurmadınız.\n\nAyrıldığınızda maç Firebase'den SİLİNMEZ. Sadece kadrodaki yeriniz boşalır ve maç sizin ana ekranınızdan kaldırılır.\n\n(Kariyer istatistikleriniz profilinizde kalmaya devam eder)"
-
-        dialogBinding.btnSilOnay.text = "Ayrıl"
-        dialogBinding.btnSilOnay.setOnClickListener {
-            dialog.dismiss()
-            val yerel = KadroRepository.yerelProfilGetir(this)
-            val username = yerel?.username ?: ""
-
-            KadroRepository.ligdenAyril(
-                context = this,
-                ligAdi = lig.name,
-                username = username,
-                onSuccess = {
-                    if (!isFinishing && !isDestroyed) {
-                        Toast.makeText(this, "${lig.name} kadrosundan ayrıldınız ", Toast.LENGTH_SHORT).show()
-                        ligleriYukle()
+                KadroRepository.ligdenAyril(
+                    context = this,
+                    ligAdi = lig.name,
+                    username = username,
+                    onSuccess = {
+                        if (!isFinishing && !isDestroyed) {
+                            Toast.makeText(
+                                this,
+                                getString(com.example.sahamatik_lig.R.string.org_ayrildiniz_mesaj, lig.name),
+                                Toast.LENGTH_SHORT
+                            ).show()
+                            ligleriYukle()
+                        }
+                    },
+                    onError = { e ->
+                        if (!isFinishing && !isDestroyed) {
+                            Toast.makeText(this, e.message ?: "", Toast.LENGTH_SHORT).show()
+                        }
                     }
-                },
-                onError = { e ->
-                    if (!isFinishing && !isDestroyed) {
-                        Toast.makeText(this, "Ayrılma işlemi başarısız: ${e.message}", Toast.LENGTH_SHORT).show()
-                    }
-                }
-            )
-        }
-
-        dialogBinding.btnSilIptal.setOnClickListener {
-            dialog.dismiss()
-        }
-
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dialog.show()
+                )
+            }
+        )
     }
 
     // ─── KULLANICI PROFİLİ VE ONBOARDING ──────────────────────────────────────
 
-    private fun profilButonunuGuncelle() {
-        val yerel = KadroRepository.yerelProfilGetir(this)
-        if (yerel != null && yerel.isim.isNotEmpty()) {
-            val bmp = ProfilFotoHelper.gorselYukle(this, yerel.profilFotoUri)
-            if (bmp != null) {
-                binding.ivHeaderUserFoto.visibility = View.VISIBLE
-                binding.ivHeaderUserFoto.setImageBitmap(bmp)
-                binding.tvHeaderUserHarf.visibility = View.GONE
-            } else {
-                binding.ivHeaderUserFoto.visibility = View.GONE
-                binding.tvHeaderUserHarf.visibility = View.VISIBLE
-                val harf = yerel.isim.trim().take(1).uppercase()
-                binding.tvHeaderUserHarf.text = harf
-            }
-        } else {
-            binding.ivHeaderUserFoto.visibility = View.GONE
-            binding.tvHeaderUserHarf.visibility = View.VISIBLE
-            binding.tvHeaderUserHarf.text = ""
-        }
-    }
-
-    private fun profilSayfasinaGit() {
-        val yerel = KadroRepository.yerelProfilGetir(this)
-        if (yerel != null && yerel.username.isNotEmpty()) {
-            KadroRepository.oyuncuProfiliGetir(yerel.username) { profil ->
-                val hedefOyuncu = profil ?: yerel
-                val intent = Intent(this, OyuncuDetailActivity::class.java).apply {
-                    putExtra("OYUNCU", hedefOyuncu)
-                }
-                startActivity(intent)
-            }
-        } else {
-            showProfilOlusturDialog()
-        }
+    /**
+     * Alt sekmelerden (`Profilim` veya `Ayarlar`) giriş / kayıt penceresinin açılmasını sağlar.
+     */
+    fun profilOlusturmaPenceresiniAc() {
+        showProfilOlusturDialog()
     }
 
     private fun showProfilOlusturDialog() {
-        val dialogBinding = DialogProfilOlusturBinding.inflate(layoutInflater)
-        val dialog = AlertDialog.Builder(this)
-            .setView(dialogBinding.root)
-            .setCancelable(false)
-            .create()
-
-        // Kamera simgesi dönsün
-        val rotateCameraAnim = android.view.animation.RotateAnimation(
-            0f, 360f,
-            android.view.animation.Animation.RELATIVE_TO_SELF, 0.5f,
-            android.view.animation.Animation.RELATIVE_TO_SELF, 0.5f
-        ).apply {
-            duration = 2500
-            repeatCount = android.view.animation.Animation.INFINITE
-            interpolator = android.view.animation.LinearInterpolator()
-        }
-        dialogBinding.ivProfilKameraIkon.startAnimation(rotateCameraAnim)
-
-        var secilenMevki = "Forvet"
-
-        // Mevki seçim fonksiyonu
-        fun mevkiSec(mevki: String) {
-            val temizMevki = when (mevki.trim().lowercase()) {
-                "kaleci" -> "Kaleci"
-                "defans" -> "Defans"
-                "orta saha", "ortasaha" -> "Orta Saha"
-                else -> "Forvet"
+        com.example.sahamatik_lig.util.HesapGirisYoneticisi.profilVeyaGirisDialogGoster(
+            activity = this,
+            facePickerHelper = profilFacePickerHelper,
+            onFotoCallbackAta = { cb -> onFaceFotoSecildiCallback = cb },
+            onBasarili = {
+                binding.fabAddLeague.visibility = View.VISIBLE
+                ligleriYukle()
+                acikSekmeleriYenile()
             }
-            secilenMevki = temizMevki
-            val seciliBg = com.example.sahamatik_lig.R.drawable.bg_mevki_secili
-            val pasifBg = com.example.sahamatik_lig.R.drawable.bg_dialog_input
-
-            val butonlar = listOf(
-                dialogBinding.btnMevkiKaleci to "Kaleci",
-                dialogBinding.btnMevkiDefans to "Defans",
-                dialogBinding.btnMevkiOrtaSaha to "Orta Saha",
-                dialogBinding.btnMevkiForvet to "Forvet"
-            )
-
-            for ((btn, ad) in butonlar) {
-                val seciliMi = temizMevki == ad
-                btn.backgroundTintList = null
-                btn.setBackgroundResource(if (seciliMi) seciliBg else pasifBg)
-                btn.setTextColor(Color.parseColor(if (seciliMi) "#FFFFFF" else "#5B6660"))
-            }
-        }
-
-        dialogBinding.btnMevkiKaleci.setOnClickListener { mevkiSec("Kaleci") }
-        dialogBinding.btnMevkiDefans.setOnClickListener { mevkiSec("Defans") }
-        dialogBinding.btnMevkiOrtaSaha.setOnClickListener { mevkiSec("Orta Saha") }
-        dialogBinding.btnMevkiForvet.setOnClickListener { mevkiSec("Forvet") }
-
-        // Mevcut profil varsa doldur
-        val mevcut = KadroRepository.yerelProfilGetir(this)
-        var secilenProfilFotoUri = mevcut?.profilFotoUri ?: ""
-
-        if (secilenProfilFotoUri.isNotBlank()) {
-            val bmp = ProfilFotoHelper.gorselYukle(this, secilenProfilFotoUri)
-            if (bmp != null) {
-                dialogBinding.ivProfilFoto.visibility = View.VISIBLE
-                dialogBinding.ivProfilFoto.setImageBitmap(bmp)
-                dialogBinding.tvProfilHarf.visibility = View.GONE
-            }
-        }
-
-        onFaceFotoSecildiCallback = { uri ->
-            val base64 = ProfilFotoHelper.uriToBase64(this, uri) ?: uri.toString()
-            secilenProfilFotoUri = base64
-            val bmp = ProfilFotoHelper.gorselYukle(this, base64)
-            if (bmp != null) {
-                dialogBinding.ivProfilFoto.visibility = View.VISIBLE
-                dialogBinding.ivProfilFoto.setImageBitmap(bmp)
-                dialogBinding.tvProfilHarf.visibility = View.GONE
-            }
-        }
-
-        dialogBinding.containerProfilFotoSec.setOnClickListener {
-            profilFacePickerHelper.pickFaceImage()
-        }
-
-        if (mevcut != null) {
-            dialogBinding.etProfilIsim.setText(mevcut.isim)
-            dialogBinding.etProfilUsername.setText(mevcut.username)
-            dialogBinding.etProfilFormaNo.setText(mevcut.formaNo.toString())
-            mevkiSec(mevcut.mevki)
-            if (mevcut.isim.isNotEmpty() && secilenProfilFotoUri.isEmpty()) {
-                dialogBinding.tvProfilHarf.text = mevcut.isim.take(1).uppercase()
-            }
-        } else {
-            mevkiSec("Forvet")
-        }
-
-        val handler = android.os.Handler(android.os.Looper.getMainLooper())
-        var checkRunnable: Runnable? = null
-
-        fun usernameKontrolEt(raw: String) {
-            val clean = raw.removePrefix("@").lowercase().trim()
-            if (clean.isEmpty()) {
-                dialogBinding.tvUsernameDurumUyari.visibility = View.GONE
-                dialogBinding.layoutUsernameOneriler.visibility = View.GONE
-                dialogBinding.containerOneriChipleri.removeAllViews()
-                dialogBinding.btnProfilKaydet.alpha = 0.5f
-                return
-            }
-
-            // Mevcut kullanıcının kendi kullanıcı adıysa geçerli
-            if (mevcut != null && clean == mevcut.username.removePrefix("@").lowercase().trim()) {
-                dialogBinding.tvUsernameDurumUyari.visibility = View.GONE
-                dialogBinding.layoutUsernameOneriler.visibility = View.GONE
-                dialogBinding.containerOneriChipleri.removeAllViews()
-                dialogBinding.btnProfilKaydet.alpha = 1.0f
-                return
-            }
-
-            KadroRepository.usernameMusaitMi(clean) { musait ->
-                runOnUiThread {
-                    if (musait) {
-                        dialogBinding.tvUsernameDurumUyari.visibility = View.GONE
-                        dialogBinding.layoutUsernameOneriler.visibility = View.GONE
-                        dialogBinding.containerOneriChipleri.removeAllViews()
-                        dialogBinding.btnProfilKaydet.alpha = 1.0f
-                    } else {
-                        dialogBinding.tvUsernameDurumUyari.visibility = View.VISIBLE
-                        dialogBinding.tvUsernameDurumUyari.text = "@$clean kullanıcı adı alınmış!"
-                        dialogBinding.layoutUsernameOneriler.visibility = View.VISIBLE
-                        dialogBinding.btnProfilKaydet.alpha = 0.5f
-
-                        KadroRepository.usernameOnerileriUret(clean) { oneriler ->
-                            runOnUiThread {
-                                dialogBinding.containerOneriChipleri.removeAllViews()
-                                for (oneri in oneriler) {
-                                    val chip = TextView(this).apply {
-                                        text = oneri
-                                        setTextColor(Color.parseColor("#0F3D2E"))
-                                        setBackgroundResource(com.example.sahamatik_lig.R.drawable.bg_dialog_input)
-                                        setPadding(24, 12, 24, 12)
-                                        val lp = LinearLayout.LayoutParams(
-                                            LinearLayout.LayoutParams.WRAP_CONTENT,
-                                            LinearLayout.LayoutParams.WRAP_CONTENT
-                                        ).apply {
-                                            marginEnd = 12
-                                        }
-                                        layoutParams = lp
-                                        textSize = 12f
-                                        typeface = android.graphics.Typeface.DEFAULT_BOLD
-                                        setOnClickListener {
-                                            dialogBinding.etProfilUsername.setText(oneri)
-                                            dialogBinding.etProfilUsername.setSelection(oneri.length)
-                                        }
-                                    }
-                                    dialogBinding.containerOneriChipleri.addView(chip)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        dialogBinding.etProfilUsername.addTextChangedListener(object : android.text.TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
-                checkRunnable?.let { handler.removeCallbacks(it) }
-                checkRunnable = Runnable {
-                    usernameKontrolEt(s?.toString() ?: "")
-                }
-                handler.postDelayed(checkRunnable!!, 350)
-            }
-            override fun afterTextChanged(s: android.text.Editable?) {}
-        })
-
-        dialogBinding.etProfilIsim.addTextChangedListener(object : android.text.TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
-                val isim = s?.toString()?.trim() ?: ""
-                if (isim.isNotEmpty()) {
-                    dialogBinding.tvProfilHarf.text = isim.take(1).uppercase()
-                } else {
-                    dialogBinding.tvProfilHarf.text = ""
-                }
-                if (dialogBinding.etProfilUsername.text.isNullOrEmpty() && isim.isNotEmpty()) {
-                    val otoUsername = "@${isim.lowercase().replace(" ", "")}"
-                    dialogBinding.etProfilUsername.setText(otoUsername)
-                }
-            }
-            override fun afterTextChanged(s: android.text.Editable?) {}
-        })
-
-        dialogBinding.btnProfilKaydet.setOnClickListener {
-            val isim = dialogBinding.etProfilIsim.text.toString().trim()
-            var rawUsername = dialogBinding.etProfilUsername.text.toString().trim().lowercase().replace(" ", "")
-            val formaNo = dialogBinding.etProfilFormaNo.text.toString().trim().toIntOrNull() ?: 10
-
-            if (isim.isEmpty()) {
-                Toast.makeText(this, "Lütfen adınızı ve soyadınızı girin", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            if (rawUsername.isEmpty()) {
-                rawUsername = "@${isim.lowercase().replace(" ", "")}"
-            } else if (!rawUsername.startsWith("@")) {
-                rawUsername = "@$rawUsername"
-            }
-
-            val clean = rawUsername.removePrefix("@")
-            val kendiKullaniciAdi = mevcut != null && clean == mevcut.username.removePrefix("@").lowercase().trim()
-
-            fun kaydetVeKapat() {
-                val yeniOyuncu = Oyuncu(
-                    isim = isim,
-                    username = rawUsername,
-                    mevki = secilenMevki,
-                    formaNo = formaNo,
-                    profilFotoUri = secilenProfilFotoUri
-                )
-
-                // 1. Cihaza (SharedPreferences) kaydet
-                KadroRepository.yerelProfilKaydet(this, rawUsername, isim, secilenMevki, formaNo, profilFotoUri = secilenProfilFotoUri)
-
-                // 2. Firestore oyuncuProfilleri koleksiyonuna kaydet
-                KadroRepository.oyuncuProfiliKaydet(yeniOyuncu)
-
-                // 3. UI güncelle
-                profilButonunuGuncelle()
-                dialog.dismiss()
-
-                Toast.makeText(this, "Hoş geldin $isim! Profilin oluşturuldu", Toast.LENGTH_SHORT).show()
-            }
-
-            if (kendiKullaniciAdi) {
-                kaydetVeKapat()
-            } else {
-                KadroRepository.usernameMusaitMi(clean) { musait ->
-                    runOnUiThread {
-                        if (musait) {
-                            kaydetVeKapat()
-                        } else {
-                            Toast.makeText(this, "Bu kullanıcı adı alınmış! Lütfen listeden önerilen bir adı seçin.", Toast.LENGTH_SHORT).show()
-                            usernameKontrolEt(rawUsername)
-                        }
-                    }
-                }
-            }
-        }
-
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dialog.show()
+        )
     }
 
-    // ─── INSTAGRAM TARZI OYUNCU ARA VE SEÇ DİYALOĞU ───────────────────────────
+    // ─── OYUNCU ARA VE SEÇ DİYALOĞU (ORTAK YARDIMCIYA YÖNLENDİRME) ──────────
 
     private fun showOyuncuAraSecDialog(
         haricTutulanUsernameler: Set<String> = emptySet(),
         onSecildi: (Oyuncu) -> Unit
     ) {
-        val dialogBinding = DialogOyuncuAraSecBinding.inflate(layoutInflater)
-        val dialog = AlertDialog.Builder(this)
-            .setView(dialogBinding.root)
-            .create()
-
-        val aramaAdapter = OyuncuAramaAdapter(emptyList()) { secilenOyuncu ->
-            onSecildi(secilenOyuncu)
-            dialog.dismiss()
-        }
-        dialogBinding.rvAramaSonuclari.layoutManager = LinearLayoutManager(this)
-        dialogBinding.rvAramaSonuclari.adapter = aramaAdapter
-
-        val listeyiFiltreleVeGoster = { liste: List<Oyuncu> ->
-            val temiz = if (haricTutulanUsernameler.isNotEmpty()) {
-                liste.filter {
-                    val clean = it.username.removePrefix("@").lowercase().trim()
-                    !haricTutulanUsernameler.contains(clean)
-                }
-            } else liste
-            runOnUiThread {
-                aramaAdapter.listeyiGuncelle(temiz)
-                dialogBinding.tvAramaBosSonuc.visibility = if (temiz.isEmpty()) View.VISIBLE else View.GONE
-            }
-        }
-
-        // İlk açılışta tüm hazır profilleri listele
-        KadroRepository.oyuncuAra("") { liste ->
-            listeyiFiltreleVeGoster(liste)
-        }
-
-        dialogBinding.etOyuncuAramaInput.addTextChangedListener(object : android.text.TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
-                val q = s?.toString()?.trim() ?: ""
-                dialogBinding.btnAramaTemizle.visibility = if (q.isNotEmpty()) View.VISIBLE else View.GONE
-                KadroRepository.oyuncuAra(q) { filtreli ->
-                    listeyiFiltreleVeGoster(filtreli)
-                }
-            }
-            override fun afterTextChanged(s: android.text.Editable?) {}
-        })
-
-        dialogBinding.btnAramaTemizle.setOnClickListener {
-            dialogBinding.etOyuncuAramaInput.setText("")
-        }
-
-        dialogBinding.btnAramaKapat.setOnClickListener {
-            dialog.dismiss()
-        }
-
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dialog.show()
+        com.example.sahamatik_lig.util.OyuncuSecimDialogYardimcisi.goster(
+            activity = this,
+            haricTutulanUsernameler = haricTutulanUsernameler,
+            onSecildi = onSecildi
+        )
     }
 
     // ─── DEEP LINK İLE KATILMA KONTROLÜ ───────────────────────────────────────
@@ -1108,10 +888,13 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        AlertDialog.Builder(this)
-            .setTitle(" Kadroya Katıl")
-            .setMessage("'$ligAdi' ligi kapsamında '$takimAdi' takımına katılmak istiyor musun?\n\nOyuncu: ${yerel.isim} (${yerel.username})\nMevki: ${yerel.mevki}")
-            .setPositiveButton("Katıl") { _, _ ->
+        com.example.sahamatik_lig.util.OnayBulutuYardimcisi.tekliOnayGoster(
+            baglam = this,
+            baslik = "Kadroya Katıl",
+            aciklama = "'$ligAdi' organizasyonunda '$takimAdi' takımına katılmak istiyor musun?\n\nOyuncu: ${yerel.isim} (${yerel.username})\nMevki: ${yerel.mevki}",
+            onayMetni = "Katıl",
+            tehlikeliIslemMi = false,
+            onOnaylandi = {
                 KadroRepository.takimaOyuncuEkleKontrollu(
                     ligAdi = ligAdi,
                     takimAdi = takimAdi,
@@ -1128,8 +911,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 )
             }
-            .setNegativeButton("Vazgeç", null)
-            .show()
+        )
     }
 
     override fun onDestroy() {

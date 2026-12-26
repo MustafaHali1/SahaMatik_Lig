@@ -24,7 +24,7 @@
         android:layout_marginTop="16dp"
         android:letterSpacing="0.1"
         android:text="GOL!"
-        android:textColor="#C7A233"
+        android:textColor="@color/accentGold"
         android:textSize="32sp"
         android:textStyle="bold" />
 
@@ -35,7 +35,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
         android:text="Oyuncu"
-        android:textColor="#F5F3EC"
+        android:textColor="@color/dialogTitle"
         android:textSize="17sp"
         android:textStyle="bold" />
 
@@ -46,7 +46,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:text="1 - 0"
-        android:textColor="#8CAA9A"
+        android:textColor="@color/dialogText"
         android:textSize="15sp" />
 
 </LinearLayout>

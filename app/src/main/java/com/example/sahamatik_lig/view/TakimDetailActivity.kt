@@ -1,6 +1,6 @@
 package com.example.sahamatik_lig.view
 
-import android.app.AlertDialog
+import androidx.appcompat.app.AlertDialog
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
@@ -31,6 +31,16 @@ class TakimDetailActivity : AppCompatActivity() {
     private var firestoreListener: ListenerRegistration? = null
     private lateinit var imagePicker: ImagePickerHelper
     private var mevcutOyuncular: List<Oyuncu> = emptyList()
+    private var aktifLig: com.example.sahamatik_lig.model.Lig? = null
+    private var macBitirildiMi: Boolean = false
+
+    /**
+     * Kadro ekleme/çıkarma işleminin açık olup olmadığını döndürür:
+     * Yalnızca lig/maç kurucusu düzenleyebilir ve maç bitirilmemiş olmalıdır.
+     */
+    private fun kadroDuzenlenebilirMi(): Boolean {
+        return com.example.sahamatik_lig.util.YetkiKontrolu.ligYoneticisiMi(this, aktifLig) && !macBitirildiMi
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,6 +49,7 @@ class TakimDetailActivity : AppCompatActivity() {
 
         takimAdi = intent.getStringExtra("TAKIM_ADI") ?: ""
         ligAdi = intent.getStringExtra("LIG_ADI") ?: ""
+        macBitirildiMi = intent.getBooleanExtra("MAC_BITIRILDI_MI", false)
 
         imagePicker = ImagePickerHelper(this) { uri ->
             binding.ivTakimLogo.setImageURI(uri)
@@ -53,23 +64,17 @@ class TakimDetailActivity : AppCompatActivity() {
             binding.ivTakimLogo.setImageURI(uri)
         }
 
-        // Kamera simgesini döndür
-        val rotateCameraAnim = android.view.animation.RotateAnimation(
-            0f, 360f,
-            android.view.animation.Animation.RELATIVE_TO_SELF, 0.5f,
-            android.view.animation.Animation.RELATIVE_TO_SELF, 0.5f
-        ).apply {
-            duration = 2500
-            repeatCount = android.view.animation.Animation.INFINITE
-            interpolator = android.view.animation.LinearInterpolator()
-        }
-        binding.ivLogoKameraIkon.startAnimation(rotateCameraAnim)
+        // Yönetici / Kurucu Kontrolü: Bilgi gelene kadar ekleme/düzenleme butonları gizli kalır
+        binding.btnOyuncuEkle.visibility = View.GONE
+        binding.btnLogoKameraBadge.visibility = View.GONE
+        binding.tvLogoDegistirIpucu.visibility = View.GONE
 
-        // Yönetici / Kurucu Kontrolü (Logo değiştirme yalnızca yetkili kullanıcıya açıktır)
-        val currentCihazId = KadroRepository.cihazIdAl(this)
         KadroRepository.ligGetir(ligAdi) { lig ->
-            val isYonetici = lig == null || lig.olusturanId.isEmpty() || lig.olusturanId == currentCihazId
+            aktifLig = lig
+            val isYonetici = com.example.sahamatik_lig.util.YetkiKontrolu.ligYoneticisiMi(this, lig)
             runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                binding.btnOyuncuEkle.visibility = if (kadroDuzenlenebilirMi()) View.VISIBLE else View.GONE
                 if (isYonetici) {
                     binding.btnLogoKameraBadge.visibility = View.VISIBLE
                     binding.tvLogoDegistirIpucu.visibility = View.VISIBLE
@@ -86,6 +91,21 @@ class TakimDetailActivity : AppCompatActivity() {
                         showBuyukLogoBulutDialog(takimAdi, ligAdi)
                     }
                 }
+                // Yetki durumu netleşince kadrodaki silme ikonlarını güncelle
+                kadroListesiniCiz(mevcutOyuncular)
+            }
+            // Tekil maç bitirilmişse doğrudan kadro sayfası açılsa bile ekleme/çıkarma kilitlenir
+            if (!macBitirildiMi && lig?.formatTipi == "TEKIL_MAC") {
+                KadroRepository.macSonuclariYukle(ligAdi, onResult = { sonuclar ->
+                    if (sonuclar.any { it.macBitirildiMi }) {
+                        macBitirildiMi = true
+                        runOnUiThread {
+                            if (isFinishing || isDestroyed) return@runOnUiThread
+                            binding.btnOyuncuEkle.visibility = View.GONE
+                            kadroListesiniCiz(mevcutOyuncular)
+                        }
+                    }
+                })
             }
         }
 
@@ -135,7 +155,12 @@ class TakimDetailActivity : AppCompatActivity() {
 
     private fun logoFirestoreKaydet(uri: Uri) {
         try {
-            val bitmap = MediaStore.Images.Media.getBitmap(contentResolver, uri)
+            val bitmap = contentResolver.openInputStream(uri)?.use { stream ->
+                android.graphics.BitmapFactory.decodeStream(stream)
+            } ?: run {
+                Toast.makeText(this, "Logo okunamadı.", Toast.LENGTH_SHORT).show()
+                return
+            }
             val baos = ByteArrayOutputStream()
             bitmap.compress(Bitmap.CompressFormat.JPEG, 50, baos)
             val base64String = Base64.encodeToString(baos.toByteArray(), Base64.DEFAULT)
@@ -143,9 +168,9 @@ class TakimDetailActivity : AppCompatActivity() {
                 ligAdi, takimAdi, "logoBase64",
                 mapOf("logoBase64" to base64String)
             )
-            Toast.makeText(this, "Logo guncellendi!", Toast.LENGTH_SHORT).show()
-        } catch (e: Exception) {
-            Toast.makeText(this, "Logo kaydedilemedi", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Logo güncellendi.", Toast.LENGTH_SHORT).show()
+        } catch (_: Exception) {
+            Toast.makeText(this, "Logo kaydedilemedi.", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -193,9 +218,15 @@ class TakimDetailActivity : AppCompatActivity() {
                 startActivity(intent)
             }
 
-            // Sil butonu tiklama
+            // Yetki ve Maç Kilidi Kontrolü: Yalnızca yönetici ve bitmemiş maçlarda kadrodan çıkarabilir
+            val cikarabilirMi = kadroDuzenlenebilirMi()
+
+            itemBinding.ivOyuncuSil.setImageResource(com.example.sahamatik_lig.R.drawable.ic_sil_vektor)
+            itemBinding.ivOyuncuSil.visibility = if (cikarabilirMi) View.VISIBLE else View.GONE
             itemBinding.ivOyuncuSil.setOnClickListener {
-                showOyuncuSilDialog(oyuncu)
+                if (cikarabilirMi) {
+                    showOyuncuSilDialog(oyuncu)
+                }
             }
 
             hedefContainer.addView(itemBinding.root)
@@ -225,40 +256,54 @@ class TakimDetailActivity : AppCompatActivity() {
         dialog.show()
     }
 
-    // Oyuncu silme dialogu - Binding ile
     private fun showOyuncuSilDialog(oyuncu: Oyuncu) {
-        val dialogBinding = DialogSilmeOnayiBinding.inflate(layoutInflater)
-        val dialog = AlertDialog.Builder(this)
-            .setView(dialogBinding.root)
-            .create()
+        val yerelAd = com.example.sahamatik_lig.model.OturumDeposu.yerelOyuncuGetir(this)?.username ?: ""
+        val kendiSatiriMi = com.example.sahamatik_lig.util.YetkiKontrolu.kendiProfiliMi(oyuncu, yerelAd)
+        val yoneticiMi = com.example.sahamatik_lig.util.YetkiKontrolu.ligYoneticisiMi(this, aktifLig)
 
-        dialogBinding.tvSilmeBaslik.text = "Oyuncu Sil"
-        dialogBinding.tvSilmeAciklama.text =
-            "${oyuncu.isim} isimli oyuncuyu silmek istediginize emin misiniz?\n\nBu islem geri alinamaz!"
-
-        dialogBinding.btnSilOnay.setOnClickListener {
-            dialog.dismiss()
+        val silmeIslemi = {
             KadroRepository.oyuncuSil(
                 ligAdi, takimAdi, oyuncu.id,
                 onSuccess = {
                     if (!isFinishing && !isDestroyed) {
-                        Toast.makeText(this, "${oyuncu.isim} silindi", Toast.LENGTH_SHORT).show()
+                        val bilgi = if (kendiSatiriMi && !yoneticiMi) {
+                            "$takimAdi kadrosundan ayrıldınız."
+                        } else {
+                            "${oyuncu.isim} kadrodan çıkarıldı."
+                        }
+                        Toast.makeText(this, bilgi, Toast.LENGTH_SHORT).show()
                     }
                 },
                 onError = { e ->
                     if (!isFinishing && !isDestroyed) {
-                        Toast.makeText(this, "Silme basarisiz: ${e.message}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, "Silme başarısız: ${e.message}", Toast.LENGTH_SHORT).show()
                     }
                 }
             )
         }
 
-        dialogBinding.btnSilIptal.setOnClickListener {
-            dialog.dismiss()
+        if (kendiSatiriMi && !yoneticiMi) {
+            // Normal oyuncu yalnızca kendi kaydını (takımdan ayrılma) onaylar
+            com.example.sahamatik_lig.util.OnayBulutuYardimcisi.tekliOnayGoster(
+                baglam = this,
+                baslik = "Takımdan Ayrıl",
+                aciklama = "$takimAdi kadrosundan ayrılmak istediğinize emin misiniz?",
+                onayMetni = "Takımdan Ayrıl",
+                tehlikeliIslemMi = true,
+                onOnaylandi = silmeIslemi
+            )
+        } else {
+            // Yönetici başka bir oyuncuyu silerken kazara dokunuşu önlemek için 2 aşamalı onay alınır
+            com.example.sahamatik_lig.util.OnayBulutuYardimcisi.ikiliOnayGoster(
+                baglam = this,
+                ilkBaslik = "Oyuncuyu Kadrodan Çıkar",
+                ilkAciklama = "${oyuncu.isim} isimli oyuncuyu $takimAdi kadrosundan çıkarmak üzeresiniz.",
+                sonBaslik = "Son Onay: ${oyuncu.isim}",
+                sonAciklama = "${oyuncu.isim} kadrodan kalıcı olarak silinsin mi? Bu işlem geri alınamaz.",
+                sonOnayMetni = "Kadrodan Sil",
+                onKesinOnaylandi = silmeIslemi
+            )
         }
-
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dialog.show()
     }
 
     // ─── INSTAGRAM TARZI OYUNCU ARA VE SEÇ DİYALOĞU ───────────────────────────
@@ -267,58 +312,11 @@ class TakimDetailActivity : AppCompatActivity() {
         haricTutulanUsernameler: Set<String> = emptySet(),
         onSecildi: (Oyuncu) -> Unit
     ) {
-        val dialogBinding = DialogOyuncuAraSecBinding.inflate(layoutInflater)
-        val dialog = AlertDialog.Builder(this)
-            .setView(dialogBinding.root)
-            .create()
-
-        val aramaAdapter = OyuncuAramaAdapter(emptyList()) { secilenOyuncu ->
-            onSecildi(secilenOyuncu)
-            dialog.dismiss()
-        }
-        dialogBinding.rvAramaSonuclari.layoutManager = LinearLayoutManager(this)
-        dialogBinding.rvAramaSonuclari.adapter = aramaAdapter
-
-        val listeyiFiltreleVeGoster = { liste: List<Oyuncu> ->
-            val temiz = if (haricTutulanUsernameler.isNotEmpty()) {
-                liste.filter {
-                    val clean = it.username.removePrefix("@").lowercase().trim()
-                    !haricTutulanUsernameler.contains(clean)
-                }
-            } else liste
-            runOnUiThread {
-                aramaAdapter.listeyiGuncelle(temiz)
-                dialogBinding.tvAramaBosSonuc.visibility = if (temiz.isEmpty()) View.VISIBLE else View.GONE
-            }
-        }
-
-        // İlk açılışta tüm hazır profilleri listele
-        KadroRepository.oyuncuAra("") { liste ->
-            listeyiFiltreleVeGoster(liste)
-        }
-
-        dialogBinding.etOyuncuAramaInput.addTextChangedListener(object : android.text.TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
-                val q = s?.toString()?.trim() ?: ""
-                dialogBinding.btnAramaTemizle.visibility = if (q.isNotEmpty()) View.VISIBLE else View.GONE
-                KadroRepository.oyuncuAra(q) { filtreli ->
-                    listeyiFiltreleVeGoster(filtreli)
-                }
-            }
-            override fun afterTextChanged(s: android.text.Editable?) {}
-        })
-
-        dialogBinding.btnAramaTemizle.setOnClickListener {
-            dialogBinding.etOyuncuAramaInput.setText("")
-        }
-
-        dialogBinding.btnAramaKapat.setOnClickListener {
-            dialog.dismiss()
-        }
-
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dialog.show()
+        com.example.sahamatik_lig.util.OyuncuSecimDialogYardimcisi.goster(
+            activity = this,
+            haricTutulanUsernameler = haricTutulanUsernameler,
+            onSecildi = onSecildi
+        )
     }
 
     private fun showBuyukLogoBulutDialog(takim: String, lig: String) {

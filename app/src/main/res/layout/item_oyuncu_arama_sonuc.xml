@@ -15,7 +15,7 @@
     <androidx.cardview.widget.CardView
         android:layout_width="44dp"
         android:layout_height="44dp"
-        app:cardBackgroundColor="#0F3D2E"
+        app:cardBackgroundColor="@color/ustBarArkaPlan"
         app:cardCornerRadius="22dp"
         app:cardElevation="0dp">
 
@@ -55,7 +55,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:text="Mustafa Yılmaz • Forvet • 14 Maç"
-            android:textColor="#5B6660"
+            android:textColor="@color/textSecondary"
             android:textSize="12sp" />
     </LinearLayout>
 
@@ -67,8 +67,8 @@
         android:background="@drawable/bg_format_secim_kart"
         android:paddingHorizontal="12dp"
         android:paddingVertical="6dp"
-        android:text="+ Ekle"
-        android:textColor="#0F3D2E"
+        android:text="@string/arama_ekle_buton"
+        android:textColor="@color/altMenuAktif"
         android:textSize="12sp"
         android:textStyle="bold" />
 

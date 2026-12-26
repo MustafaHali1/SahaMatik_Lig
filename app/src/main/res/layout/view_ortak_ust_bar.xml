@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/ustBarArkaPlan"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="16dp"
+    android:paddingTop="36dp"
+    android:paddingBottom="16dp">
+
+    <!-- Ortak Vektör Geri Butonu -->
+    <ImageView
+        android:id="@+id/btnOrtakGeri"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:contentDescription="@string/geri_don"
+        android:focusable="true"
+        android:padding="8dp"
+        android:src="@drawable/ic_geri_vektor" />
+
+    <!-- Ortak Sayfa Başlığı -->
+    <TextView
+        android:id="@+id/tvOrtakBaslik"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:text="@string/ayarlar_baslik"
+        android:textColor="@color/ustBarMetin"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <!-- Başlığın tam ortalanması için sağ dengeleyici alan / opsiyonel aksiyon -->
+    <FrameLayout
+        android:id="@+id/kapsayiciSagAksiyon"
+        android:layout_width="40dp"
+        android:layout_height="40dp" />
+</LinearLayout>

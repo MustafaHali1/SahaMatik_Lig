@@ -24,7 +24,7 @@
             android:paddingHorizontal="10dp"
             android:paddingVertical="4dp"
             android:text="Forvet"
-            android:textColor="#0F3D2E"
+            android:textColor="@color/altMenuAktif"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -57,7 +57,7 @@
         <androidx.cardview.widget.CardView
             android:layout_width="56dp"
             android:layout_height="56dp"
-            app:cardBackgroundColor="#0F3D2E"
+            app:cardBackgroundColor="@color/ustBarArkaPlan"
             app:cardCornerRadius="28dp"
             app:cardElevation="0dp">
 
@@ -92,7 +92,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Oyuncu Adı"
-                android:textColor="#0F3D2E"
+                android:textColor="@color/dialogTitle"
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
@@ -112,7 +112,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"
                 android:text="Takım Adı"
-                android:textColor="#5B6660"
+                android:textColor="@color/textSecondary"
                 android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
@@ -134,11 +134,18 @@
             android:gravity="center"
             android:orientation="vertical">
 
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginBottom="2dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_gol_vektor" />
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Gol"
-                android:textColor="#5B6660"
+                android:textColor="@color/textSecondary"
                 android:textSize="11sp" />
 
             <TextView
@@ -147,7 +154,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="0"
-                android:textColor="#0F3D2E"
+                android:textColor="@color/successGreen"
                 android:textSize="16sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -155,7 +162,7 @@
         <View
             android:layout_width="1dp"
             android:layout_height="24dp"
-            android:background="#DCD7CA" />
+            android:background="@color/inceKenarlik" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -164,11 +171,18 @@
             android:gravity="center"
             android:orientation="vertical">
 
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginBottom="2dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_asist_vektor" />
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Asist"
-                android:textColor="#5B6660"
+                android:textColor="@color/textSecondary"
                 android:textSize="11sp" />
 
             <TextView
@@ -177,7 +191,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="0"
-                android:textColor="#1B4D3E"
+                android:textColor="@color/textDark"
                 android:textSize="16sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -185,7 +199,7 @@
         <View
             android:layout_width="1dp"
             android:layout_height="24dp"
-            android:background="#DCD7CA" />
+            android:background="@color/inceKenarlik" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -194,11 +208,18 @@
             android:gravity="center"
             android:orientation="vertical">
 
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginBottom="2dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_sari_kart_vektor" />
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Sarı"
-                android:textColor="#5B6660"
+                android:textColor="@color/textSecondary"
                 android:textSize="11sp" />
 
             <TextView
@@ -215,7 +236,7 @@
         <View
             android:layout_width="1dp"
             android:layout_height="24dp"
-            android:background="#DCD7CA" />
+            android:background="@color/inceKenarlik" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -224,11 +245,18 @@
             android:gravity="center"
             android:orientation="vertical">
 
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginBottom="2dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_kirmizi_kart_vektor" />
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Kırmızı"
-                android:textColor="#5B6660"
+                android:textColor="@color/textSecondary"
                 android:textSize="11sp" />
 
             <TextView
@@ -251,7 +279,7 @@
         android:layout_marginTop="8dp"
         android:gravity="center"
         android:text="Kariyer: 0 Maç • 0 Gol"
-        android:textColor="#5B6660"
+        android:textColor="@color/textSecondary"
         android:textSize="12sp" />
 
     <!-- KAPTAN / YÖNETİCİ HIZLI AKSİYON BUTONLARI (İzleyicide gizlenir) -->
@@ -279,10 +307,13 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
+                android:paddingHorizontal="10dp"
                 android:text="Gol Ekle"
                 android:textColor="#FFFFFF"
                 android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                app:drawableStartCompat="@drawable/ic_gol_vektor"
+                app:drawableTint="#FFFFFF" />
 
             <!-- Değiştir Butonu -->
             <TextView
@@ -295,10 +326,12 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
-                android:text=" Değiştir"
-                android:textColor="#16201C"
+                android:paddingHorizontal="10dp"
+                android:text="Değiştir"
+                android:textColor="@color/textDark"
                 android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                app:drawableStartCompat="@drawable/ic_degistir_vektor" />
         </LinearLayout>
 
         <LinearLayout
@@ -318,10 +351,12 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
+                android:paddingHorizontal="10dp"
                 android:text="Sarı Kart"
                 android:textColor="#C7A233"
                 android:textSize="12.5sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                app:drawableStartCompat="@drawable/ic_sari_kart_vektor" />
 
             <!-- Kırmızı Kart Butonu -->
             <TextView
@@ -334,10 +369,13 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
+                android:paddingHorizontal="10dp"
                 android:text="Kırmızı Kart"
                 android:textColor="#FFFFFF"
                 android:textSize="12.5sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                app:drawableStartCompat="@drawable/ic_kirmizi_kart_vektor"
+                app:drawableTint="#FFFFFF" />
         </LinearLayout>
     </LinearLayout>
 
@@ -352,7 +390,7 @@
         android:focusable="true"
         android:gravity="center"
         android:text="Tam Oyuncu Profilini Gör"
-        android:textColor="#0F3D2E"
+        android:textColor="@color/altMenuAktif"
         android:textSize="13sp"
         android:textStyle="bold" />
 
