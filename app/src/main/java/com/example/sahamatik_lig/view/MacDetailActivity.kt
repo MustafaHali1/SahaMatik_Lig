@@ -708,11 +708,10 @@ class MacDetailActivity : AppCompatActivity() {
         val forvetler = mutableListOf<Oyuncu>()
 
         for (oyuncu in oyuncular) {
-            when (oyuncu.mevki.trim()) {
-                "Kaleci" -> kaleciler.add(oyuncu)
-                "Defans" -> defanslar.add(oyuncu)
-                "Orta Saha" -> ortasahalar.add(oyuncu)
-                "Forvet" -> forvetler.add(oyuncu)
+            when (mevkiKategorisiBul(oyuncu.mevki)) {
+                "KAL" -> kaleciler.add(oyuncu)
+                "DEF" -> defanslar.add(oyuncu)
+                "FOR" -> forvetler.add(oyuncu)
                 else -> ortasahalar.add(oyuncu)
             }
         }
@@ -724,6 +723,19 @@ class MacDetailActivity : AppCompatActivity() {
         for (o in kaleciler) ekleSahaOyuncuView(binding.rowKaleci, o, 1, isEvSahibi, isSahada = true)
 
         binding.tvDizilisBilgi.text = "${kaleciler.size}-${defanslar.size}-${ortasahalar.size}-${forvetler.size}"
+    }
+
+    /**
+     * Türkçe, Arapça, İngilizce ve kısa mevki adlarını ortak kategoriye (`KAL`, `DEF`, `ORT`, `FOR`) eşler.
+     */
+    private fun mevkiKategorisiBul(mevki: String): String {
+        val m = mevki.trim().lowercase()
+        return when {
+            m == "kaleci" || m == "kal" || m == "goalkeeper" || m == "gk" || m.contains("حارس") -> "KAL"
+            m == "defans" || m == "def" || m == "defender" || m.contains("مدافع") -> "DEF"
+            m == "forvet" || m == "for" || m == "forward" || m.contains("مهاجم") -> "FOR"
+            else -> "ORT"
+        }
     }
 
     private fun fotoYukleVeyaEskiYontem(
