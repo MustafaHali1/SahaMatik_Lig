@@ -1,7 +1,9 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+<resources>
     <style name="Base.Theme.SahaMatik_Lig" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+        <item name="colorPrimary">@color/primaryDark</item>
+        <item name="colorSecondary">@color/accentGold</item>
+        <item name="android:statusBarColor">@color/ustBarArkaPlan</item>
+        <item name="android:navigationBarColor">@color/sayfaArkaPlan</item>
+        <item name="android:windowBackground">@color/sayfaArkaPlan</item>
     </style>
 </resources>

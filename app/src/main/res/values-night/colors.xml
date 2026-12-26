@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Ana Marka Paleti (Koyu Tema) -->
+    <color name="primaryDark">#0B2B20</color>
+    <color name="accentGold">#D4AF37</color>
+
+    <!-- Ortak Tasarım Yüzey & Metin Tokenları (Koyu Tema - SofaScore Çizgisi) -->
+    <color name="bgLight">#0D1713</color>
+    <color name="sayfaArkaPlan">#0D1713</color>
+    <color name="kartYuzey">#15241E</color>
+    <color name="girdiYuzey">#1C2F27</color>
+    <color name="inceKenarlik">#263D33</color>
+    <color name="ustBarArkaPlan">#09231A</color>
+    <color name="ustBarButonYuzey">#153B2E</color>
+    <color name="ustBarMetin">#EEF3F0</color>
+
+    <color name="textDark">#EEF3F0</color>
+    <color name="textSecondary">#9EB0A6</color>
+    <color name="textLight">#8CAA9A</color>
+    <color name="ipucuMetin">#6F857A</color>
+
+    <!-- Takım & Durum Renkleri -->
+    <color name="teamHome">#35915B</color>
+    <color name="teamAway">#D94A3A</color>
+    <color name="goalGreen">#35915B</color>
+    <color name="cardYellow">#F1C40F</color>
+    <color name="cardRed">#E74C3C</color>
+    <color name="subBlue">#4AA3DF</color>
+    <color name="deleteRed">#E05243</color>
+    <color name="successGreen">#289E64</color>
+
+    <!-- Ortak Diyalog Tokenları -->
+    <color name="dialogBg">#15241E</color>
+    <color name="dialogTitle">#EEF3F0</color>
+    <color name="dialogText">#9EB0A6</color>
+    <color name="dialogDivider">#2A4439</color>
+    <color name="anaButonYuzey">#1F6E4A</color>
+
+    <!-- Alt Navigasyon Barı Tokenları (Koyu Tema) -->
+    <color name="altMenuAktif">#D4AF37</color>
+    <color name="altMenuPasif">#8B9E94</color>
+</resources>

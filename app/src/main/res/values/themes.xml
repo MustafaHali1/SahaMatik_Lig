@@ -1,9 +1,41 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+<resources>
     <style name="Base.Theme.SahaMatik_Lig" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">@color/primaryDark</item>
+        <item name="colorSecondary">@color/accentGold</item>
+        <item name="colorSurface">@color/kartYuzey</item>
+        <item name="colorOnSurface">@color/textDark</item>
+        <item name="android:statusBarColor">@color/ustBarArkaPlan</item>
+        <item name="android:navigationBarColor">@color/kartYuzey</item>
+        <item name="android:windowBackground">@color/sayfaArkaPlan</item>
+        <item name="android:alertDialogTheme">@style/ThemeOverlay.SahaMatik.Bulut</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.SahaMatik.Bulut</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.SahaMatik.Bulut</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.SahaMatik.AltPencere</item>
     </style>
 
-    <style name="Theme.SahaMatik_Lig" parent="Theme.Material3.DayNight.NoActionBar" />
+    <style name="Theme.SahaMatik_Lig" parent="Base.Theme.SahaMatik_Lig" />
+
+    <!-- Tüm Sistem AlertDialog Pencereleri İçin Oval Köşeli & Tema Uyumlu Ortak Bulut Stili -->
+    <style name="ThemeOverlay.SahaMatik.Bulut" parent="ThemeOverlay.AppCompat.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/bg_sistem_bulut_pencere</item>
+        <item name="android:background">@android:color/transparent</item>
+        <item name="colorPrimary">@color/altMenuAktif</item>
+        <item name="colorAccent">@color/accentGold</item>
+        <item name="colorSurface">@color/dialogBg</item>
+        <item name="android:textColorPrimary">@color/dialogTitle</item>
+        <item name="android:textColorSecondary">@color/dialogText</item>
+        <item name="textColorAlertDialogListItem">@color/textDark</item>
+    </style>
+
+    <!-- Tüm BottomSheet Alt Pencereleri İçin Şeffaf Tabanlı Oval Üst Köşe Stili -->
+    <style name="ThemeOverlay.SahaMatik.AltPencere" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.SahaMatik.AltPencere</item>
+        <item name="android:navigationBarColor">@color/dialogBg</item>
+    </style>
+
+    <style name="Widget.SahaMatik.AltPencere" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="android:background">@android:color/transparent</item>
+        <item name="shapeAppearanceOverlay">@null</item>
+    </style>
 </resources>

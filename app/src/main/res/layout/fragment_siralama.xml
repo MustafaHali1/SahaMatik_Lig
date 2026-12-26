@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#FFFFFF">
+    android:background="@color/sayfaArkaPlan">
 
     <!-- Tablo Başlıkları -->
     <LinearLayout
@@ -12,16 +12,16 @@
         android:orientation="horizontal"
         android:paddingHorizontal="12dp"
         android:paddingVertical="10dp"
-        android:background="#F0F0F0">
+        android:background="@color/kartYuzey">
 
-        <TextView android:layout_width="24dp" android:layout_height="wrap_content" android:text="#" android:textStyle="bold" android:textColor="#000000"/>
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="2" android:text="Takım" android:textStyle="bold" android:textColor="#000000"/>
-        <TextView android:layout_width="24dp" android:layout_height="wrap_content" android:text="O" android:textStyle="bold" android:gravity="center" android:textColor="#000000"/>
-        <TextView android:layout_width="24dp" android:layout_height="wrap_content" android:text="G" android:textStyle="bold" android:gravity="center" android:textColor="#000000"/>
-        <TextView android:layout_width="24dp" android:layout_height="wrap_content" android:text="B" android:textStyle="bold" android:gravity="center" android:textColor="#000000"/>
-        <TextView android:layout_width="24dp" android:layout_height="wrap_content" android:text="M" android:textStyle="bold" android:gravity="center" android:textColor="#000000"/>
-        <TextView android:layout_width="32dp" android:layout_height="wrap_content" android:text="+/-" android:textStyle="bold" android:gravity="center" android:textColor="#000000"/>
-        <TextView android:layout_width="32dp" android:layout_height="wrap_content" android:text="Puan" android:textStyle="bold" android:gravity="center" android:textColor="#000000"/>
+        <TextView android:layout_width="24dp" android:layout_height="wrap_content" android:text="#" android:textStyle="bold" android:textColor="@color/textDark"/>
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="2" android:text="@string/tablo_takim" android:textStyle="bold" android:textColor="@color/textDark"/>
+        <TextView android:layout_width="26dp" android:layout_height="wrap_content" android:text="@string/tablo_o" android:textStyle="bold" android:gravity="center" android:textColor="@color/textDark"/>
+        <TextView android:layout_width="26dp" android:layout_height="wrap_content" android:text="@string/tablo_g" android:textStyle="bold" android:gravity="center" android:textColor="@color/textDark"/>
+        <TextView android:layout_width="26dp" android:layout_height="wrap_content" android:text="@string/tablo_b" android:textStyle="bold" android:gravity="center" android:textColor="@color/textDark"/>
+        <TextView android:layout_width="26dp" android:layout_height="wrap_content" android:text="@string/tablo_m" android:textStyle="bold" android:gravity="center" android:textColor="@color/textDark"/>
+        <TextView android:layout_width="34dp" android:layout_height="wrap_content" android:text="+/-" android:textStyle="bold" android:gravity="center" android:textColor="@color/textDark"/>
+        <TextView android:layout_width="34dp" android:layout_height="wrap_content" android:text="@string/tablo_puan" android:textStyle="bold" android:gravity="center" android:textColor="@color/textDark"/>
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView

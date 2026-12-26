@@ -1,22 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical"
-
-    android:layout_margin="3dp"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/bg_lig_kart"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="16dp">
 
-    <TextView
-        android:id="@+id/recyclerViewTextView"
-        android:layout_width="match_parent"
+    <!-- Organizasyon Tipi Vurgu Şeridi (Klasik Lig / Grup / Tekil Maç) -->
+    <View
+        android:id="@+id/viewTipSeridi"
+        android:layout_width="4dp"
+        android:layout_height="36dp"
+        android:background="@color/teamHome" />
+
+    <LinearLayout
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="Sultanbeyli Ligi"
-        android:textSize="20sp"
-        android:textColor="#020B5F"
-        android:layout_margin="10dp"
-        >
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
 
-    </TextView>
+        <TextView
+            android:id="@+id/tvLigAdi"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/textDark"
+            android:textSize="16.5sp"
+            android:textStyle="bold" />
 
+        <TextView
+            android:id="@+id/tvLigDetay"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/textSecondary"
+            android:textSize="12.5sp" />
+    </LinearLayout>
+
+    <!-- Silme (Kurucu) veya Ayrılma (Katılımcı) İkonu -->
+    <ImageView
+        android:id="@+id/ivSil"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_marginEnd="4dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Organizasyon İşlemi"
+        android:padding="8dp"
+        android:src="@drawable/ic_sil_vektor" />
+
+    <!-- Modern Yön Oku -->
+    <ImageView
+        android:id="@+id/ivOk"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:contentDescription="Detaya Git"
+        android:src="@drawable/ic_chevron_right" />
 </LinearLayout>

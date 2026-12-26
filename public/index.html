@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SahaMatik — Halı Saha Lig, Kadro ve İstatistik Platformu</title>
+  <meta name="description" content="Halı saha liglerinizi kurun, 7v7 kadrolarınızı sahaya dizin, canlı gol/asist ve reyting istatistiklerini takip edin." />
+  <link rel="stylesheet" href="/style.css" />
+
+  <!-- Firebase Hosting SDK: Sürüm, indirme linki ve sponsor bilgisi Firestore'dan dinamik okunur -->
+  <script defer src="/__/firebase/12.19.0/firebase-app-compat.js"></script>
+  <script defer src="/__/firebase/12.19.0/firebase-firestore-compat.js"></script>
+  <script defer src="/__/firebase/init.js"></script>
+</head>
+<body>
+  <div class="kapsayici">
+
+    <!-- Üst Marka Barı ve Dil Seçici -->
+    <header class="ust-bar">
+      <div class="marka">
+        <div class="marka-rozet">SM</div>
+        <div class="marka-yazi">
+          <strong>SAHAMATİK</strong>
+          <span data-i18n="altMarka">Halı Saha Lig &amp; İstatistik</span>
+        </div>
+      </div>
+      <div class="ust-sag">
+        <select id="dilSecici" class="dil-secici" aria-label="Dil Seçimi">
+          <option value="tr">TR</option>
+          <option value="en">EN</option>
+          <option value="ar">AR</option>
+        </select>
+        <div id="surumRozeti" class="surum-etiket">v1.0 • Android</div>
+      </div>
+    </header>
+
+    <!-- Tanıtım ve İndirme Alanı -->
+    <section class="kahraman">
+      <div class="kahraman-etiket" data-i18n="kahramanEtiket">ANDROID UYGULAMASI</div>
+      <h1 data-i18n="kahramanBaslik">Halı saha maçlarını ve liglerini profesyonelce yönet</h1>
+      <p data-i18n="kahramanAciklama">
+        Arkadaş grubunla klasik lig, gruplu turnuva veya tekil halı saha maçı oluştur.
+        7v7 sahaya kadroları diz, canlı gol/asist/kart kaydet ve her maçın otomatik 7v7 reytingini gör.
+      </p>
+
+      <div class="aksiyonlar">
+        <a id="btnApkIndir" class="indir-buton" href="https://drive.usercontent.google.com/download?id=1tkcQyYchq9iDoogQdXT4o_efIljmb4xA&amp;export=download&amp;confirm=t" target="_blank" rel="noopener" data-i18n="indirButon">
+          APK İndir (Ücretsiz)
+        </a>
+        <span id="tvDuyuruNotu" class="duyuru-notu" data-i18n="duyuruNotu">Android 7.0 ve üzeri • Reklamsız uygulama</span>
+      </div>
+    </section>
+
+    <!-- Reklam / Yerel Sponsor Alanı 1 (AdSense veya Halı Saha Sponsoru) -->
+    <aside class="reklam-alani" aria-label="Sponsor Alanı">
+      <div class="reklam-icerik">
+        <div class="reklam-etiket" data-i18n="sponsorEtiket">Sponsor / İş Ortağı</div>
+        <strong id="tvSponsorBaslik" data-i18n="sponsorBaslik">Halı Saha ve Spor Mağazaları İçin Sponsor Alanı</strong>
+        <span id="tvSponsorAciklama" data-i18n="sponsorAciklama">Turnuvalara ve binlerce halı saha oyuncusuna ulaşın.</span>
+      </div>
+      <a id="btnSponsorLink" class="reklam-link" href="/gizlilik.html" data-i18n="sponsorButon">Bilgi Al</a>
+      <!-- Google AdSense kodu domain onayından sonra buraya yerleştirilebilir -->
+    </aside>
+
+    <!-- Öne Çıkan Özellikler -->
+    <h2 class="bolum-baslik" data-i18n="ozelliklerBaslik">Neler Yapabilirsin?</h2>
+    <div class="ozellik-izgara">
+      <article class="kart">
+        <h3 data-i18n="kart1Baslik">Lig, Turnuva &amp; Tekil Maç</h3>
+        <p data-i18n="kart1Aciklama">Klasik puan usulü lig, gruplu kupa turnuvası veya tek akşamlık hızlı halı saha maçı kur.</p>
+      </article>
+      <article class="kart">
+        <h3 data-i18n="kart2Baslik">Canlı 7v7 Saha &amp; Reyting</h3>
+        <p data-i18n="kart2Aciklama">Maç içi gol, asist, sarı/kırmızı kart ve oyuncu değişikliği gir; Maçın Adamı otomatik seçilsin.</p>
+      </article>
+      <article class="kart">
+        <h3 data-i18n="kart3Baslik">Oyuncu Kariyer Profili</h3>
+        <p data-i18n="kart3Aciklama">Tüm maçların, attığın gollerin, asistlerin ve geçmiş sezonların tek @kullaniciAdi profilinde birikir.</p>
+      </article>
+    </div>
+
+    <!-- Kurulum Rehberi -->
+    <h2 class="bolum-baslik" data-i18n="kurulumBaslik">Android'e Nasıl Kurulur?</h2>
+    <div class="kart">
+      <ol class="adim-listesi">
+        <li data-i18n-html="kurulumAdim1">Yukarıdaki <strong>APK İndir</strong> butonuna dokunup kurulum dosyasını telefonuna indir.</li>
+        <li data-i18n-html="kurulumAdim2">İndirilen dosyayı aç; telefon ilk kez izin isterse <strong>"Bu kaynaktan izin ver"</strong> seçeneğini aç.</li>
+        <li data-i18n-html="kurulumAdim3"><strong>Yükle</strong>'ye bas ve SahaMatik hesabını oluşturup ilk maçını başlat.</li>
+      </ol>
+    </div>
+
+    <!-- Reklam Alanı 2 (AdSense Onayı Sonrası Banner Slotu) -->
+    <aside class="reklam-alani" aria-label="Reklam Alanı">
+      <div class="reklam-icerik">
+        <div class="reklam-etiket" data-i18n="reklamEtiket">Reklam / Duyuru Alanı</div>
+        <strong data-i18n="reklamBaslik">SahaMatik Web Yayını</strong>
+        <span data-i18n="reklamAciklama">Uygulama içi %100 reklamsızdır; yalnızca indirme sayfasında sponsor gösterilir.</span>
+      </div>
+    </aside>
+
+    <!-- Alt Bilgi -->
+    <footer class="alt-bilgi">
+      <span>SahaMatik © 2026</span>
+      <div class="alt-linkler">
+        <a href="/gizlilik.html" data-i18n="gizlilikLink">Gizlilik Politikası ve KVKK</a>
+        <a href="/hesap-silme.html" data-i18n="hesapSilmeLink">Hesap Silme</a>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var ceviriler = {
+        tr: {
+          sayfaBaslik: 'SahaMatik — Halı Saha Lig, Kadro ve İstatistik Platformu',
+          altMarka: 'Halı Saha Lig & İstatistik',
+          kahramanEtiket: 'ANDROID UYGULAMASI',
+          kahramanBaslik: 'Halı saha maçlarını ve liglerini profesyonelce yönet',
+          kahramanAciklama: 'Arkadaş grubunla klasik lig, gruplu turnuva veya tekil halı saha maçı oluştur. 7v7 sahaya kadroları diz, canlı gol/asist/kart kaydet ve her maçın otomatik 7v7 reytingini gör.',
+          indirButon: 'APK İndir (Ücretsiz)',
+          duyuruNotu: 'Android 7.0 ve üzeri • Reklamsız uygulama',
+          sponsorEtiket: 'Sponsor / İş Ortağı',
+          sponsorBaslik: 'Halı Saha ve Spor Mağazaları İçin Sponsor Alanı',
+          sponsorAciklama: 'Turnuvalara ve binlerce halı saha oyuncusuna ulaşın.',
+          sponsorButon: 'Bilgi Al',
+          ozelliklerBaslik: 'Neler Yapabilirsin?',
+          kart1Baslik: 'Lig, Turnuva & Tekil Maç',
+          kart1Aciklama: 'Klasik puan usulü lig, gruplu kupa turnuvası veya tek akşamlık hızlı halı saha maçı kur.',
+          kart2Baslik: 'Canlı 7v7 Saha & Reyting',
+          kart2Aciklama: 'Maç içi gol, asist, sarı/kırmızı kart ve oyuncu değişikliği gir; Maçın Adamı otomatik seçilsin.',
+          kart3Baslik: 'Oyuncu Kariyer Profili',
+          kart3Aciklama: 'Tüm maçların, attığın gollerin, asistlerin ve geçmiş sezonların tek @kullaniciAdi profilinde birikir.',
+          kurulumBaslik: "Android'e Nasıl Kurulur?",
+          kurulumAdim1: 'Yukarıdaki <strong>APK İndir</strong> butonuna dokunup kurulum dosyasını telefonuna indir.',
+          kurulumAdim2: 'İndirilen dosyayı aç; telefon ilk kez izin isterse <strong>"Bu kaynaktan izin ver"</strong> seçeneğini aç.',
+          kurulumAdim3: '<strong>Yükle</strong>\'ye bas ve SahaMatik hesabını oluşturup ilk maçını başlat.',
+          reklamEtiket: 'Reklam / Duyuru Alanı',
+          reklamBaslik: 'SahaMatik Web Yayını',
+          reklamAciklama: 'Uygulama içi %100 reklamsızdır; yalnızca indirme sayfasında sponsor gösterilir.',
+          gizlilikLink: 'Gizlilik Politikası ve KVKK',
+          hesapSilmeLink: 'Hesap Silme'
+        },
+        en: {
+          sayfaBaslik: 'SahaMatik — 7v7 Football League, Squad & Analytics',
+          altMarka: '7v7 Football League & Stats',
+          kahramanEtiket: 'ANDROID APP',
+          kahramanBaslik: 'Manage your 7v7 football matches and leagues like a pro',
+          kahramanAciklama: 'Create classic leagues, group tournaments, or single matches with your friends. Set up 7v7 lineups on the pitch, track live goals/assists/cards, and get automatic player ratings.',
+          indirButon: 'Download APK (Free)',
+          duyuruNotu: 'Android 7.0+ • Ad-free app',
+          sponsorEtiket: 'Sponsor / Partner',
+          sponsorBaslik: 'Sponsor Slot for Pitches & Sports Stores',
+          sponsorAciklama: 'Reach local tournaments and active 7v7 football players.',
+          sponsorButon: 'Learn More',
+          ozelliklerBaslik: 'Key Features',
+          kart1Baslik: 'Leagues, Cups & Single Matches',
+          kart1Aciklama: 'Create a classic points league, group knockout cup, or quick single pitch match.',
+          kart2Baslik: 'Live 7v7 Pitch & Ratings',
+          kart2Aciklama: 'Record goals, assists, yellow/red cards, and substitutions; Man of the Match is picked automatically.',
+          kart3Baslik: 'Player Career Profile',
+          kart3Aciklama: 'All your matches, goals, assists, and past seasons are tracked under one @username.',
+          kurulumBaslik: 'How to Install on Android',
+          kurulumAdim1: 'Tap <strong>Download APK</strong> above to download the installer to your phone.',
+          kurulumAdim2: 'Open the file; if prompted for the first time, enable <strong>"Allow from this source"</strong>.',
+          kurulumAdim3: 'Tap <strong>Install</strong>, create your SahaMatik profile, and start your first match.',
+          reklamEtiket: 'Ad / Announcement Slot',
+          reklamBaslik: 'SahaMatik Web Release',
+          reklamAciklama: 'The mobile app is 100% ad-free; sponsors appear only on this download page.',
+          gizlilikLink: 'Privacy Policy',
+          hesapSilmeLink: 'Delete Account'
+        },
+        ar: {
+          sayfaBaslik: 'SahaMatik — منصة دوريات وإحصائيات كرة القدم السباعية',
+          altMarka: 'دوريات وإحصائيات كرة القدم السباعية',
+          kahramanEtiket: 'تطبيق أندرويد',
+          kahramanBaslik: 'أدر مبارياتك ودوريات كرة القدم السباعية باحترافية',
+          kahramanAciklama: 'أنشئ دورياً كلاسيكياً أو بطولة مجموعات أو مباراة فردية مع أصدقائك. رتّب التشكيلة على الملعب وسجّل الأهداف والتمريرات الحاسمة والبطاقات مع تقييم تلقائي.',
+          indirButon: 'تنزيل APK (مجاني)',
+          duyuruNotu: 'أندرويد 7.0 فأحدث • تطبيق بدون إعلانات',
+          sponsorEtiket: 'راعٍ / شريك',
+          sponsorBaslik: 'مساحة رعاية للملاعب ومتاجر الرياضة',
+          sponsorAciklama: 'اوصل إعلانك إلى البطولات ولاعبي كرة القدم السباعية.',
+          sponsorButon: 'اعرف المزيد',
+          ozelliklerBaslik: 'ماذا يمكنك أن تفعل؟',
+          kart1Baslik: 'الدوري والبطولات والمباريات الفردية',
+          kart1Aciklama: 'أنشئ دوري نقاط كلاسيكي أو بطولة مجموعات أو مباراة سريعة في ليلة واحدة.',
+          kart2Baslik: 'ملعب 7v7 مباشر وتقييمات',
+          kart2Aciklama: 'سجّل الأهداف والتمريرات والبطاقات والتبديلات، ويُختار رجل المباراة تلقائياً.',
+          kart3Baslik: 'ملف مسيرة اللاعب',
+          kart3Aciklama: 'تُحفظ جميع مبارياتك وأهدافك وتمريراتك ومواسمك السابقة في حساب واحد.',
+          kurulumBaslik: 'كيف تثبّت التطبيق على أندرويد؟',
+          kurulumAdim1: 'اضغط على <strong>تنزيل APK</strong> أعلاه لتحميل ملف التثبيت على هاتفك.',
+          kurulumAdim2: 'افتح الملف، وإذا طلب الهاتف الإذن لأول مرة فعّل <strong>"السماح من هذا المصدر"</strong>.',
+          kurulumAdim3: 'اضغط <strong>تثبيت</strong> ثم أنشئ حسابك وابدأ أول مباراة.',
+          reklamEtiket: 'مساحة إعلانية',
+          reklamBaslik: 'إصدار الويب من SahaMatik',
+          reklamAciklama: 'التطبيق نفسه خالٍ تماماً من الإعلانات؛ تظهر الإعلانات فقط في صفحة التنزيل.',
+          gizlilikLink: 'سياسة الخصوصية',
+          hesapSilmeLink: 'حذف الحساب'
+        }
+      };
+
+      var mevcutSurumAdi = null;
+      var ozelDuyuruVar = false;
+      var ozelSponsorVar = false;
+
+      function diliUygula(dil) {
+        var sozluk = ceviriler[dil] || ceviriler.tr;
+        document.documentElement.lang = dil;
+        document.documentElement.dir = dil === 'ar' ? 'rtl' : 'ltr';
+        document.title = sozluk.sayfaBaslik;
+
+        var secici = document.getElementById('dilSecici');
+        if (secici) secici.value = dil;
+
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var anahtar = el.getAttribute('data-i18n');
+          if (!sozluk[anahtar]) return;
+          if (anahtar === 'duyuruNotu' && ozelDuyuruVar) return;
+          if ((anahtar === 'sponsorBaslik' || anahtar === 'sponsorAciklama') && ozelSponsorVar) return;
+          if (anahtar === 'indirButon' && mevcutSurumAdi) {
+            el.textContent = sozluk.indirButon + ' (v' + mevcutSurumAdi + ')';
+            return;
+          }
+          el.textContent = sozluk[anahtar];
+        });
+
+        document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
+          var anahtar = el.getAttribute('data-i18n-html');
+          if (sozluk[anahtar]) el.innerHTML = sozluk[anahtar];
+        });
+
+        var apkBtn = document.getElementById('btnApkIndir');
+        if (apkBtn) {
+          apkBtn.href = dil === 'ar'
+            ? 'https://drive.usercontent.google.com/download?id=12iFrZ7GGlxHLgzblgf-b_DL7Em06wz0M&export=download&confirm=t'
+            : 'https://drive.usercontent.google.com/download?id=1tkcQyYchq9iDoogQdXT4o_efIljmb4xA&export=download&confirm=t';
+        }
+
+        try {
+          localStorage.setItem('sahamatik_web_dil', dil);
+        } catch (e) {}
+      }
+
+      function baslangicDiliniBul() {
+        try {
+          var kayitli = localStorage.getItem('sahamatik_web_dil');
+          if (kayitli && ceviriler[kayitli]) return kayitli;
+        } catch (e) {}
+        var tarayiciDili = (navigator.language || 'tr').toLowerCase();
+        if (tarayiciDili.indexOf('ar') === 0) return 'ar';
+        if (tarayiciDili.indexOf('en') === 0) return 'en';
+        return 'tr';
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        var baslangicDili = baslangicDiliniBul();
+        diliUygula(baslangicDili);
+
+        var secici = document.getElementById('dilSecici');
+        if (secici) {
+          secici.addEventListener('change', function () {
+            diliUygula(secici.value);
+          });
+        }
+
+        if (typeof firebase === 'undefined' || !firebase.apps || firebase.apps.length === 0) {
+          return;
+        }
+        try {
+          var db = firebase.firestore();
+          db.collection('uygulamaAyar').doc('genel').get().then(function (doc) {
+            if (!doc.exists) return;
+            var veri = doc.data() || {};
+
+            if (veri.sonSurumAdi) {
+              mevcutSurumAdi = veri.sonSurumAdi;
+              document.getElementById('surumRozeti').textContent = 'v' + veri.sonSurumAdi + ' • Android';
+            }
+            if (veri.indirmeUrl) {
+              var btn = document.getElementById('btnApkIndir');
+              btn.href = veri.indirmeUrl;
+              btn.target = '_blank';
+              btn.rel = 'noopener';
+              btn.classList.remove('devre-disi');
+              btn.removeAttribute('aria-disabled');
+            }
+            if (veri.duyuruNotu) {
+              ozelDuyuruVar = true;
+              document.getElementById('tvDuyuruNotu').textContent = veri.duyuruNotu;
+            }
+            if (veri.sponsorBaslik) {
+              ozelSponsorVar = true;
+              document.getElementById('tvSponsorBaslik').textContent = veri.sponsorBaslik;
+            }
+            if (veri.sponsorAciklama) {
+              ozelSponsorVar = true;
+              document.getElementById('tvSponsorAciklama').textContent = veri.sponsorAciklama;
+            }
+            if (veri.sponsorLink) {
+              var sBtn = document.getElementById('btnSponsorLink');
+              sBtn.href = veri.sponsorLink;
+              sBtn.target = '_blank';
+              sBtn.rel = 'noopener';
+            }
+            diliUygula(document.getElementById('dilSecici').value);
+          }).catch(function () {});
+        } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>

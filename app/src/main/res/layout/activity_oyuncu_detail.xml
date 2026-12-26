@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/sayfaArkaPlan"
+    android:orientation="vertical">
+
+    <!-- Ortak Üst Başlık Barı -->
+    <include
+        android:id="@+id/ustBar"
+        layout="@layout/view_ortak_ust_bar" />
+
+    <!-- Ortak Oyuncu Profil İçeriği -->
+    <include
+        android:id="@+id/profilIcerik"
+        layout="@layout/view_oyuncu_profil_icerik" />
+
+</LinearLayout>

@@ -1,0 +1,21 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Futbol topu ikonu (Gol) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2z"
+        android:strokeWidth="1.8"
+        android:strokeColor="#2E7D32" />
+    <path
+        android:fillColor="#2E7D32"
+        android:pathData="M12,7.5L16.3,10.6L14.6,15.6H9.4L7.7,10.6L12,7.5Z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M12,2V7.5M21.5,8.9L16.3,10.6M17.9,20.1L14.6,15.6M6.1,20.1L9.4,15.6M2.5,8.9L7.7,10.6"
+        android:strokeWidth="1.5"
+        android:strokeColor="#2E7D32"
+        android:strokeLineCap="round" />
+</vector>

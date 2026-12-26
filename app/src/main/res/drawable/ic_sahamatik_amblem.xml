@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="88dp"
+    android:height="88dp"
+    android:viewportWidth="88"
+    android:viewportHeight="88">
+    <!-- Splash ve marka başlıklarında kullanılan SahaMatik kalkan-saha amblemi -->
+    <path
+        android:fillColor="#144D3A"
+        android:strokeColor="#C7A233"
+        android:strokeWidth="3"
+        android:strokeLineJoin="round"
+        android:pathData="M44,6 L74,16.5 L74,45.5 C74,63.2 61.2,76.3 44,82 C26.8,76.3 14,63.2 14,45.5 L14,16.5 Z" />
+
+    <!-- Saha çerçevesi -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3EC"
+        android:strokeWidth="2"
+        android:strokeLineJoin="round"
+        android:pathData="M27,24 L61,24 L61,61 L27,61 Z" />
+
+    <!-- Orta saha çizgisi -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3EC"
+        android:strokeWidth="1.8"
+        android:pathData="M27,42.5 L61,42.5" />
+
+    <!-- Orta yuvarlak -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#C7A233"
+        android:strokeWidth="2.2"
+        android:pathData="M44,35.3 A7.2,7.2 0 1,1 43.99,35.3 Z" />
+
+    <!-- Santra noktası -->
+    <path
+        android:fillColor="#C7A233"
+        android:pathData="M44,40.3 A2.2,2.2 0 1,1 43.99,40.3 Z" />
+
+    <!-- Ceza sahaları -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3EC"
+        android:strokeWidth="1.6"
+        android:pathData="M35,24 L35,30 L53,30 L53,24 M35,61 L35,55 L53,55 L53,61" />
+</vector>

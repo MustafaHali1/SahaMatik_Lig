@@ -2,4 +2,44 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Ana Marka Paleti -->
+    <color name="primaryDark">#0F3D2E</color>
+    <color name="accentGold">#C7A233</color>
+
+    <!-- Ortak Tasarım Yüzey & Metin Tokenları (Açık Tema) -->
+    <color name="bgLight">#F5F3EC</color>
+    <color name="sayfaArkaPlan">#F5F3EC</color>
+    <color name="kartYuzey">#FFFFFF</color>
+    <color name="girdiYuzey">#F2EFE6</color>
+    <color name="inceKenarlik">#E2DDD0</color>
+    <color name="ustBarArkaPlan">#0F3D2E</color>
+    <color name="ustBarButonYuzey">#164B39</color>
+    <color name="ustBarMetin">#F5F3EC</color>
+
+    <color name="textDark">#16201C</color>
+    <color name="textSecondary">#5B6660</color>
+    <color name="textLight">#8CAA9A</color>
+    <color name="ipucuMetin">#8C9E95</color>
+
+    <!-- Takım & Durum Renkleri -->
+    <color name="teamHome">#2E7D4F</color>
+    <color name="teamAway">#C0392B</color>
+    <color name="goalGreen">#2E7D4F</color>
+    <color name="cardYellow">#F1C40F</color>
+    <color name="cardRed">#E74C3C</color>
+    <color name="subBlue">#3498DB</color>
+    <color name="deleteRed">#C0392B</color>
+    <color name="successGreen">#1E7A4D</color>
+
+    <!-- Ortak Diyalog Tokenları -->
+    <color name="dialogBg">#FFFFFF</color>
+    <color name="dialogTitle">#16201C</color>
+    <color name="dialogText">#5B6660</color>
+    <color name="dialogDivider">#E2DDD0</color>
+    <color name="anaButonYuzey">#0F3D2E</color>
+
+    <!-- Alt Navigasyon Barı Tokenları (Açık Tema) -->
+    <color name="altMenuAktif">#0F3D2E</color>
+    <color name="altMenuPasif">#6A7871</color>
 </resources>

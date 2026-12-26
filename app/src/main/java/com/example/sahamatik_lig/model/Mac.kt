@@ -1,14 +1,16 @@
 package com.example.sahamatik_lig.model
 
-data class Mac (
+import java.io.Serializable
+
+/**
+ * Lig veya eleme turundaki tek bir maç eşleşmesini temsil eder.
+ */
+data class Mac(
     val id: Int,
     val hafta: Int,
     val takim1: String,
     val takim2: String,
     var skor1: Int? = null,
     var skor2: Int? = null,
-
-    ) {
-    var isOynadi: Boolean= false
-    var isOynandi: Boolean=false
-}
+    var isOynandi: Boolean
+) : Serializable

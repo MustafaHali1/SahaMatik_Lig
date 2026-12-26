@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="280dp"
+    android:layout_height="wrap_content"
+    android:layout_gravity="center"
+    android:background="@drawable/bg_dialog_card"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="28dp">
+
+    <!-- Dönen Futbol Topu -->
+    <ImageView
+        android:id="@+id/ivKutlamaTop"
+        android:layout_width="84dp"
+        android:layout_height="84dp"
+        android:contentDescription="Gol Topu"
+        android:src="@drawable/ic_football" />
+
+    <!-- GOL Başlığı -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:letterSpacing="0.1"
+        android:text="GOL!"
+        android:textColor="@color/accentGold"
+        android:textSize="32sp"
+        android:textStyle="bold" />
+
+    <!-- Golü Atan Oyuncu -->
+    <TextView
+        android:id="@+id/tvGolAtanIsim"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="Oyuncu"
+        android:textColor="@color/dialogTitle"
+        android:textSize="17sp"
+        android:textStyle="bold" />
+
+    <!-- Skor -->
+    <TextView
+        android:id="@+id/tvKutlamaSkor"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="1 - 0"
+        android:textColor="@color/dialogText"
+        android:textSize="15sp" />
+
+</LinearLayout>

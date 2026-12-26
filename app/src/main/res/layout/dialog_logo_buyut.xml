@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="center"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <!-- Bulut Kartı (Büyütülmüş Takım Logosu) -->
+    <androidx.cardview.widget.CardView
+        android:layout_width="300dp"
+        android:layout_height="wrap_content"
+        app:cardBackgroundColor="@color/dialogBg"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="8dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="24dp">
+
+            <!-- Takım İsmi (Büyük Yeşil) -->
+            <TextView
+                android:id="@+id/tvBulutTakimAdi"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="Takım Adı"
+                android:textColor="@color/dialogTitle"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <!-- Lig İsmi (Altın Sarısı) -->
+            <TextView
+                android:id="@+id/tvBulutLigAdi"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:gravity="center"
+                android:text="Lig İsmi"
+                android:textColor="#C7A233"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <!-- Büyük Logo Çerçevesi -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="220dp"
+                android:layout_height="220dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="20dp"
+                app:cardBackgroundColor="@color/ustBarArkaPlan"
+                app:cardCornerRadius="110dp"
+                app:cardElevation="4dp"
+                app:strokeColor="#C7A233"
+                app:strokeWidth="2dp">
+
+                <ImageView
+                    android:id="@+id/ivBulutBuyukLogo"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="centerCrop"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tvBulutLogoHarf"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:text="T"
+                    android:textColor="#C7A233"
+                    android:textSize="84sp"
+                    android:textStyle="bold" />
+            </androidx.cardview.widget.CardView>
+
+            <!-- Kapat Butonu -->
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnBulutLogoKapat"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_dialog_input"
+                android:text="Kapat"
+                android:textAllCaps="false"
+                android:textColor="@color/textDark"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+</LinearLayout>

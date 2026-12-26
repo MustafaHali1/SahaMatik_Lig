@@ -2,70 +2,160 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#FFFFFF">
+    android:background="@color/sayfaArkaPlan"
+    android:orientation="vertical">
 
-    <!-- Üst Yeşil Başlık BARI -->
+    <!-- Ortak Üst Başlık Barı -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:background="#00C853"
+        android:layout_height="wrap_content"
+        android:background="@color/ustBarArkaPlan"
         android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:paddingHorizontal="16dp"
-        android:orientation="horizontal">
+        android:paddingTop="36dp"
+        android:paddingBottom="12dp">
 
-        <TextView
+        <ImageView
             android:id="@+id/tvBack"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="&lt;-"
-            android:textColor="#FFFFFF"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:paddingEnd="16dp"/>
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:contentDescription="@string/geri_don"
+            android:focusable="true"
+            android:padding="8dp"
+            android:src="@drawable/ic_geri_vektor" />
 
         <TextView
             android:id="@+id/tvLigTitle"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="Lig Detayı"
-            android:textColor="#FFFFFF"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:text="@string/lig_detay_baslik"
+            android:textColor="@color/ustBarMetin"
             android:textSize="20sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Sıralama / Maçlar Butonları -->
+    <!-- Sekmeler Alanı (Sıralama - Maçlar - İstatistikler) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@color/ustBarArkaPlan"
         android:orientation="horizontal"
-        android:gravity="center"
-        android:padding="16dp">
+        android:paddingHorizontal="16dp">
 
-        <Button
-            android:id="@+id/btnSiralama"
-            android:layout_width="0dp"
+        <!-- 1. Sekme: Sıralama -->
+        <LinearLayout
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Sıralama"
-            android:backgroundTint="#00C853"
-            android:textColor="#FFFFFF"
-            android:layout_marginEnd="8dp"/>
+            android:layout_marginEnd="24dp"
+            android:orientation="vertical">
 
-        <Button
-            android:id="@+id/btnMaclar"
-            android:layout_width="0dp"
+            <TextView
+                android:id="@+id/btnSiralama"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@android:color/transparent"
+                android:paddingVertical="10dp"
+                android:text="@string/sekme_siralama"
+                android:textColor="@color/ustBarMetin"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <View
+                android:id="@+id/indicatorSiralama"
+                android:layout_width="match_parent"
+                android:layout_height="2.5dp"
+                android:background="@color/accentGold" />
+        </LinearLayout>
+
+        <!-- 2. Sekme: Maçlar -->
+        <LinearLayout
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Maçlar"
-            android:backgroundTint="#D9D9D9"
-            android:textColor="#000000"/>
+            android:layout_marginEnd="24dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/btnMaclar"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@android:color/transparent"
+                android:paddingVertical="10dp"
+                android:text="@string/sekme_maclar"
+                android:textColor="@color/textLight"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <View
+                android:id="@+id/indicatorMaclar"
+                android:layout_width="match_parent"
+                android:layout_height="2.5dp"
+                android:background="@color/accentGold"
+                android:visibility="invisible" />
+        </LinearLayout>
+
+        <!-- 3. Sekme: İstatistikler -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="24dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/btnIstatistik"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@android:color/transparent"
+                android:paddingVertical="10dp"
+                android:text="@string/sekme_istatistikler"
+                android:textColor="@color/textLight"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <View
+                android:id="@+id/indicatorIstatistik"
+                android:layout_width="match_parent"
+                android:layout_height="2.5dp"
+                android:background="@color/accentGold"
+                android:visibility="invisible" />
+        </LinearLayout>
+
+        <!-- 4. Sekme: Eleme Ağacı (Yalnızca grup turnuvası ve Play-Off liglerde görünür) -->
+        <LinearLayout
+            android:id="@+id/sekmeEleme"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/btnEleme"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@android:color/transparent"
+                android:paddingVertical="10dp"
+                android:text="@string/sekme_eleme"
+                android:textColor="@color/textLight"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <View
+                android:id="@+id/indicatorEleme"
+                android:layout_width="match_parent"
+                android:layout_height="2.5dp"
+                android:background="@color/accentGold"
+                android:visibility="invisible" />
+        </LinearLayout>
     </LinearLayout>
 
-    <!-- Fragment'ların Yükleneceği Kutu (Container) -->
     <FrameLayout
         android:id="@+id/fragmentContainer"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="0dp"
+        android:layout_weight="1" />
 
 </LinearLayout>

@@ -1,0 +1,122 @@
+===== YZ 1 =====
+1. Başlangıç puanı
+
+Maçta süre alan her oyuncu (ilk 7 veya yedekten giren) 6.0 ile başlar.
+
+2. Gol katkısı
+
+Forvet golü: +1.0
+Orta saha golü: +1.3
+Defans / kaleci golü: +1.8
+Hat-trick bonusu: 3. golde bir kez +0.5
+
+3. Asist ve takım sonucu
+
+Asist: +0.7 (mevki fark etmez)
+Galibiyet: kazanan takımın tüm oyuncularına +0.4
+Beraberlik: iki takımın tüm oyuncularına +0.1
+Mağlubiyet: tüm oyunculara -0.3
+
+4. Savunma dengesi (kaleci ve defans)
+
+Takım hiç gol yemediyse: +1.0 (orta saha +0.3)
+Takım 1-2 gol yediyse: +0.4
+gol ve sonrası: her gol için -0.3 (en fazla -1.5)
+
+5. Disiplin cezaları
+
+Sarı kart: -0.5
+Kırmızı kart: -2.0
+Aynı maçta sarı ve kırmızı varsa sadece kırmızı uygulanır.
+
+6. Sınır kuralı
+
+Toplam puan 4.0 ile 10.0 arasına sıkıştırılır. 1 ondalık gösterilir.
+
+7. Maçın adamı
+
+En yüksek puanlı oyuncu seçilir.
+Eşitlikte gol+asist fazla olan, hâlâ eşitse kazanan takımdan olan seçilir.
+
+8. Sezon puanı
+
+Son 10 maçın ortalaması alınır.
+3 maçtan az oynayan oyuncuda “-” gösterilir.
+
+9. Hesaplama zamanı
+
+Puan, maç “bitti” işaretlenince hesaplanır. Maç sırasında gösterilmez.
+
+10. Renk skalası
+
+4.0-4.9: kırmızı
+5.0-6.4: turuncu
+6.5-7.4: sarı
+7.5-8.9: yeşil
+9.0 ve üstü: altın
+
+11. Sonradan eklenecekler (uygulama bu verileri tutmaya başlayınca)
+
+Kurtarış (kaleci): +0.15, en fazla +1.5. Bu gelince yenilen gol cezasını -0.3'ten -0.2'ye çek.
+Kendi kalesine gol: -1.0
+Kaçan penaltı: -0.7
+===== YZ 2 =====
+1. Başlangıç (Nötr) TabanıSahaya ilk 7'de çıkan veya yedekten oyuna giren her oyuncu maça 6.0 başlangıç puanı ile adım atar.Maç boyunca hiçbir aksiyona (gol, asist, kart, aşırı gol yeme) karışmayan standart bir oyuncu maçı nötr puanı olan 6.0 ile tamamlar.
+
+2. Pozisyona Göre Skor Katkısı (Artılar)Geri hatların hücuma katkısı oyuna etkisi bakımından daha yüksek katsayı ile ödüllendirilir:Forvet Golü: Her gol için +1.2 puanOrta Saha Golü: Her gol için +1.5 puanDefans / Kaleci Golü: Her gol için +2.0 puanAsist: Mevki fark etmeksizin her tescilli asist için +0.8 puan
+
+3. Takım Başarısı Bonusu (Artılar)Galibiyet: Kazanan takımın tüm oyuncularına +0.5 puanBeraberlik: İki takımın tüm oyuncularına +0.2 puanMağlubiyet: 0.0 puan (Ekstra puan verilmez)
+
+4. Savunma & Gol Yeme Dengesi (Artı ve Eksiler)Sadece Kaleci ve Defans mevkisindeki oyuncuları etkiler:Az Gol Yeme (Clean Sheet / Sağlam Savunma): Takım maç boyunca 2 veya daha az gol yediyse kaleci ve defanslara +0.7 puanYenilen Gol Cezası: Takımın yediği her 2 gol başına (2., 4., 6., 8. gollerde) kaleci ve defans oyuncularından -0.4 puan düşülür.
+
+5. Disiplin Cezaları (Eksiler)Sarı Kart: Görülen her sarı kart için -0.6 puanKırmızı Kart: Doğrudan veya çift sarıdan kırmızı kart için -2.5 puan
+
+6. Alt ve Üst Sınır Kuralı (Clamp Motoru)Hesaplanan tüm artı ve eksi puanlar başlangıçtaki 6.0 tabanına eklenir. Çıkan sonuç kesin olarak en az 4.0, en fazla 10.0 aralığında tutulur:$$\text{Nihai Reyting} = \min(10.0, \max(4.0, \text{Hesaplanan Puan}))$$Tavan: Ne kadar gol atarsa atsın puan 10.0 değerini geçemez.Taban: Kırmızı kart görse veya takımı hezimet yaşasa bile puan 4.0 altına düşmez.
+
+7. Maçın Adamı (MOTM) BelirlenmesiMaç tamamlandığında (veya kilitlendiğinde) iki takımdaki tüm oyuncuların reytingleri hesaplanır.En yüksek puana ulaşan oyuncu macinAdamiUsername olarak tescillenir.Eşitlik Bozmaları (Tie-Break): İki oyuncunun puanı eşit çıkarsa:Takımı kazanan oyuncu,Kart görmemiş olan oyuncu,Daha fazla gol ve asist katkısı veren oyuncu öncelik kazanır.
+
+===== YZ 3 =====
+
+1. Başlangıç (Nötr) Tabanı
+Sahaya ilk 11'de çıkan veya yedekten oyuna giren her oyuncu maça 6.0 başlangıç puanı ile başlar.
+Maç boyunca puanını etkileyecek herhangi bir aksiyon gerçekleştirmeyen oyuncu, takımının sonucundan bağımsız olarak değil, takım bonusu veya cezası da hesaba katılarak değerlendirilir.
+2. Pozisyona Göre Skor Katkısı (Artılar)
+
+Gol katkısının oyuncunun mevkisine göre farklı değerlendirilmesi:
+
+Forvet Golü: Her gol için +1.0 puan
+Orta Saha Golü: Her gol için +1.3 puan
+Defans / Kaleci Golü: Her gol için +1.8 puan
+Asist: Mevki fark etmeksizin her tescilli asist için +0.7 puan
+3. Takım Başarısı Bonusu (Artılar)
+Galibiyet: Kazanan takımın tüm oyuncularına +0.4 puan
+Beraberlik: İki takımın tüm oyuncularına +0.2 puan
+Mağlubiyet: 0.0 puan
+4. Savunma & Gol Yeme Dengesi (Artı ve Eksiler)
+
+Yalnızca kaleci ve defans mevkisindeki oyuncular için uygulanır:
+
+Az Gol Yeme (Clean Sheet / Sağlam Savunma): Takım maç boyunca hiç gol yemezse kaleci ve defans oyuncularına +0.8 puan verilir.
+Yenilen Gol Cezası: Takımın yediği her 2 gol için kaleci ve defans oyuncularından -0.5 puan düşülür. Ceza 2., 4., 6. ve 8. yenilen gollerde uygulanır.
+5. Disiplin Cezaları (Eksiler)
+Sarı Kart: Görülen her sarı kart için -0.5 puan
+Kırmızı Kart: Doğrudan veya çift sarıdan kırmızı kart için -2.0 puan
+6. Alt ve Üst Sınır Kuralı (Clamp Motoru)
+Her oyuncunun nihai puanı, başlangıç puanına bütün artı ve eksi puanların eklenmesiyle hesaplanır.
+Hesaplanan puan en az 4.0, en fazla 10.0 aralığında tutulur.
+
+Formül:
+
+[
+\text{Nihai Reyting}=\min(10.0,\max(4.0,\text{Hesaplanan Puan}))
+]
+
+Tavan: Oyuncu ne kadar gol veya asist katkısı sağlarsa sağlasın puanı 10.0'ı geçemez.
+Taban: Oyuncunun puanı, aldığı kartlar veya takımının yediği goller ne kadar fazla olursa olsun 4.0'ın altına düşemez.
+7. Maçın Adamı (MOTM) Belirlenmesi
+Maç tamamlandığında veya kilitlendiğinde iki takımın bütün oyuncularının nihai reytingleri hesaplanır.
+En yüksek reytinge sahip oyuncunun kullanıcı adı macinAdamiUsername olarak kaydedilir.
+Eşitlik Bozmaları (Tie-Break): İki veya daha fazla oyuncunun reytingi eşitse şu öncelik sırası uygulanır:
+Takımı kazanan oyuncu.
+Hiç kart görmemiş oyuncu.
+Daha fazla gol ve asist katkısı sağlayan oyuncu.

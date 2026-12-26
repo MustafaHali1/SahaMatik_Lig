@@ -1,0 +1,270 @@
+<resources>
+    <string name="app_name">SahaMatik</string>
+    <string name="marka_ust_baslik">SAHAMATIK</string>
+    <string name="marka_alt_baslik">7v7 Football League &amp; Analytics Platform</string>
+
+    <!-- Shared Navigation & General -->
+    <string name="geri_don">Back</string>
+    <string name="ayarlar_baslik">Settings</string>
+    <string name="vazgec">Cancel</string>
+    <string name="kaydet">Save</string>
+    <string name="onayla">Confirm</string>
+    <string name="devam_et">Continue</string>
+    <string name="cikis_yap">Sign Out</string>
+    <string name="goster">Show</string>
+    <string name="gizle">Hide</string>
+    <string name="isleniyor">Processing...</string>
+
+    <!-- Home Screen (Kickoff) -->
+    <string name="ana_liglerim_baslik">Kickoff</string>
+    <string name="ana_aktif_organizasyonlar">Active Matches &amp; Leagues</string>
+    <string name="bos_lig_baslik">No Leagues or Matches Yet</string>
+    <string name="bos_lig_aciklama">Tap the + button below to create a classic league, group tournament, or single match.</string>
+    <string name="format_klasik_lig">%1$d Teams • Classic League</string>
+    <string name="format_grup_turnuvasi">%1$d Teams • Group Tournament</string>
+    <string name="format_tekil_mac">Single Match • %1$s vs %2$s</string>
+
+    <!-- League, Team & Player Screens -->
+    <string name="lig_detay_baslik">League Details</string>
+    <string name="sekme_siralama">Standings</string>
+    <string name="sekme_maclar">Matches</string>
+    <string name="sekme_istatistikler">Statistics</string>
+    <string name="oyuncu_profili_baslik">Player Profile</string>
+    <string name="kariyer_ozeti_baslik">Career Summary</string>
+    <string name="katildigi_ligler_baslik">Leagues Joined</string>
+    <string name="katildigi_maclar_baslik">Single Matches Played</string>
+    <string name="oyuncu_ekle_buton">Add Player</string>
+    <string name="davet_linki_buton">Share Invite Link</string>
+    <string name="mevki_kaleci">Goalkeeper</string>
+    <string name="mevki_defans">Defender</string>
+    <string name="mevki_orta_saha">Midfielder</string>
+    <string name="mevki_forvet">Forward</string>
+
+    <!-- Main Settings Screen -->
+    <string name="ayarlar_bolum_gorunum">Appearance &amp; Language</string>
+    <string name="ayarlar_dil_baslik">App Language</string>
+    <string name="ayarlar_dil_turkce">Türkçe</string>
+    <string name="ayarlar_dil_ingilizce">English</string>
+    <string name="ayarlar_dil_arapca">العربية</string>
+    <string name="ayarlar_tema_baslik">Appearance Theme</string>
+    <string name="ayarlar_tema_acik">Light Theme (Classic)</string>
+    <string name="ayarlar_tema_koyu">Dark Theme (Night)</string>
+    <string name="ayarlar_tema_sistem">System Default</string>
+
+    <string name="ayarlar_bolum_hesap">Account</string>
+    <string name="ayarlar_profil_ac">My Player Profile</string>
+    <string name="ayarlar_guvenlik_satir_baslik">Security &amp; Login</string>
+    <string name="ayarlar_guvenlik_satir_alt">Password, recovery email, and fingerprint lock</string>
+
+    <string name="ayarlar_bolum_oturum">Session &amp; App</string>
+    <string name="ayarlar_oturumu_kapat">Sign Out</string>
+    <string name="ayarlar_oturumu_kapat_alt">End session on this device</string>
+    <string name="ayarlar_hakkinda_baslik">About SahaMatik</string>
+    <string name="ayarlar_hakkinda_alt">Version 1.0</string>
+    <string name="ayarlar_giris_yapilmamis">No active player session</string>
+
+    <!-- Security & Login Sub-screen -->
+    <string name="guvenlik_ekrani_baslik">Security &amp; Login</string>
+    <string name="guvenlik_bolum_giris">Login Credentials</string>
+    <string name="guvenlik_bolum_cihaz">Device Protection</string>
+    <string name="ayarlar_sifre_degistir">Change Password</string>
+    <string name="ayarlar_sifre_degistir_alt">Verify your current password to set a new one</string>
+    <string name="ayarlar_kurtarma_eposta">Recovery Email</string>
+    <string name="ayarlar_kurtarma_eposta_ekle">Link an email for password recovery</string>
+    <string name="ayarlar_biyometrik_baslik">App Fingerprint Lock</string>
+    <string name="ayarlar_biyometrik_alt">Require fingerprint or screen lock when opening app</string>
+
+    <!-- Change Password & Recovery Dialogs -->
+    <string name="sifre_degistir_aciklama">For your security, enter your current password first, then enter your new password twice.</string>
+    <string name="mevcut_sifre_etiket">Current Password</string>
+    <string name="mevcut_sifre_ipucu">Enter your current password</string>
+    <string name="yeni_sifre_etiket">New Password</string>
+    <string name="yeni_sifre_ipucu">At least 8 characters</string>
+    <string name="yeni_sifre_tekrar_etiket">Confirm New Password</string>
+    <string name="yeni_sifre_tekrar_ipucu">Re-enter your new password</string>
+    <string name="sifre_tekrar_uyusmuyor">New passwords do not match.</string>
+    <string name="mevcut_sifre_hatali">Current password is incorrect.</string>
+    <string name="yeni_sifre_eskisiyle_ayni">New password must differ from current password.</string>
+    <string name="ayarlar_sifre_guncellendi">Your password has been updated.</string>
+
+    <string name="kurtarma_eposta_aciklama">Enter your email address and current password to receive reset links if you forget your password.</string>
+    <string name="eposta_etiket">Email Address</string>
+    <string name="eposta_ipucu">example@email.com</string>
+    <string name="ayarlar_eposta_guncellendi">Recovery email linked to your account.</string>
+
+    <!-- Fingerprint & App Lock -->
+    <string name="biyometrik_aktif_edildi">Fingerprint lock enabled.</string>
+    <string name="biyometrik_kapatildi">Fingerprint lock disabled.</string>
+    <string name="biyometrik_cihazda_yok">No fingerprint or screen lock enrolled on this phone. Please add one in device settings first.</string>
+    <string name="uygulama_kilidi_baslik">SahaMatik Locked</string>
+    <string name="uygulama_kilidi_aciklama">Verify your fingerprint or screen lock to continue.</string>
+    <string name="uygulama_kilidi_ac_buton">Unlock</string>
+
+    <!-- Bottom Navigation & My Profile Tab -->
+    <string name="sekme_ana_ekran">Kickoff</string>
+    <string name="sekme_profilim">My Profile</string>
+    <string name="sekme_ayarlar">Settings</string>
+    <string name="istatistik_mac">Matches</string>
+    <string name="istatistik_gol">Goals</string>
+    <string name="istatistik_asist">Assists</string>
+    <string name="istatistik_sari_kart">Yellow Cards</string>
+    <string name="istatistik_kirmizi_kart">Red Cards</string>
+    <string name="istatistik_yedigi_gol">Goals Conceded</string>
+    <string name="rozet_lig">LEAGUE</string>
+    <string name="rozet_mac">MATCH</string>
+    <string name="profil_lig_bos">Has not participated in a league or tournament yet.</string>
+    <string name="profil_mac_bos">Has not played a single match yet.</string>
+    <string name="profil_oturum_yok_baslik">No Active Player Account</string>
+    <string name="profil_oturum_yok_aciklama">Create a profile or sign in to view your career stats, ratings, and match history.</string>
+    <string name="profil_giris_veya_olustur_buton">Sign In / Create Profile</string>
+    <string name="profil_foto_kaydedildi">Profile photo updated.</string>
+
+    <!-- Privacy Policy & Account Deletion -->
+    <string name="ayarlar_gizlilik_baslik">Privacy Policy</string>
+    <string name="ayarlar_gizlilik_alt">View data privacy and terms of use</string>
+    <string name="ayarlar_gizlilik_acilamadi">Could not open privacy policy page.</string>
+    <string name="guvenlik_bolum_tehlikeli">Account Management</string>
+    <string name="hesap_sil_baslik">Permanently Delete Account</string>
+    <string name="hesap_sil_alt">Remove your profile and account data from our servers</string>
+    <string name="hesap_sil_aciklama">This action cannot be undone. Enter your current password to continue.</string>
+    <string name="hesap_sil_onay_buton">Delete Account</string>
+    <string name="hesap_sil_son_baslik">Final Deletion Confirmation</string>
+    <string name="hesap_sil_son_aciklama">Your player profile and username will be permanently deleted. Are you sure?</string>
+    <string name="hesap_silindi_mesaji">Your account has been permanently deleted.</string>
+
+    <!-- In-App Update Check -->
+    <string name="guncelleme_baslik">New Version Available (%1$s)</string>
+    <string name="guncelleme_varsayilan_not">Download the latest version for new features and improvements.</string>
+    <string name="guncelleme_buton">Update</string>
+    <string name="guncelleme_sonra">Later</string>
+
+    <!-- Format Selection & Creation -->
+    <string name="format_sec_baslik">Select Organization Format</string>
+    <string name="format_klasik_baslik">Classic League</string>
+    <string name="format_klasik_aciklama">Single standings table. Every team plays each other.</string>
+    <string name="format_grup_baslik">Group Tournament</string>
+    <string name="format_grup_aciklama">Teams split into groups (A, B). Top teams advance to knockouts.</string>
+    <string name="format_tekil_baslik">Single Match (7v7)</string>
+    <string name="format_tekil_aciklama">Set up two teams without a league, enter lineups, and play right away.</string>
+
+    <string name="tekil_mac_baslik_adim1">Create Single Match (1/3)</string>
+    <string name="tekil_mac_adi_etiket">Match Title</string>
+    <string name="tekil_mac_adi_ipucu">e.g. Tuesday 21:00 Match</string>
+    <string name="tekil_mac_ev_etiket">Team 1 (Home)</string>
+    <string name="tekil_mac_ev_ipucu">e.g. Green Team</string>
+    <string name="tekil_mac_dep_etiket">Team 2 (Away)</string>
+    <string name="tekil_mac_dep_ipucu">e.g. White Team</string>
+
+    <string name="lig_olustur_baslik">Create New League (1/2)</string>
+    <string name="lig_adi_etiket">League Name</string>
+    <string name="lig_adi_ipucu">e.g. Super 7v7 League</string>
+    <string name="takim_sayisi_etiket">Number of Teams</string>
+    <string name="takim_sayisi_ipucu">How many teams? (e.g. 4, 6)</string>
+
+    <string name="grup_turnuva_baslik">Create Group Tournament</string>
+    <string name="grup_adi_etiket">Tournament / Cup Name</string>
+    <string name="grup_adi_ipucu">e.g. City Cup</string>
+    <string name="grup_sayisi_etiket">Number of Groups</string>
+    <string name="grup_sayisi_ipucu">How many groups? (e.g. 2, 4)</string>
+    <string name="grup_takimlar_etiket">Team Names (One per line)</string>
+    <string name="grup_baslat_buton">Start Tournament</string>
+
+    <!-- Registration & Login Dialog -->
+    <string name="kayit_baslik">Create Player Profile</string>
+    <string name="kayit_alt_baslik">Set your identity for your football career</string>
+    <string name="kayit_foto_ekle">Add Face Photo (Optional)</string>
+    <string name="kayit_ad_soyad">Full Name</string>
+    <string name="kayit_ad_soyad_ipucu">e.g. Alex Morgan</string>
+    <string name="kayit_kullanici_adi">Username (@username)</string>
+    <string name="kayit_kullanici_uyari">This username is already taken!</string>
+    <string name="kayit_onerilen_adlar">Suggested Usernames:</string>
+    <string name="kayit_kurtarma_eposta">Recovery Email (For Password Reset)</string>
+    <string name="kayit_kurtarma_eposta_ipucu">example@email.com (optional)</string>
+    <string name="kayit_sifre_etiket">Password (8 Characters)</string>
+    <string name="kayit_sifre_kural">At least 8 chars, upper/lowercase, number and symbol (!@#_ etc.)</string>
+    <string name="kayit_sifremi_unuttum">Forgot Password (Email / Fingerprint)</string>
+    <string name="kayit_onerilen_sifreler">Suggested Strong Passwords (Tap to Select):</string>
+    <string name="kayit_yenile">Refresh</string>
+    <string name="kayit_mevki_sec">Select Position</string>
+    <string name="kayit_forma_no">Favorite Jersey Number</string>
+    <string name="kayit_olustur_buton">Create Profile &amp; Start</string>
+    <string name="kayit_mod_giris">Already have an account? Sign In</string>
+    <string name="giris_baslik">Sign In to Your Account</string>
+    <string name="giris_alt_baslik">Connect using your @username and password</string>
+    <string name="giris_sifre_not">Enter your password (if legacy account has none, enter a new 8-char password).</string>
+    <string name="giris_baglan_buton">Sign In</string>
+    <string name="giris_mod_kayit">Need a new account? Create Profile</string>
+    <string name="giris_yapiliyor">Signing in...</string>
+    <string name="olusturuluyor">Creating...</string>
+    <string name="ortak_kapat">Close</string>
+    <string name="takim_isimleri_gir_baslik">Enter Team Names (2/2)</string>
+    <string name="takim_adi_ipucu_numarali">Team %1$d Name</string>
+    <string name="kura_cek_baslat">Draw &amp; Start</string>
+    <string name="tum_alanlari_doldur_uyari">Please fill in all fields!</string>
+    <string name="mac_detayi_baslik">Match Details</string>
+    <string name="mac_hafta_detayi_baslik">Week %1$d • Match Details</string>
+    <string name="yedi_kisilik_kadro_baslik">%1$s • 7-a-Side Squad</string>
+    <string name="yedek_kulubesi_baslik">Bench</string>
+    <string name="yedek_oyuncu_sayisi">%1$d Players</string>
+    <string name="yedek_yok_mesaji">No substitutes on the bench.</string>
+    <string name="mac_kaydi_baslik">Save Match</string>
+    <string name="mac_kaydet_ve_cik">Save &amp; Exit</string>
+    <string name="mac_kaydetmeden_cik">Exit Without Saving</string>
+    <string name="mac_kaydetmeden_cik_aciklama">If you exit without saving, your latest score and stat changes will not be saved to player careers.</string>
+    <string name="asisti_kim_yapti">Who Made the Assist?</string>
+    <string name="asist_yok_bireysel">No Assist (Solo Goal)</string>
+    <string name="kadroya_oyuncu_sec">Select Player for Squad</string>
+    <string name="dogrulanmis_profiller_ipucu">Search and add from verified profiles</string>
+    <string name="oyuncu_ara_ipucu">Search \@username or Name...</string>
+    <string name="arama_ekle_buton">+ Add</string>
+    <string name="logo_degistir_ipucu">Tap to change logo</string>
+    <string name="tablo_takim">Team</string>
+    <string name="tablo_o">P</string>
+    <string name="tablo_g">W</string>
+    <string name="tablo_b">D</string>
+    <string name="tablo_m">L</string>
+    <string name="tablo_puan">Pts</string>
+    <string name="en_cok_gol_atan">Top scoring teams</string>
+    <string name="en_cok_gol_yiyen">Most goals conceded</string>
+    <string name="maci_bitir_secenek">Finish Match</string>
+    <string name="maci_bitir_emin_misiniz_baslik">Are You Sure You Want to Finish the Match?</string>
+    <string name="maci_bitir_emin_misiniz_aciklama">The match will be saved as completed and all player stats and ratings will be finalized.</string>
+    <string name="maci_bitir_onay_buton">Yes, Finish Match</string>
+    <string name="tur_ceyrek_final">Quarter-Final</string>
+    <string name="tur_yari_final">Semi-Final</string>
+    <string name="tur_final">Final</string>
+    <string name="tur_hafta">Week %1$d</string>
+    <string name="maclar_tur_baslik">Fixtures &amp; Matches</string>
+    <string name="eleme_turunu_baslat">Start Knockout Stage</string>
+    <string name="eleme_kurali_sec_baslik">Choose Knockout Rule</string>
+    <string name="eleme_secenek_final">Final (Top 2 Teams)</string>
+    <string name="eleme_secenek_yari_final">Semi-Final (4 Teams)</string>
+    <string name="eleme_secenek_altili_ceyrek">Quarter-Final (6 Teams)</string>
+    <string name="eleme_secenek_ceyrek_final">Quarter-Final (8 Teams • Incl. 3rd Place)</string>
+    <string name="eleme_bye_baslik">Choose Direct Semi-Finalists</string>
+    <string name="eleme_bye_alt_baslik">Select 2 teams to advance directly to the Semi-Final without playing Quarter-Finals (%1$d/2):</string>
+    <string name="eleme_bye_onayla">Start Knockout</string>
+    <string name="eleme_bye_kura">Random Draw</string>
+    <string name="eleme_onay_baslik">Start Knockout Stage</string>
+    <string name="eleme_onay_aciklama">Selected rule: %1$s\n\nOnce started, this knockout rule cannot be changed. Do you want to continue?</string>
+    <string name="eleme_onay_buton">Start</string>
+    <string name="mac_yedek">Bench</string>
+    <string name="klasik_lig_eleme_secenegi">Enable post-league Play-Offs</string>
+    <string name="eleme_agacini_gor">View Knockout Bracket</string>
+    <string name="eleme_agaci_baslik">Knockout Bracket</string>
+    <string name="eleme_sampiyon_baslik">TOURNAMENT CHAMPION</string>
+    <string name="eleme_agaci_bos">Knockout stage has not started yet.</string>
+    <string name="org_sil_ilk_baslik">Delete Organization</string>
+    <string name="org_sil_ilk_aciklama">You are about to delete \'%1$s\'. All teams, squads and match results will be removed.</string>
+    <string name="org_sil_son_baslik">Confirm Permanent Deletion</string>
+    <string name="org_sil_son_aciklama">Permanently delete \'%1$s\'? This action cannot be undone.</string>
+    <string name="org_sil_son_buton">Delete Permanently</string>
+    <string name="org_silindi_mesaj">%1$s has been permanently deleted.</string>
+    <string name="org_ayril_baslik">Leave Squad</string>
+    <string name="org_ayril_aciklama">You did not create this organization. Leaving will not delete the league; only your squad spot will be cleared and removed from your list.\n\nYour career stats remain safe on your profile.</string>
+    <string name="org_ayrildiniz_mesaj">You left the %1$s squad.</string>
+    <string name="sekme_eleme">Bracket</string>
+    <string name="eleme_kazanan_bekleniyor">Winner QF %1$d</string>
+    <string name="eleme_finalist_1">Winner SF 1</string>
+    <string name="eleme_finalist_2">Winner SF 2</string>
+</resources>
